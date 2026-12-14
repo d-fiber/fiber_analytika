@@ -1,0 +1,15 @@
+## 1.0.0
+
+* Adds `AnalytikaApp`, which records everything it can on every screen with no configuration, with `start`, `stop`, `isRunning` and `describer`.
+* Records taps, long presses, double taps, dead taps and bursts of rage taps, with their position relative to the view and the name of the widget hit.
+* Records the time each text field keeps the focus, never what is typed in it.
+* Records the visits of the screens a navigator shows, with `AnalytikaNavigatorObserver`, and the dialogs and sheets over them.
+* Names the screens by their location, or by what `AnalytikaApp.describer`, a `ScreenDescriber`, returns as a `ScreenDescription`, whose parameters are the only ones recorded.
+* Records route arguments only when they implement `TrackedArguments`.
+* Adds `AnalytikaRoot`, which follows the sections seen, the depth of each scrollable, the keyboard, the snack bars and the errors under text fields of the screen on top.
+* Adds `Tracked` to give a widget a stable `AnalytikaId`, `AnalytikaName` to name a section, and `AnalytikaIgnore` to leave a subtree out of what is recorded.
+* Adds `TrackedForm`, which records when a form starts, is submitted with `TrackedForm.submitted`, or is abandoned, with the last field used.
+* Adds `TrackedTabs`, which records each change of a `TabController`.
+* Counts the frames drawn during each visit, and the janky ones.
+* Writes the visits into the sessions of `fiber_services_analytika` once `Analytika.initialize()` ran, keeps up to 500 interactions made before, and writes nothing and never fails when it never runs.
+* Adds `addFrameTimingsForTest` in `package:fiber_app_analytika/testing.dart` to count frames in a widget test.

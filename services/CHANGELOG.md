@@ -1,0 +1,20 @@
+## 1.0.0
+
+* Adds `Analytika`, the local analytics of the app, started with `initialize` and stopped with `dispose`, with `isInitialized` to follow them. `initialize` alone starts recording, with no consent to ask; an app that never calls it records nothing.
+* Keeps everything in the encrypted database of the app, and sends nothing on its own.
+* Reads the device only through an `AnalytikaDeviceSource`, so the package needs no native code; `initialize` takes the device set as the default when `device` is left out, else `AnalytikaDeviceSource.none()`, which records the runs without it.
+* Records each launch as a run, with its app, its device, the timeline of its changes and its `RunTotals`, read with `Analytika.runs`, and the battery consumed per hour with `RunStatistics`.
+* Records the sessions, which end after `sessionTimeout` in the background, with their active time, cold start, app version, build mode and `EntrySource`, read with `Analytika.sessions`.
+* Reads the visits of the screens that `fiber_app_analytika` writes into the sessions, with their counters, sections, scroll depths, overlays and frames, through `Analytika.screens`.
+* Adds typed custom events, `AnalytikaEvent` and `AnalytikaEventName`, recorded with `Analytika.events.track` and read by session, name, time, `EventQuery` or page.
+* Records the errors shown, retries, searches and tab changes a service reports through `Analytika.interactions`, and reads every interaction of a session.
+* Adds `AnalytikaWriter`, a `const` value that records to `Analytika` and that a test replaces.
+* Keeps up to `Analytika.pendingLimit` events and interactions made before `initialize`, and writes them once it completes.
+* Returns every read as an `AnalytikaObservable`, with its `value` now and a `stream` that updates once per burst of writes.
+* Computes the indicators, funnels, time to a first event, screen performance, journeys, next and previous screens, retention on the device, exit screens, frustration, slow screens and feature adoption, through `Analytika.reports` and `Analytika.screens`.
+* Adds the breadcrumbs of the last screens and taps, the structural replay of a session and the tap heatmaps of each screen.
+* Exports the analytics as JSON with `Analytika.share.toJson` and `writeFile`, and sends them with `Analytika.share.send` through the `AnalytikaSender` given to `initialize`.
+* Deletes the sessions older than the `retentionDays` of `initialize` at each start, and on demand with `Analytika.sessions.clear` and `clearBefore`.
+* Throws only `AnalytikaException`, whose `AnalytikaErrorCode` tells the case, and never throws from a write.
+* Adds `startAnalytikaForTest`, `abandonAnalytikaForTest` and `waitForAnalytikaDescription` in `package:fiber_services_analytika/testing.dart`.
+* Names every boolean with `is` in the affirmative: `EventSelection.isExisting`.

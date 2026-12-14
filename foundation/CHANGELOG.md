@@ -1,0 +1,15 @@
+## 1.0.0
+
+* Adds the tables of the analytics, in the module `analytika` of the encrypted database the app shares, with their history so that a device that updates keeps what it recorded. Version 2 deletes the setting of key `consent` a device kept from version 1.
+* Adds `AnalytikaDaos`, opened with `open` or `inMemory`, which gives one DAO per family of tables: `settings`, `contexts`, `sessions`, `visits`, `interactions`, `events`, `insights`, `runs` and `purge`, with `transaction` to make several writes one commit.
+* Reads the sessions, visits, interactions, custom events, heatmaps, feature uses, replays and launches back as rows, and adds up the totals of the screens in one statement each.
+* Adds `EventFilter` to read the custom events by name, session and time range.
+* Deletes the sessions and launches started before a date with `PurgeDao.deleteSessions`, keeping the ones being recorded.
+* Adds `package:fiber_analytika/recording.dart`, the library of the app, which writes the visits of the screens and reads or deletes nothing.
+* Adds `AnalytikaLink`, where the sessions of the services and the screens of the app meet, with `AnalytikaScreenPort`, `LiveSession`, `ScreenRecords` and `DaoScreenRecords`.
+* Adds `AnalytikaFeed`, which tells the reads which tables were written, once per burst of writes.
+* Adds the values both sides name, such as `ScreenName`, `SectionName`, `SessionId`, `AnalytikaId`, `AnalytikaContext`, `InteractionDraft` and `SectionOptions`.
+* Keeps the captures made before the analytics open with `PendingCaptures`, the oldest dropped past its limit.
+* Adds `MonotonicClock`, whose time never goes back while the analytics run, and `ActiveClock`, which counts a time that runs and pauses, such as the time in the foreground.
+* Logs a failed write with `guardWrite` instead of breaking the app.
+* Names every boolean with `is` in the affirmative: `isNotifying:` of `AnalytikaLink`, `AnalytikaScreenPort` and `ScreenRecords`.

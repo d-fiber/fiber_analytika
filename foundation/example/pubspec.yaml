@@ -1,0 +1,21 @@
+name: fiber_analytika_example
+description: Checkout sessions written and read back through the DAOs of fiber_analytika.
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  fiber_analytika: ^1.0.0
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

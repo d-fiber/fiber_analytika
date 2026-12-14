@@ -1,0 +1,26 @@
+name: fiber_app_analytika
+description: "The app side of local-first analytics for Flutter apps: screens, sections, taps, scrolls and forms recorded with no code."
+version: 1.0.0
+repository: https://github.com/d-fiber/fiber_analytika
+issue_tracker: https://github.com/d-fiber/fiber_analytika/issues
+
+resolution: workspace
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  clock: ^1.1.1
+  fiber_analytika: ^1.0.0
+  fiber_observable: ^1.0.0
+  flutter:
+    sdk: flutter
+  meta: ^1.16.0
+
+dev_dependencies:
+  fiber_database: ^1.0.0
+  flutter_test:
+    sdk: flutter
+  path: ^1.9.0
+  sqlite3: ^3.9.2

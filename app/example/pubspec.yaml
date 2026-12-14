@@ -1,0 +1,22 @@
+name: fiber_app_analytika_example
+description: A small shop whose screens, taps and checkout form fiber_app_analytika records.
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  fiber_app_analytika: ^1.0.0
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  fiber_analytika: ^1.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
