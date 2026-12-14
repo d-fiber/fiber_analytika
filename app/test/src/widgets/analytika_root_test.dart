@@ -691,6 +691,13 @@ void main() {
       final scanner = ScreenScanner();
       const sections = SectionOptions();
       final scans = <Duration>[];
+      for (var frame = 0; frame < 10; frame++) {
+        scanner.scan(
+          root: tester.element(find.byType(SingleChildScrollView)),
+          visibleFraction: sections.visibleFraction,
+          maxSections: sections.maxSections,
+        );
+      }
 
       // Act
       for (var frame = 0; frame < 60; frame++) {
