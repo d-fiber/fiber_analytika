@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/analytika_harness.dart';
 

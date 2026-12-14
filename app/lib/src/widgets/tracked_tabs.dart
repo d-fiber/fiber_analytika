@@ -29,7 +29,7 @@
 
 import 'package:fiber_analytika/recording.dart';
 import 'package:fiber_app_analytika/src/recording/analytika_recording.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Records each change of tab of a [TabController] as the group of tabs
 /// [id], whether the user tapped a tab or swiped.

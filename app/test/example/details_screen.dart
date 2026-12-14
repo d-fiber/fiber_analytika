@@ -27,7 +27,7 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A long list between two keyed sections: scroll it for the scroll depth
 /// and the sections seen, and tap a row again and again for a rage tap.

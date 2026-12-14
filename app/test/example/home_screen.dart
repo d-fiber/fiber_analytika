@@ -28,7 +28,7 @@
 // in legal action.
 
 import 'package:fiber_app_analytika/fiber_app_analytika.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'details_screen.dart';
 

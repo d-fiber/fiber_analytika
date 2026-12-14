@@ -29,8 +29,8 @@
 
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_app_analytika/fiber_app_analytika.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 import '../support/recorded.dart';

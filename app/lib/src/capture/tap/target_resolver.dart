@@ -27,15 +27,15 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:fiber_analytika/recording.dart';
 import 'package:fiber_app_analytika/src/capture/tap/tap_target.dart';
 import 'package:fiber_app_analytika/src/widgets/analytika_ignore.dart';
 import 'package:fiber_app_analytika/src/widgets/analytika_name.dart';
 import 'package:fiber_app_analytika/src/widgets/tracked.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 const List<Type> _tapRecognizers = [

@@ -33,8 +33,8 @@ import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_app_analytika/fiber_app_analytika.dart';
 import 'package:fiber_app_analytika/src/screen/section/screen_scanner.dart';
 import 'package:fiber_app_analytika/testing.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/recorded.dart';
 import '../../support/recording_harness.dart';
@@ -691,6 +691,13 @@ void main() {
       final scanner = ScreenScanner();
       const sections = SectionOptions();
       final scans = <Duration>[];
+      for (var frame = 0; frame < 10; frame++) {
+        scanner.scan(
+          root: tester.element(find.byType(SingleChildScrollView)),
+          visibleFraction: sections.visibleFraction,
+          maxSections: sections.maxSections,
+        );
+      }
 
       // Act
       for (var frame = 0; frame < 60; frame++) {

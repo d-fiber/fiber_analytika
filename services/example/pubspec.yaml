@@ -12,6 +12,7 @@ dependencies:
   fiber_services_analytika: ^1.0.0
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
 
 dev_dependencies:
   fiber_analytika: ^1.0.0
