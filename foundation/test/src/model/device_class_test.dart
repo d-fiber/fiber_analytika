@@ -28,8 +28,8 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('a narrow view is a phone on every system', () {

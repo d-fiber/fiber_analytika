@@ -12,10 +12,12 @@ environment:
 
 dependencies:
   clock: ^1.1.1
+  cupertino_ui: ^1.1.8
   fiber_analytika: ^1.0.0
   fiber_observable: ^1.0.0
   flutter:
     sdk: flutter
+  material_ui: ^1.13.0
   meta: ^1.16.0
 
 dev_dependencies:

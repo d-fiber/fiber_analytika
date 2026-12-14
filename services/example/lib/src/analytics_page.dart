@@ -29,7 +29,7 @@
 
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika_example/src/shop_analytics.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class AnalyticsPage extends StatefulWidget {
   final ShopAnalytics analytics;

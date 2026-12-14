@@ -29,7 +29,7 @@
 
 import 'package:fiber_analytika_example/src/analytika_journal.dart';
 import 'package:fiber_analytika_example/src/checkout_recorder.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class JournalPage extends StatefulWidget {
   final AnalytikaJournal journal;
