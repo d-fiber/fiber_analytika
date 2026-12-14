@@ -31,7 +31,7 @@ import 'dart:async';
 
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_services_analytika/src/analytika_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'seed_screens.dart';
 

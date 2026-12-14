@@ -28,6 +28,6 @@
 // in legal action.
 
 import 'package:fiber_app_analytika_example/fiber_app_analytika_example.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(ShopApp());

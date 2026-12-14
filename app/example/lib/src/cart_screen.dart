@@ -30,7 +30,7 @@
 import 'package:fiber_app_analytika/fiber_app_analytika.dart';
 import 'package:fiber_app_analytika_example/src/cart_arguments.dart';
 import 'package:fiber_app_analytika_example/src/shop_ids.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class CartScreen extends StatefulWidget {
   static const String routeName = '/cart';

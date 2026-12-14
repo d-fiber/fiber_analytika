@@ -31,7 +31,7 @@ import 'package:fiber_analytika/recording.dart';
 import 'package:fiber_app_analytika/src/screen/section/screen_scan.dart';
 import 'package:fiber_app_analytika/src/widgets/analytika_ignore.dart';
 import 'package:fiber_app_analytika/src/widgets/analytika_name.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meta/meta.dart';
 
 /// Measures the screen on top from its elements and their render geometry:
