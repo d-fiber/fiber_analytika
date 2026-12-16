@@ -1,9 +1,22 @@
-# fiber_services_analytika
+<h1 align="center">fiber_services_analytika</h1>
 
-[![pub package](https://img.shields.io/pub/v/fiber_services_analytika.svg)](https://pub.dev/packages/fiber_services_analytika)
-[![CI](https://github.com/d-fiber/fiber_analytika/actions/workflows/ci.yml/badge.svg)](https://github.com/d-fiber/fiber_analytika/actions/workflows/ci.yml)
+<p align="center">
+  <strong>Local analytics of how people use a Flutter app: launches, sessions, screens, taps and your own typed events, kept encrypted on the device and read back as typed reports.</strong>
+</p>
 
-Local analytics of how people use a Flutter app: launches, sessions, screens, taps and your own typed events, kept encrypted on the device and read back as typed reports.
+<p align="center">
+  <a href="https://pub.dev/packages/fiber_services_analytika"><img src="https://img.shields.io/pub/v/fiber_services_analytika.svg" alt="pub version"></a>
+  <a href="https://github.com/d-fiber/fiber_analytika/actions/workflows/ci.yml"><img src="https://github.com/d-fiber/fiber_analytika/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://pub.dev/packages/fiber_services_analytika/score"><img src="https://img.shields.io/pub/points/fiber_services_analytika" alt="pub points"></a>
+  <a href="https://github.com/d-fiber/fiber_analytika/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-proprietary-lightgrey.svg" alt="License"></a>
+</p>
+
+<p align="center">
+  <a href="https://pub.dev/documentation/fiber_services_analytika/latest/">API reference</a> |
+  <a href="https://github.com/d-fiber/fiber_analytika/blob/main/services/example/lib/main.dart">Example</a> |
+  <a href="https://github.com/d-fiber/fiber_analytika/blob/main/services/CHANGELOG.md">Changelog</a> |
+  <a href="https://github.com/d-fiber/fiber_analytika">All the fiber_analytika packages</a>
+</p>
 
 Everything is recorded from the moment `Analytika.initialize()` runs, with no consent to ask and nothing to configure, and nothing leaves the device unless you send it: the package has no network code and no tracking id. The screens and the taps come from [fiber_app_analytika](https://pub.dev/packages/fiber_app_analytika).
 
@@ -13,7 +26,7 @@ Everything is recorded from the moment `Analytika.initialize()` runs, with no co
 flutter pub add fiber_services_analytika
 ```
 
-## Usage
+## Quick start
 
 ```dart
 Future<void> main() async {
@@ -27,4 +40,7 @@ final indicators = Analytika.reports.indicators.value;
 
 Removing the call to `Analytika.initialize()` turns the analytics off. See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_analytika/blob/main/services/example/lib/main.dart) for a custom event, a funnel and the sending of the analytics of a shop.
 
-The changes are in [CHANGELOG.md](https://github.com/d-fiber/fiber_analytika/blob/main/services/CHANGELOG.md).
+
+## License
+
+Copyright (C) 2026 Fiber. All rights reserved. The terms are in [LICENSE](https://github.com/d-fiber/fiber_analytika/blob/main/LICENSE).
