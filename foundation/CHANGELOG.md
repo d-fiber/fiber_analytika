@@ -1,3 +1,7 @@
+## 1.0.1
+
+* Requires `fiber_database` 1.0.1, `fiber_parity` 1.0.1, `clock` 1.1.3, `material_ui` 1.14.0, `meta` 1.19.0 and `sqlite3` 3.9.3 or later, their latest versions.
+
 ## 1.0.0
 
 * Adds the tables of the analytics, in the module `analytika` of the encrypted database the app shares, with their history so that a device that updates keeps what it recorded. Version 2 deletes the setting of key `consent` a device kept from version 1.
