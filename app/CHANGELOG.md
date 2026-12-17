@@ -1,3 +1,7 @@
+## 1.0.1
+
+* Requires `fiber_analytika` 1.0.1, `fiber_observable` 1.0.1, `clock` 1.1.3, `material_ui` 1.14.0 and `meta` 1.19.0 or later, their latest versions.
+
 ## 1.0.0
 
 * Adds `AnalytikaApp`, which records everything it can on every screen with no configuration, with `start`, `stop`, `isRunning` and `describer`.

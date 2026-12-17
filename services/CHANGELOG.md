@@ -1,3 +1,7 @@
+## 1.0.1
+
+* Requires `fiber_analytika` 1.0.1, `fiber_database` 1.0.1, `fiber_observable` 1.0.1, `fiber_parity` 1.0.1, `clock` 1.1.3, `meta` 1.19.0, `path` 1.9.1 and `sqlite3` 3.9.3 or later, their latest versions.
+
 ## 1.0.0
 
 * Adds `Analytika`, the local analytics of the app, started with `initialize` and stopped with `dispose`, with `isInitialized` to follow them. `initialize` alone starts recording, with no consent to ask; an app that never calls it records nothing.
