@@ -1,3 +1,8 @@
+## 1.0.2
+
+* Requires `fiber_observable` 2.0.0, where the read-only view of an observable is `observable()`, and `fiber_database` 1.1.0 or later, their latest versions.
+* The example of `BreadcrumbBook` writes to `Logan`, the name of the logs in `fiber_log` 2.0.0.
+
 ## 1.0.1
 
 * Requires `fiber_analytika` 1.0.1, `fiber_database` 1.0.1, `fiber_observable` 1.0.1, `fiber_parity` 1.0.1, `clock` 1.1.3, `meta` 1.19.0, `path` 1.9.1 and `sqlite3` 3.9.3 or later, their latest versions.

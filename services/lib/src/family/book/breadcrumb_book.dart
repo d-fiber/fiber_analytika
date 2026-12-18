@@ -40,7 +40,7 @@ import 'package:meta/meta.dart';
 ///
 /// ```dart
 /// final trail = Analytika.breadcrumbs.latest(10).value;
-/// Log.error(message: 'Payment failed.', data: {'trail': trail.toJson()});
+/// Logan.error(message: 'Payment failed.', data: {'trail': trail.toJson()});
 /// ```
 ///
 /// They hold names and times only: never a position,
