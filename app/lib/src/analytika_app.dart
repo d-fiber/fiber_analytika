@@ -74,7 +74,7 @@ import 'package:fiber_observable/fiber_observable.dart';
 // The app has one recording, so its members are static.
 // ignore: avoid_classes_with_only_static_members
 abstract final class AnalytikaApp {
-  static final Observable<bool> _isRunning = AnalytikaAppState.isRunning.toObservable();
+  static final Observable<bool> _isRunning = AnalytikaAppState.isRunning.observable();
 
   /// Whether the app records what the user does, `true` from [start] on.
   ///

@@ -124,7 +124,7 @@ abstract final class Analytika {
   /// Analytika.isInitialized.stream.listen(render); // true, then false
   /// await Analytika.dispose();
   /// ```
-  static final Observable<bool> isInitialized = _isInitialized.toObservable();
+  static final Observable<bool> isInitialized = _isInitialized.observable();
 
   /// Starts the analytics and records from now on: the storage, which
   /// deletes the sessions older than [retentionDays], the run of this

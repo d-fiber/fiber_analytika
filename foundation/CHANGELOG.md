@@ -1,3 +1,7 @@
+## 1.0.2
+
+* Requires `fiber_database` 1.1.0 or later, its latest version.
+
 ## 1.0.1
 
 * Requires `fiber_database` 1.0.1, `fiber_parity` 1.0.1, `clock` 1.1.3, `material_ui` 1.14.0, `meta` 1.19.0 and `sqlite3` 3.9.3 or later, their latest versions.
