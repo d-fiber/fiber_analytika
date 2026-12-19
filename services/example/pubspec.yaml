@@ -15,7 +15,7 @@ dependencies:
   material_ui: ^1.14.0
 
 dev_dependencies:
-  fiber_analytika: ^1.0.2
+  fiber_analytika: ^1.0.3
   flutter_test:
     sdk: flutter
   sqlite3: ^3.9.3

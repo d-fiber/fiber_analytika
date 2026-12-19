@@ -13,7 +13,7 @@ environment:
 dependencies:
   clock: ^1.1.3
   cupertino_ui: ^1.1.8
-  fiber_analytika: ^1.0.2
+  fiber_analytika: ^1.0.3
   fiber_observable: ^2.0.0
   flutter:
     sdk: flutter
@@ -21,7 +21,7 @@ dependencies:
   meta: ^1.19.0
 
 dev_dependencies:
-  fiber_database: ^1.1.0
+  fiber_database: ^1.1.1
   flutter_test:
     sdk: flutter
   path: ^1.9.1

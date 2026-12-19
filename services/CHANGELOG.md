@@ -1,6 +1,6 @@
 ## 1.0.3
 
-* Requires `fiber_analytika` 1.0.2 and `path_provider` 2.1.7 or later, their latest versions.
+* Requires `fiber_analytika` 1.0.3, `fiber_database` 1.1.1 and `path_provider` 2.1.7 or later, their latest versions.
 
 ## 1.0.2
 
