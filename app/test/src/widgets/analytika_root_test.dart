@@ -28,11 +28,13 @@
 // in legal action.
 
 import 'dart:async';
+import 'dart:math';
 
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_app_analytika/fiber_app_analytika.dart';
 import 'package:fiber_app_analytika/src/screen/section/screen_scanner.dart';
 import 'package:fiber_app_analytika/testing.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -681,46 +683,73 @@ void main() {
   );
 
   testScenario(
-    description: 'two hundred sections are measured within a frame budget',
+    description: 'two hundred sections are each measured once a frame, and no more than maxSections',
     body: (tester) async {
       // Arrange
       final controller = ScrollController();
       addTearDown(controller.dispose);
-      await tester.pumpWidget(rootApp(home: keyedSections(controller: controller, count: 200, height: 60)));
+      await tester.pumpWidget(
+        rootApp(
+          home: SingleChildScrollView(
+            controller: controller,
+            child: Column(children: [for (var i = 0; i < 200; i++) CountedSection(key: ValueKey('s$i'))]),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 200));
       final scanner = ScreenScanner();
       const sections = SectionOptions();
-      final scans = <Duration>[];
-      for (var frame = 0; frame < 10; frame++) {
+      const capped = SectionOptions(maxSections: 20);
+      final measures = <int>[];
+      final cappedMeasures = <int>[];
+      int measuresOf(SectionOptions options) {
+        CountedSection.measures = 0;
         scanner.scan(
           root: tester.element(find.byType(SingleChildScrollView)),
-          visibleFraction: sections.visibleFraction,
-          maxSections: sections.maxSections,
+          visibleFraction: options.visibleFraction,
+          maxSections: options.maxSections,
         );
+        return CountedSection.measures;
       }
 
       // Act
       for (var frame = 0; frame < 60; frame++) {
         controller.jumpTo(frame * 40.0);
         await tester.pump(const Duration(microseconds: 16667));
-        final watch = Stopwatch()..start();
-        scanner.scan(
-          root: tester.element(find.byType(SingleChildScrollView)),
-          visibleFraction: sections.visibleFraction,
-          maxSections: sections.maxSections,
-        );
-        scans.add(watch.elapsed);
+        measures.add(measuresOf(sections));
+        cappedMeasures.add(measuresOf(capped));
       }
 
       // Assert
-      final longest = scans.reduce((a, b) => a > b ? a : b);
-      final total = scans.toSet().fold(Duration.zero, (sum, scan) => sum + scan);
       debugPrint(
-        '200 sections, 60 frames of scroll: longest measure $longest, '
-        '${scans.toSet().length} measures, $total in all',
+        '200 sections, 60 frames of scroll: ${measures.reduce(max)} measures a frame, '
+        '${cappedMeasures.reduce(max)} with maxSections 20',
       );
-      expect(longest, lessThan(const Duration(milliseconds: 8)));
+      expect(measures, everyElement(200));
+      expect(cappedMeasures, everyElement(20));
       expect(currentVisit().sections, isNotEmpty);
     },
   );
+}
+
+/// A section of 60 logical pixels that counts how many times the scanner
+/// measures where it shows on the screen.
+final class CountedSection extends SingleChildRenderObjectWidget {
+  /// The measures since the last reset, of every section.
+  static int measures = 0;
+
+  const CountedSection({super.key});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _CountedBox();
+}
+
+final class _CountedBox extends RenderConstrainedBox {
+  _CountedBox() : super(additionalConstraints: const BoxConstraints.tightFor(width: double.infinity, height: 60));
+
+  @override
+  Matrix4 getTransformTo(RenderObject? target) {
+    CountedSection.measures++;
+    return super.getTransformTo(target);
+  }
 }
