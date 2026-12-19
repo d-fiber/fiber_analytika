@@ -1,3 +1,7 @@
+## 1.0.3
+
+* Requires `fiber_analytika` 1.0.2 and `path_provider` 2.1.7 or later, their latest versions.
+
 ## 1.0.2
 
 * Requires `fiber_observable` 2.0.0, where the read-only view of an observable is `observable()`, and `fiber_database` 1.1.0 or later, their latest versions.

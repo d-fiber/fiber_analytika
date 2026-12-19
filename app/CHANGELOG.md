@@ -1,3 +1,7 @@
+## 1.0.3
+
+* Requires `fiber_analytika` 1.0.2 or later, its latest version.
+
 ## 1.0.2
 
 * Requires `fiber_observable` 2.0.0, where the read-only view of an observable is `observable()`, and `fiber_database` 1.1.0 for its tests, their latest versions.
