@@ -33,7 +33,7 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   await Analytika.initialize(
-    retentionDays: 30,
+    retentionDays: 14,
     sender: BackendSender((body) async => debugPrint('Would post ${body.length} characters')),
   );
   runApp(const MaterialApp(home: AnalyticsPage(analytics: ShopAnalytics())));

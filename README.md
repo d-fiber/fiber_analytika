@@ -45,7 +45,7 @@ flutter pub add fiber_app_analytika fiber_services_analytika
 
 ```dart
 Future<void> main() async {
-  await Analytika.initialize(retentionDays: 30);
+  await Analytika.initialize();
   runApp(
     AnalytikaRoot(
       child: MaterialApp(navigatorObservers: [AnalytikaNavigatorObserver()], home: const ShopScreen()),

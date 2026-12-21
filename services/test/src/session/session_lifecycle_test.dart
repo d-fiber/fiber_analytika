@@ -96,6 +96,24 @@ void main() {
   );
 
   testAnalytika(
+    description: 'a session started a day after the launch deletes the sessions older than the retention',
+    body: (tester) async {
+      // Arrange
+      await tester.pumpWidget(trackedApp(home: const Text('Home')));
+      await goToBackground(tester);
+      await tester.pump(const Duration(days: 8));
+
+      // Act
+      await comeBack(tester);
+      await tester.pump();
+
+      // Assert
+      expect(Analytika.sessions.all.value.single.number, 2);
+    },
+    options: const AnalytikaOptions(retentionDays: 7),
+  );
+
+  testAnalytika(
     description: 'the launch session gets the time to the first frame',
     body: (tester) async {
       // Arrange

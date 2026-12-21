@@ -1,3 +1,9 @@
+## 1.2.0
+
+* The analytics are kept 30 days at most: `AnalytikaOptions.maxRetentionDays` is 30, and `AnalytikaOptions.defaultRetentionDays` is now 30 instead of 90, so a `retentionDays` left out keeps the sessions for 30 days instead of 90.
+* A `retentionDays` above 30 is cut down to 30: `Analytika.initialize()` still starts, keeps the sessions for 30 days and logs a warning. `AnalytikaOptions.retainedDays` and `AnalytikaOptions.retention` give the time the sessions are really kept, and `AnalytikaOptions.isRetentionCapped` whether `retentionDays` was cut down.
+* The old sessions are also deleted while the app runs: a session that starts a day or more after the last deletion deletes the sessions older than the retention, not only `Analytika.initialize()`.
+
 ## 1.1.1
 
 * Requires `fiber_analytika` 1.0.6, `fiber_database` 1.2.1 and `fiber_observable` 3.0.1 or later, their latest versions.

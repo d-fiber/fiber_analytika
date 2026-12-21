@@ -101,14 +101,14 @@ void main() {
     expect(Analytika.reports.indicators.value.sessionCount, 2);
   });
 
-  test('the sessions older than the retention are deleted at start', () async {
+  test('the sessions older than the retention of 30 days are deleted at start', () async {
     // Arrange
     await at(initialize);
     await Analytika.dispose();
-    time.advance(const Duration(days: 40));
+    time.advance(const Duration(days: 31));
 
     // Act
-    await at(() => initialize(options: const AnalytikaOptions(retentionDays: 30)));
+    await at(initialize);
 
     // Assert
     final sessions = Analytika.sessions.all.value;
@@ -116,6 +116,32 @@ void main() {
     expect(sessions.single.number, 2);
     expect(Analytika.reports.indicators.value.sessionCount, 2);
     expect(Analytika.reports.indicators.value.firstLaunchAt, DateTime(2026, 11, 2, 10).toUtc());
+  });
+
+  test('a retention above 30 days still deletes the sessions older than 30 days', () async {
+    // Arrange
+    await at(initialize);
+    await Analytika.dispose();
+    time.advance(const Duration(days: 31));
+
+    // Act
+    await at(() => initialize(options: const AnalytikaOptions(retentionDays: 90)));
+
+    // Assert
+    expect(Analytika.sessions.all.value.single.number, 2);
+  });
+
+  test('a shorter retention deletes more', () async {
+    // Arrange
+    await at(initialize);
+    await Analytika.dispose();
+    time.advance(const Duration(days: 8));
+
+    // Act
+    await at(() => initialize(options: const AnalytikaOptions(retentionDays: 7)));
+
+    // Assert
+    expect(Analytika.sessions.all.value.single.number, 2);
   });
 
   test('a session keeps the version of the app and the first one', () async {

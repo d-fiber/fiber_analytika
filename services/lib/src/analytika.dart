@@ -127,12 +127,12 @@ abstract final class Analytika {
   static final Observable<bool> isInitialized = _isInitialized.observable();
 
   /// Starts the analytics and records from now on: the storage, which
-  /// deletes the sessions older than [retentionDays], the run of this
+  /// deletes the sessions older than [retentionDays], 30 at most, the run of this
   /// launch, which reads the device from [device], and its first session.
   ///
   /// ```dart
   /// await Analytika.initialize();
-  /// await Analytika.initialize(retentionDays: 30, sender: BackendSender());
+  /// await Analytika.initialize(retentionDays: 14, sender: BackendSender());
   /// ```
   ///
   /// Nothing else is needed: the screens of an app wrapped in an
@@ -157,7 +157,7 @@ abstract final class Analytika {
   /// Calling it again while initialized does nothing. When it throws, a
   /// later call tries again. It throws only an [AnalytikaException], whose
   /// `code` is `AnalytikaErrorCode.invalidOptions` when [retentionDays] is
-  /// below 1 or [sessionTimeout] is not positive, before opening anything,
+  /// below 1 (above 30, it is cut down to 30 with a warning) or [sessionTimeout] is not positive, before opening anything,
   /// `notEncrypted` when the app is built without the encryption of its
   /// database, `keyUnavailable` when the key store of the system refuses
   /// the key, `newerVersion` when the database was written by a newer
@@ -290,8 +290,7 @@ abstract final class Analytika {
       throwAsAnalytikaException(error: failure, stackTrace: failureStack, action: 'be opened');
     }
     try {
-      final store = AnalytikaStore(daos)
-        ..deleteSessionsBefore(clock.now().toUtc().subtract(Duration(days: options.retentionDays)));
+      final store = AnalytikaStore(daos)..deleteSessionsBefore(clock.now().toUtc().subtract(options.retention));
       final recorder = AnalytikaRecorder(store: store, options: options, device: device, launchWatch: launchWatch);
       AnalytikaState.open(recorder: recorder, queries: AnalytikaQueries(daos), sender: sender);
       recorder.start();
