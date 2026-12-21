@@ -27,10 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:developer' as developer;
+
 import 'package:fiber_services_analytika/src/error/analytika_exception.dart';
 import 'package:flutter/foundation.dart';
 
-/// How Analytika keeps the analytics, as `startAnalytikaForTest` takes
+/// How Analytika keeps the analytics, 30 days at most, as `startAnalytikaForTest` takes
 /// them: `Analytika.initialize()` takes the same values one by one.
 ///
 /// What the app records on its screens takes no option: it records all it
@@ -39,23 +41,34 @@ import 'package:flutter/foundation.dart';
 /// ```dart
 /// await startAnalytikaForTest(
 ///   options: const AnalytikaOptions(
-///     retentionDays: 30,
+///     retentionDays: 14,
 ///     sessionTimeout: Duration(minutes: 10),
 ///   ),
 /// );
 /// ```
 @immutable
 final class AnalytikaOptions {
-  /// How many days of sessions are kept when [retentionDays] is left out.
-  static const int defaultRetentionDays = 90;
+  /// The most days the sessions may be kept: 30.
+  ///
+  /// The analytics are kept on the device, so no session stays longer,
+  /// whatever [retentionDays] says.
+  static const int maxRetentionDays = 30;
+
+  /// How many days of sessions are kept when [retentionDays] is left out:
+  /// the [maxRetentionDays] of 30.
+  static const int defaultRetentionDays = maxRetentionDays;
 
   /// How long the app may stay in the background when [sessionTimeout] is
   /// left out.
   static const Duration defaultSessionTimeout = Duration(minutes: 30);
 
-  /// How many days the sessions are kept, 1 or more: the older ones are
-  /// deleted with their screens, interactions and events when the
-  /// analytics start.
+  /// How many days the sessions are kept, from 1 to [maxRetentionDays]:
+  /// the older ones are deleted with their screens, interactions and
+  /// events when the analytics start, then about once a day when a new
+  /// session starts.
+  ///
+  /// A higher number is cut down to [maxRetentionDays]: the analytics
+  /// still start, keep the sessions for 30 days and log a warning.
   final int retentionDays;
 
   /// How long the app may stay in the background before its return starts
@@ -65,8 +78,21 @@ final class AnalytikaOptions {
   /// The options of an app, each one left out set to its default.
   const AnalytikaOptions({this.retentionDays = defaultRetentionDays, this.sessionTimeout = defaultSessionTimeout});
 
+  /// Whether [retentionDays] is above [maxRetentionDays], and so cut down
+  /// to it.
+  bool get isRetentionCapped => retentionDays > maxRetentionDays;
+
+  /// How many days the sessions are really kept: [retentionDays], at most
+  /// [maxRetentionDays].
+  int get retainedDays => isRetentionCapped ? maxRetentionDays : retentionDays;
+
+  /// How long the sessions are really kept: [retainedDays] days.
+  Duration get retention => Duration(days: retainedDays);
+
   /// Throws an [AnalytikaException] of code `invalidOptions` when
-  /// [retentionDays] is below 1 or [sessionTimeout] is not positive.
+  /// [retentionDays] is below 1 or [sessionTimeout] is not positive, and
+  /// logs a warning when [retentionDays] is cut down to
+  /// [maxRetentionDays].
   @internal
   void check() {
     if (retentionDays < 1) {
@@ -80,6 +106,14 @@ final class AnalytikaOptions {
         'sessionTimeout is $sessionTimeout, but a session has to survive a '
         'short trip to the background: give a positive duration, such as '
         'Duration(minutes: 30).',
+      );
+    }
+    if (isRetentionCapped) {
+      developer.log(
+        'retentionDays is $retentionDays, more than the $maxRetentionDays days the analytics may be kept: '
+        'they are kept for $maxRetentionDays days.',
+        name: 'analytika',
+        level: 900,
       );
     }
   }

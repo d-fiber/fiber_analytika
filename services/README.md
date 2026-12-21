@@ -30,7 +30,7 @@ flutter pub add fiber_services_analytika
 
 ```dart
 Future<void> main() async {
-  await Analytika.initialize(retentionDays: 30);
+  await Analytika.initialize();
   runApp(const ShopApp());
 }
 
@@ -38,7 +38,7 @@ Analytika.events.track(const CartPaid(items: 3));
 final indicators = Analytika.reports.indicators.value;
 ```
 
-Removing the call to `Analytika.initialize()` turns the analytics off. See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_analytika/blob/main/services/example/lib/main.dart) for a custom event, a funnel and the sending of the analytics of a shop.
+The sessions are kept 30 days, then deleted on their own; `retentionDays` may shorten that, never lengthen it. Removing the call to `Analytika.initialize()` turns the analytics off. See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_analytika/blob/main/services/example/lib/main.dart) for a custom event, a funnel and the sending of the analytics of a shop.
 
 
 ## License

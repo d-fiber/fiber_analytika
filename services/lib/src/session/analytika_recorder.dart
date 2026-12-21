@@ -74,6 +74,7 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
   bool _isForeground = true;
   bool _isDisposed = false;
   bool _isSessionStartedBefore = false;
+  DateTime? _nextPurgeAt;
   Future<void> _describing = Future<void>.value();
 
   /// A recorder writing to [store], whose tables it closes, as
@@ -115,9 +116,14 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
       binding.addPostFrameCallback((_) => _onFirstFrame());
     }
     _describing = _describe();
+    _nextPurgeAt = _time.now().add(purgePeriod);
     _openRun();
     _startSession(ScreenArrival.push);
   }
+
+  /// How long between two deletions of the old sessions while the
+  /// analytics run: the first one is made when they start.
+  static const Duration purgePeriod = Duration(days: 1);
 
   /// Ends the session and the run, until [startSessionForTest]: for a
   /// test that needs several sessions in one launch of its process.
@@ -280,6 +286,7 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
     final now = _time.now();
     final isLaunch = !_isSessionStartedBefore;
     _isSessionStartedBefore = true;
+    _purgeIfDue(now);
     guardWrite(
       action: 'start a session',
       write: () {
@@ -316,6 +323,18 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
     if (session != null) {
       AnalytikaLink.startSession(session, arrival: arrival, now: now);
     }
+  }
+
+  /// Deletes the sessions older than the retention at [now], except the run
+  /// of this launch, when a [purgePeriod] has passed since the last time.
+  void _purgeIfDue(DateTime now) {
+    final nextPurgeAt = _nextPurgeAt;
+    if (nextPurgeAt == null || now.isBefore(nextPurgeAt)) return;
+    _nextPurgeAt = now.add(purgePeriod);
+    guardWrite(
+      action: 'delete the old sessions',
+      write: () => store.deleteSessions(keep: null, keepRun: runs.runId, before: now.subtract(options.retention)),
+    );
   }
 
   /// Keeps the day of retention that [now] is after [firstLaunchAt], when
