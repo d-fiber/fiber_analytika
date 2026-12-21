@@ -1,3 +1,7 @@
+## 1.1.1
+
+* Requires `fiber_analytika` 1.0.6, `fiber_database` 1.2.1 and `fiber_observable` 3.0.1 or later, their latest versions.
+
 ## 1.1.0
 
 * Requires `fiber_observable` 3.0.0 and `fiber_database` 1.2.0 or later, their latest versions.
