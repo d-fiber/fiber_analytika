@@ -268,7 +268,7 @@ abstract final class Analytika {
     await _initializing?.catchError((Object _) {});
     _initializing = null;
     final recorder = AnalytikaState.close();
-    _isInitialized.setFalse();
+    _isInitialized.set(false);
     if (recorder != null) {
       await close(recorder);
     }
@@ -297,7 +297,7 @@ abstract final class Analytika {
       recorder.start();
       AnalytikaState.replayPending();
       AnalytikaLink.start();
-      _isInitialized.setTrue();
+      _isInitialized.set(true);
     } on Object catch (failure, failureStack) {
       AnalytikaState.forgetOpening();
       AnalytikaLink.close();
