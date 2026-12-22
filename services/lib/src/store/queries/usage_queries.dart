@@ -106,9 +106,9 @@ final class UsageQueries {
 
   /// The named features used, the one used by the most sessions first.
   List<FeatureAdoption> adoption() {
-    final sessions = AnalytikaSettings.read(_daos).sessionCount;
+    final sessions = _daos.sessions.count();
     return [
-      for (final row in _daos.insights.features())
+      for (final row in _daos.insights.featureTotals())
         FeatureAdoption(
           kind: row.kind,
           name: row.name,

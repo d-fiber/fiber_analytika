@@ -255,20 +255,66 @@ void main() {
     expect(search.screen, const ScreenName('/search'));
   });
 
-  test('the time to the first key event outlives the retention', () async {
+  test('the time to the first key event is kept while the first session is', () async {
     // Arrange
     await at(initialize);
     time.advance(const Duration(minutes: 3));
     await at(() async => trackEvent(const CartPaid(items: 1, method: PaymentMethod.cash)));
     await Analytika.dispose();
-    time.advance(const Duration(days: 100));
+    time.advance(const Duration(days: 29));
 
     // Act
     await at(initialize);
 
     // Assert
     expect(Analytika.reports.timeToFirst(CartPaid.eventName).value, const Duration(minutes: 3));
-    expect(Analytika.reports.indicators.value.eventCounts, isEmpty);
+  });
+
+  test('the time to the first key event goes with the first session at the launch after 30 days', () async {
+    // Arrange
+    await at(initialize);
+    time.advance(const Duration(minutes: 3));
+    await at(() async => trackEvent(const CartPaid(items: 1, method: PaymentMethod.cash)));
+    await Analytika.dispose();
+    time.advance(const Duration(days: 31));
+
+    // Act
+    await at(initialize);
+    await at(() async => trackEvent(const CartPaid(items: 2, method: PaymentMethod.cash)));
+
+    // Assert
+    expect(Analytika.reports.timeToFirst(CartPaid.eventName).value, isNull);
+    expect(Analytika.reports.indicators.value.firstLaunchAt, DateTime(2026, 11, 2, 10).toUtc());
+  });
+
+  test('a retention of 7 days deletes the time to the first key event at the launch after 8 days', () async {
+    // Arrange
+    const options = AnalytikaOptions(retentionDays: 7);
+    await at(() => initialize(options: options));
+    await at(() async => trackEvent(const CartPaid(items: 1, method: PaymentMethod.cash)));
+    await Analytika.dispose();
+    time.advance(const Duration(days: 8));
+
+    // Act
+    await at(() => initialize(options: options));
+
+    // Assert
+    expect(Analytika.reports.timeToFirst(CartPaid.eventName).value, isNull);
+  });
+
+  test('a retention of 7 days keeps the time to the first key event at the launch after 6 days', () async {
+    // Arrange
+    const options = AnalytikaOptions(retentionDays: 7);
+    await at(() => initialize(options: options));
+    await at(() async => trackEvent(const CartPaid(items: 1, method: PaymentMethod.cash)));
+    await Analytika.dispose();
+    time.advance(const Duration(days: 6));
+
+    // Act
+    await at(() => initialize(options: options));
+
+    // Assert
+    expect(Analytika.reports.timeToFirst(CartPaid.eventName).value, Duration.zero);
   });
 
   test('the export gives the sessions with what they hold', () async {

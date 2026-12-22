@@ -1,3 +1,11 @@
+## 3.0.0
+
+* At each launch, then once a day, the purge of the retention deletes everything dated older than `retentionDays` (30 days by default and at most): the sessions with their screens, interactions, events and uses of the features, the runs, and the days of use before the cutoff. Only the first launch, the first version, the count of sessions and the retention milestones outlive it.
+* Breaking: `Analytika.reports.adoption` covers the sessions kept: `uses`, `sessions`, `firstUsedAt` and `lastUsedAt` no longer count the sessions the retention or `Analytika.sessions.clear()` deleted, and `share` is out of the sessions kept instead of every session since the first launch.
+* Breaking: `Analytika.reports.timeToFirst` and `AnalytikaTrack.timeToFirst` are known while the first session is kept: they give `null` once the retention or a clearing deleted it.
+* Breaking: `RetentionReport.longestStreak` covers the days the retention keeps. The first use, the day number and the milestones still cover the whole life of the app.
+* Requires `fiber_analytika` 1.1.0, `fiber_database` 1.2.2 and `fiber_observable` 3.0.3 or later, their latest versions.
+
 ## 2.0.0
 
 * Adds the typed events of the services: `@Analytics(tag:, name:)` declares a group of events in the file of a service, and `@Track()` each event, named after the tag and the method in snake_case (`payment_succeeded`). The build of `fiber_services` writes the code: the service sends `analytika.payment.succeeded(amountCents: 1200)`.

@@ -144,21 +144,21 @@ final class ReportBook {
     tables: const [AnalytikaTable.visits],
   );
 
-  /// How much each named feature is used: the sections seen and the
-  /// widgets named by a `Tracked` id or a key that were tapped, the one
-  /// used by the most sessions first.
+  /// How much each named feature is used in the sessions kept: the
+  /// sections seen and the widgets named by a `Tracked` id or a key that
+  /// were tapped, the one used by the most sessions first.
   AnalytikaObservable<List<FeatureAdoption>> get adoption => AnalytikaObservable.query(
     read: (queries) => queries.usage.adoption(),
     same: listEquals,
-    tables: const [AnalytikaTable.interactions, AnalytikaTable.visits, AnalytikaTable.settings],
+    tables: const [AnalytikaTable.sessions, AnalytikaTable.interactions, AnalytikaTable.visits],
   );
 
-  /// The time from the first launch to the first [name] event, kept even
-  /// after the retention deleted that event, `null` when it was never
-  /// tracked.
+  /// The time from the first launch to the first [name] event, known
+  /// while the first session is kept: `null` when it was not tracked, or
+  /// once the retention or a clearing deleted the first session.
   AnalytikaObservable<Duration?> timeToFirst(AnalytikaEventName name) => AnalytikaObservable.query(
     read: (queries) => queries.events.timeToFirst(name),
     same: ReadEqualities.values(),
-    tables: const [AnalytikaTable.events, AnalytikaTable.settings],
+    tables: const [AnalytikaTable.events, AnalytikaTable.sessions, AnalytikaTable.settings],
   );
 }

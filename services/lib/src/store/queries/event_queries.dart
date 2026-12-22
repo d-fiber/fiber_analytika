@@ -73,12 +73,11 @@ final class EventQueries {
   bool exists(EventQuery query) => query.limit != 0 && _daos.events.exists(_filterOf(query: query));
 
   /// The time from the first launch to the first [name] event, `null`
-  /// when it was never tracked.
+  /// when it was not tracked, or when the first session is no longer kept.
   Duration? timeToFirst(AnalytikaEventName name) {
     final firstLaunchAt = AnalytikaSettings.read(_daos).firstLaunchAt;
-    final first = _daos.events.firstOf(name);
-    if (firstLaunchAt == null || first == null) return null;
-    return first.at.difference(firstLaunchAt);
+    if (firstLaunchAt == null || !_daos.sessions.isFirstKept()) return null;
+    return _daos.events.firstAt(name)?.difference(firstLaunchAt);
   }
 
   /// The filter of the data layer that takes the events of [query], after
