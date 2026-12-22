@@ -43,11 +43,9 @@ import 'package:meta/meta.dart';
 /// setUp(captureTracksForTest);
 /// tearDown(stopCapturingTracksForTest);
 /// ```
-@visibleForTesting
 void captureTracksForTest() => TrackCapture.instance.start();
 
 /// Stops keeping what the events are sent with, and forgets it.
-@visibleForTesting
 void stopCapturingTracksForTest() => TrackCapture.instance.stop();
 
 /// What a test reads of an event of an `@Analytics` group.
