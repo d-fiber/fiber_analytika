@@ -1,3 +1,8 @@
+## 2.0.0
+
+* Nothing dated outlives the retention any more: the version 4 of the module drops `analytika_event_firsts` and `analytika_features` with their rows. The first times are read from the events kept (`EventDao.firstAt`), and the uses of the features from `analytika_feature_uses` (`InsightDao.featureTotals`), deleted with their session.
+* Breaking: removes `EventFirstRow`, `EventDao.firstOf`, `FeatureRow` and `InsightDao.features`. `InsightDao.countFeature` writes only the uses of the session.
+
 ## 1.1.0
 
 * `PurgeDao.deleteSessions` also deletes the days of use before the calendar day of its `before`, so that the purge of the retention leaves no older day behind. A clearing of every session keeps them.

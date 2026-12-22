@@ -70,22 +70,6 @@ void main() {
     expect(daos.insights.heatmapCells(cart), isEmpty);
   });
 
-  test('a feature counts every use and each session once', () {
-    // Arrange
-    const share = FeatureName('share');
-    final other = addSession(daos);
-    for (final id in [session, session, other]) {
-      daos.insights.countFeature(kind: FeatureKind.trackedId, name: share, at: day, sessionId: id);
-    }
-
-    // Act
-    final feature = daos.insights.features().single;
-
-    // Assert
-    expect(feature.uses, 3);
-    expect(feature.sessions, 2);
-  });
-
   test('the totals of a feature add up its uses in each session', () {
     // Arrange
     const share = FeatureName('share');

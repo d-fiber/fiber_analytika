@@ -41,7 +41,8 @@ import 'package:fiber_analytika/src/model/session_id.dart';
 /// session go with it, as their rows refer to it, and the changes of a run
 /// with the run. The days of use before the cutoff go with them. What the
 /// other tables add up, the heatmaps and the setups of the device, is
-/// brought in line in the same transaction.
+/// brought in line in the same transaction. Only the settings, such as the
+/// first launch and the count of sessions, outlive the retention.
 ///
 /// ```dart
 /// final purged = daos.purge.deleteSessions(

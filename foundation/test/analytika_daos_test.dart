@@ -55,26 +55,6 @@ void main() {
     expect(second, first);
   });
 
-  test('the first time of an event is kept once', () {
-    // Arrange
-    final session = addSession(daos);
-    const paid = AnalytikaEventName('paid');
-    daos.events.insert(sessionId: session, visitId: null, at: day, name: paid, fields: const {});
-
-    // Act
-    daos.events.insert(
-      sessionId: session,
-      visitId: null,
-      at: day.add(const Duration(days: 1)),
-      name: paid,
-      fields: const {'items': 2},
-    );
-
-    // Assert
-    expect(daos.events.firstOf(paid)?.at, day);
-    expect(daos.events.count(filter: const EventFilter()), 2);
-  });
-
   test('the first time of an event read from the events kept moves on once its session is deleted', () {
     // Arrange
     const paid = AnalytikaEventName('paid');

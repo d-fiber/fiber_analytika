@@ -202,7 +202,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Assert
-      expect(recordingDaos.insights.features().single.name.value, 'increment');
+      expect(recordingDaos.insights.featureTotals().single.name.value, 'increment');
       expect(everythingRecorded(), isNot(contains('Count')));
     },
   );

@@ -27,46 +27,22 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_analytika/src/model/adoption/feature_kind.dart';
-import 'package:fiber_analytika/src/model/adoption/feature_name.dart';
-import 'package:fiber_analytika/src/model/session_id.dart';
 import 'package:fiber_database/fiber_database.dart';
+import 'package:sqlite3/common.dart';
 
-/// One named feature used: a row of `analytika_features`, with its uses,
-/// its sessions and its times, kept apart from the sessions so that the
-/// retention never deletes it.
-@Table(name: 'features', primaryKey: ['kind', 'name'], isWithoutRowId: true)
-final class FeatureRow {
-  /// What names the feature.
-  final FeatureKind kind;
-
-  /// The feature.
-  final FeatureName name;
-
-  /// How many times it was used.
-  final int uses;
-
-  /// In how many sessions it was used.
-  final int sessions;
-
-  /// When it was first used.
-  final DateTime firstAt;
-
-  /// When it was last used.
-  final DateTime lastAt;
-
-  /// The last session it was used in, which tells whether a use starts a
-  /// new session.
-  final SessionId lastSession;
-
-  /// The row of the feature [name] of [kind].
-  const FeatureRow({
-    required this.kind,
-    required this.name,
-    required this.uses,
-    required this.sessions,
-    required this.firstAt,
-    required this.lastAt,
-    required this.lastSession,
-  });
-}
+/// Brings the analytics to the version 4 of their module, which keeps
+/// nothing dated beyond the retention.
+///
+/// The version 3 kept the first time of each event and the uses of each
+/// feature for the life of the app, next to the uses of each feature by
+/// session. The first times are now read from the events kept, and the
+/// uses from `analytika_feature_uses`, which the purge of the sessions
+/// deletes: the two tables are dropped with their rows, as they hold uses
+/// older than the retention that no session refers to.
+///
+/// Never remove it: a device that still runs the version 3 runs it on its
+/// way to the last version.
+@MigrationStep(4)
+void deleteDatedAggregates(CommonDatabase database) => database
+  ..execute('DROP TABLE IF EXISTS "analytika_event_firsts"')
+  ..execute('DROP TABLE IF EXISTS "analytika_features"');

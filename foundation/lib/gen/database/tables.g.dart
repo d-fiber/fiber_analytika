@@ -14,6 +14,7 @@ import 'package:fiber_analytika/src/columns/run_device_column.dart';
 import 'package:fiber_analytika/src/columns/run_start_column.dart';
 import 'package:fiber_analytika/src/columns/screen_parameters_column.dart';
 import 'package:fiber_analytika/src/migrations/delete_consent.dart';
+import 'package:fiber_analytika/src/migrations/delete_dated_aggregates.dart';
 import 'package:fiber_analytika/src/model/adoption/feature_kind.dart';
 import 'package:fiber_analytika/src/model/adoption/feature_name.dart';
 import 'package:fiber_analytika/src/model/analytika_build_mode.dart';
@@ -56,9 +57,7 @@ import 'package:fiber_analytika/src/stored/screen_parameter_list.dart';
 import 'package:fiber_analytika/src/stored/visit_id.dart';
 import 'package:fiber_analytika/src/tables/context_row.dart';
 import 'package:fiber_analytika/src/tables/day_row.dart';
-import 'package:fiber_analytika/src/tables/event_first_row.dart';
 import 'package:fiber_analytika/src/tables/event_row.dart';
-import 'package:fiber_analytika/src/tables/feature_row.dart';
 import 'package:fiber_analytika/src/tables/feature_use_row.dart';
 import 'package:fiber_analytika/src/tables/heatmap_cell_row.dart';
 import 'package:fiber_analytika/src/tables/interaction_row.dart';
@@ -104,9 +103,7 @@ final class AnalytikaTables extends db.ModuleDatabase {
   List<String> get tableNames => const [
     'analytika_contexts',
     'analytika_days',
-    'analytika_event_firsts',
     'analytika_events',
-    'analytika_features',
     'analytika_feature_uses',
     'analytika_heatmap',
     'analytika_interactions',
@@ -124,9 +121,7 @@ final class AnalytikaTables extends db.ModuleDatabase {
   List<db.NodeShape<Object>> get tableShapes => const [
     _contextRowShape,
     _dayRowShape,
-    _eventFirstRowShape,
     _eventRowShape,
-    _featureRowShape,
     _featureUseRowShape,
     _heatmapCellRowShape,
     _interactionRowShape,
@@ -152,19 +147,11 @@ final class AnalytikaTables extends db.ModuleDatabase {
     shape: _dayRowShape,
   );
 
-  /// The table of [EventFirstRow].
-  late final db.TableClient<EventFirstRow, AnalytikaEventName, EventFirstRowWhere, EventFirstRowUpdates, EventFirstRow>
-  eventFirsts = db.TableClient(database: this, shape: _eventFirstRowShape);
-
   /// The table of [EventRow].
   late final db.TableClient<EventRow, int, EventRowWhere, EventRowUpdates, EventRowDraft> events = db.TableClient(
     database: this,
     shape: _eventRowShape,
   );
-
-  /// The table of [FeatureRow].
-  late final db.TableClient<FeatureRow, FeatureRowKey, FeatureRowWhere, FeatureRowUpdates, FeatureRow> features =
-      db.TableClient(database: this, shape: _featureRowShape);
 
   /// The table of [FeatureUseRow].
   late final db.TableClient<FeatureUseRow, FeatureUseRowKey, FeatureUseRowWhere, FeatureUseRowUpdates, FeatureUseRow>
@@ -298,6 +285,7 @@ final class _AnalytikaModule extends db.DatabaseModule {
       'CREATE VIEW "analytika_interaction_lines" AS SELECT interactions.id AS id, interactions.session_id AS session_id, interactions.at AS at, interactions.kind AS kind, interactions.target AS target, interactions.target_source AS target_source, interactions.x AS x, interactions.y AS y, interactions.amount AS amount, interactions.detail AS detail, visits.screen AS screen FROM analytika_interactions AS interactions LEFT JOIN analytika_screen_visits AS visits ON visits.id = interactions.visit_id',
       'CREATE VIEW "analytika_tap_lines" AS SELECT interactions.id AS id, interactions.at AS at, interactions.kind AS kind, interactions.target AS target, interactions.target_source AS target_source, visits.screen AS screen FROM analytika_interactions AS interactions LEFT JOIN analytika_screen_visits AS visits ON visits.id = interactions.visit_id WHERE +interactions.kind IN (\'tap\', \'doubleTap\', \'longPress\', \'deadTap\')',
     ]),
+    db.DatabaseMigration.code(deleteDatedAggregates),
   ];
 }
 
@@ -591,98 +579,6 @@ base mixin DayRowEquality {
   }
 }
 
-/// The shape of the table of [EventFirstRow].
-const db.TableShape<EventFirstRow, AnalytikaEventName, EventFirstRowWhere, EventFirstRowUpdates, EventFirstRow>
-_eventFirstRowShape = db.TableShape(
-  name: 'analytika_event_firsts',
-  columns: ['name', 'at'],
-  key: 'name',
-  keyGeneration: db.KeyGeneration.app,
-  draftColumns: ['name', 'at'],
-  fields: {'name': 'name', 'at': 'at'},
-  read: _readEventFirstRow,
-  write: _writeEventFirstRow,
-  writeDraft: _writeEventFirstRow,
-  stored: _storedEventFirstRow,
-  storedDraft: _storedEventFirstRow,
-  keyOf: _keyOfEventFirstRow,
-  encodeKey: _encodeEventFirstRowKey,
-  where: EventFirstRowWhere.new,
-  updates: EventFirstRowUpdates.new,
-);
-
-EventFirstRow _readEventFirstRow(db.RowValues row, int at, db.Loaded loaded) =>
-    EventFirstRow(name: AnalytikaEventName(row.text(at)), at: row.dateTime(at + 1));
-
-EventFirstRow _storedEventFirstRow(db.RowValues row, EventFirstRow source) =>
-    EventFirstRow(name: AnalytikaEventName(row.text(0)), at: row.dateTime(1));
-
-List<Object?> _writeEventFirstRow(EventFirstRow value) => [value.name.value, db.SqlValues.dateTime(value.at)];
-
-AnalytikaEventName _keyOfEventFirstRow(EventFirstRow value) => value.name;
-
-List<Object> _encodeEventFirstRowKey(AnalytikaEventName value) => [value.value];
-
-/// The typed columns of [EventFirstRow], to write the conditions of a query.
-base class EventFirstRowColumns<R extends Object> extends db.Columns<R> {
-  /// The columns of [scope].
-  EventFirstRowColumns(super.scope);
-
-  /// The column of [EventFirstRow.name].
-  late final db.StringField<R, AnalytikaEventName> name = stringField(
-    name: 'name',
-    encode: (AnalytikaEventName value) => value.value,
-    decode: (db.RowValues row) => AnalytikaEventName(row.text(0)),
-  );
-
-  /// The column of [EventFirstRow.at].
-  late final db.OrderedField<R, DateTime> at = orderedField(
-    name: 'at',
-    encode: (DateTime value) => db.SqlValues.dateTime(value),
-    decode: (db.RowValues row) => row.dateTime(0),
-  );
-}
-
-/// The typed columns of the table of [EventFirstRow], to write the conditions of a query.
-final class EventFirstRowWhere extends EventFirstRowColumns<EventFirstRowWhere> with db.Where<EventFirstRowWhere> {
-  /// The columns of the table called [alias] in the query.
-  EventFirstRowWhere(String alias) : super(db.ColumnScope(alias));
-
-  @override
-  EventFirstRowWhere fresh() => EventFirstRowWhere(scope.alias);
-}
-
-/// The values an update of [EventFirstRow] sets, one setter per field but the key, the lists and the fields the table keeps.
-final class EventFirstRowUpdates extends db.Updates<EventFirstRowUpdates> {
-  /// The values of an update, empty.
-  EventFirstRowUpdates();
-
-  /// Sets [EventFirstRow.at] to [value].
-  EventFirstRowUpdates at(DateTime value) => assign(name: 'at', value: db.SqlValues.dateTime(value));
-}
-
-/// The copies of a [EventFirstRow].
-extension EventFirstRowCopyExtension on EventFirstRow {
-  /// A copy of this row with the given values; a nullable field takes a function, `() => null` to clear it.
-  EventFirstRow copyWith({AnalytikaEventName? name, DateTime? at}) =>
-      EventFirstRow(name: name ?? this.name, at: at ?? this.at);
-}
-
-/// The equality of a [EventFirstRow] by the values of its fields, which the model takes with `with EventFirstRowEquality`.
-base mixin EventFirstRowEquality {
-  @override
-  bool operator ==(Object other) {
-    final self = this as EventFirstRow;
-    return other is EventFirstRow && self.name == other.name && self.at == other.at;
-  }
-
-  @override
-  int get hashCode {
-    final self = this as EventFirstRow;
-    return Object.hashAll([self.name, self.at]);
-  }
-}
-
 /// The shape of the table of [EventRow].
 const db.TableShape<EventRow, int, EventRowWhere, EventRowUpdates, EventRowDraft> _eventRowShape = db.TableShape(
   name: 'analytika_events',
@@ -912,234 +808,6 @@ base mixin EventRowEquality {
   int get hashCode {
     final self = this as EventRow;
     return Object.hashAll([self.id, self.sessionId, self.visitId, self.at, self.name, self.fields]);
-  }
-}
-
-/// The shape of the table of [FeatureRow].
-const db.TableShape<FeatureRow, FeatureRowKey, FeatureRowWhere, FeatureRowUpdates, FeatureRow> _featureRowShape =
-    db.TableShape(
-      name: 'analytika_features',
-      columns: ['kind', 'name', 'uses', 'sessions', 'first_at', 'last_at', 'last_session'],
-      key: 'kind',
-      keyGeneration: db.KeyGeneration.app,
-      draftColumns: ['kind', 'name', 'uses', 'sessions', 'first_at', 'last_at', 'last_session'],
-      keyColumns: ['kind', 'name'],
-      uniqueGroups: [
-        ['kind', 'name'],
-      ],
-      fields: {
-        'kind': 'kind',
-        'name': 'name',
-        'uses': 'uses',
-        'sessions': 'sessions',
-        'first_at': 'firstAt',
-        'last_at': 'lastAt',
-        'last_session': 'lastSession',
-      },
-      isWithoutRowId: true,
-      read: _readFeatureRow,
-      write: _writeFeatureRow,
-      writeDraft: _writeFeatureRow,
-      stored: _storedFeatureRow,
-      storedDraft: _storedFeatureRow,
-      keyOf: _keyOfFeatureRow,
-      encodeKey: _encodeFeatureRowKey,
-      where: FeatureRowWhere.new,
-      updates: FeatureRowUpdates.new,
-    );
-
-FeatureRow _readFeatureRow(db.RowValues row, int at, db.Loaded loaded) => FeatureRow(
-  kind: row.enumeration(index: at, choices: FeatureKind.values),
-  name: FeatureName(row.text(at + 1)),
-  uses: row.integer(at + 2),
-  sessions: row.integer(at + 3),
-  firstAt: row.dateTime(at + 4),
-  lastAt: row.dateTime(at + 5),
-  lastSession: SessionId(row.integer(at + 6)),
-);
-
-FeatureRow _storedFeatureRow(db.RowValues row, FeatureRow source) => FeatureRow(
-  kind: row.enumeration(index: 0, choices: FeatureKind.values),
-  name: FeatureName(row.text(1)),
-  uses: row.integer(2),
-  sessions: row.integer(3),
-  firstAt: row.dateTime(4),
-  lastAt: row.dateTime(5),
-  lastSession: SessionId(row.integer(6)),
-);
-
-List<Object?> _writeFeatureRow(FeatureRow value) => [
-  db.SqlValues.enumeration(value.kind),
-  value.name.value,
-  value.uses,
-  value.sessions,
-  db.SqlValues.dateTime(value.firstAt),
-  db.SqlValues.dateTime(value.lastAt),
-  value.lastSession.value,
-];
-
-FeatureRowKey _keyOfFeatureRow(FeatureRow value) => FeatureRowKey(kind: value.kind, name: value.name);
-
-List<Object> _encodeFeatureRowKey(FeatureRowKey value) => [db.SqlValues.enumeration(value.kind), value.name.value];
-
-/// The typed columns of [FeatureRow], to write the conditions of a query.
-base class FeatureRowColumns<R extends Object> extends db.Columns<R> {
-  /// The columns of [scope].
-  FeatureRowColumns(super.scope);
-
-  /// The column of [FeatureRow.kind].
-  late final db.Field<R, FeatureKind> kind = equalityField(
-    name: 'kind',
-    encode: (FeatureKind value) => db.SqlValues.enumeration(value),
-    decode: (db.RowValues row) => row.enumeration(index: 0, choices: FeatureKind.values),
-  );
-
-  /// The column of [FeatureRow.name].
-  late final db.StringField<R, FeatureName> name = stringField(
-    name: 'name',
-    encode: (FeatureName value) => value.value,
-    decode: (db.RowValues row) => FeatureName(row.text(0)),
-  );
-
-  /// The column of [FeatureRow.uses].
-  late final db.OrderedField<R, int> uses = orderedField(
-    name: 'uses',
-    encode: (int value) => value,
-    decode: (db.RowValues row) => row.integer(0),
-  );
-
-  /// The column of [FeatureRow.sessions].
-  late final db.OrderedField<R, int> sessions = orderedField(
-    name: 'sessions',
-    encode: (int value) => value,
-    decode: (db.RowValues row) => row.integer(0),
-  );
-
-  /// The column of [FeatureRow.firstAt].
-  late final db.OrderedField<R, DateTime> firstAt = orderedField(
-    name: 'first_at',
-    encode: (DateTime value) => db.SqlValues.dateTime(value),
-    decode: (db.RowValues row) => row.dateTime(0),
-  );
-
-  /// The column of [FeatureRow.lastAt].
-  late final db.OrderedField<R, DateTime> lastAt = orderedField(
-    name: 'last_at',
-    encode: (DateTime value) => db.SqlValues.dateTime(value),
-    decode: (db.RowValues row) => row.dateTime(0),
-  );
-
-  /// The column of [FeatureRow.lastSession].
-  late final db.OrderedField<R, SessionId> lastSession = orderedField(
-    name: 'last_session',
-    encode: (SessionId value) => value.value,
-    decode: (db.RowValues row) => SessionId(row.integer(0)),
-  );
-}
-
-/// The typed columns of the table of [FeatureRow], to write the conditions of a query.
-final class FeatureRowWhere extends FeatureRowColumns<FeatureRowWhere> with db.Where<FeatureRowWhere> {
-  /// The columns of the table called [alias] in the query.
-  FeatureRowWhere(String alias) : super(db.ColumnScope(alias));
-
-  @override
-  FeatureRowWhere fresh() => FeatureRowWhere(scope.alias);
-}
-
-/// The values an update of [FeatureRow] sets, one setter per field but the key, the lists and the fields the table keeps.
-final class FeatureRowUpdates extends db.Updates<FeatureRowUpdates> {
-  /// The values of an update, empty.
-  FeatureRowUpdates();
-
-  /// Sets [FeatureRow.uses] to [value].
-  FeatureRowUpdates uses(int value) => assign(name: 'uses', value: value);
-
-  /// Adds [by] to [FeatureRow.uses] in the database.
-  FeatureRowUpdates incrementUses(int by) => increase(name: 'uses', delta: by);
-
-  /// Sets [FeatureRow.sessions] to [value].
-  FeatureRowUpdates sessions(int value) => assign(name: 'sessions', value: value);
-
-  /// Adds [by] to [FeatureRow.sessions] in the database.
-  FeatureRowUpdates incrementSessions(int by) => increase(name: 'sessions', delta: by);
-
-  /// Sets [FeatureRow.firstAt] to [value].
-  FeatureRowUpdates firstAt(DateTime value) => assign(name: 'first_at', value: db.SqlValues.dateTime(value));
-
-  /// Sets [FeatureRow.lastAt] to [value].
-  FeatureRowUpdates lastAt(DateTime value) => assign(name: 'last_at', value: db.SqlValues.dateTime(value));
-
-  /// Sets [FeatureRow.lastSession] to [value].
-  FeatureRowUpdates lastSession(SessionId value) => assign(name: 'last_session', value: value.value);
-}
-
-/// The key of a [FeatureRow]: the values of [FeatureRow.kind], [FeatureRow.name].
-final class FeatureRowKey {
-  /// The key of these values.
-  const FeatureRowKey({required this.kind, required this.name});
-
-  /// The key part of [FeatureRow.kind].
-  final FeatureKind kind;
-
-  /// The key part of [FeatureRow.name].
-  final FeatureName name;
-
-  @override
-  bool operator ==(Object other) => other is FeatureRowKey && other.kind == kind && other.name == name;
-
-  @override
-  int get hashCode => Object.hash(kind, name);
-}
-
-/// The copies of a [FeatureRow].
-extension FeatureRowCopyExtension on FeatureRow {
-  /// A copy of this row with the given values; a nullable field takes a function, `() => null` to clear it.
-  FeatureRow copyWith({
-    FeatureKind? kind,
-    FeatureName? name,
-    int? uses,
-    int? sessions,
-    DateTime? firstAt,
-    DateTime? lastAt,
-    SessionId? lastSession,
-  }) => FeatureRow(
-    kind: kind ?? this.kind,
-    name: name ?? this.name,
-    uses: uses ?? this.uses,
-    sessions: sessions ?? this.sessions,
-    firstAt: firstAt ?? this.firstAt,
-    lastAt: lastAt ?? this.lastAt,
-    lastSession: lastSession ?? this.lastSession,
-  );
-}
-
-/// The equality of a [FeatureRow] by the values of its fields, which the model takes with `with FeatureRowEquality`.
-base mixin FeatureRowEquality {
-  @override
-  bool operator ==(Object other) {
-    final self = this as FeatureRow;
-    return other is FeatureRow &&
-        self.kind == other.kind &&
-        self.name == other.name &&
-        self.uses == other.uses &&
-        self.sessions == other.sessions &&
-        self.firstAt == other.firstAt &&
-        self.lastAt == other.lastAt &&
-        self.lastSession == other.lastSession;
-  }
-
-  @override
-  int get hashCode {
-    final self = this as FeatureRow;
-    return Object.hashAll([
-      self.kind,
-      self.name,
-      self.uses,
-      self.sessions,
-      self.firstAt,
-      self.lastAt,
-      self.lastSession,
-    ]);
   }
 }
 

@@ -34,15 +34,10 @@ import 'package:fiber_analytika/src/model/analytika_event_name.dart';
 import 'package:fiber_analytika/src/model/session_id.dart';
 import 'package:fiber_analytika/src/stored/json_object.dart';
 import 'package:fiber_analytika/src/stored/visit_id.dart';
-import 'package:fiber_analytika/src/tables/event_first_row.dart';
 import 'package:fiber_analytika/src/views/event_line.dart';
 import 'package:fiber_database/fiber_database.dart';
 
-/// The reads and writes of the custom events, and of the first time of
-/// each name, which outlives the retention.
-///
-/// The names whose first time is kept are remembered, so that an event of
-/// a name already seen is one insert.
+/// The reads and writes of the custom events, deleted with their session.
 ///
 /// ```dart
 /// daos.events.insert(
@@ -55,30 +50,20 @@ import 'package:fiber_database/fiber_database.dart';
 /// daos.events.count(filter: const EventFilter()); // 1
 /// ```
 final class EventDao extends AnalytikaDao {
-  final Set<AnalytikaEventName> _firstsKept = {};
-
   /// The DAO of the events of [tables].
   EventDao(super.tables);
 
   /// Adds the event [name] with its [fields] to the session [sessionId],
-  /// during the visit [visitId], and keeps its first time.
+  /// during the visit [visitId].
   void insert({
     required SessionId sessionId,
     required VisitId? visitId,
     required DateTime at,
     required AnalytikaEventName name,
     required Map<String, Object?> fields,
-  }) {
-    tables.events
-        .insert(EventRowDraft(sessionId: sessionId, visitId: visitId, at: at, name: name, fields: JsonObject(fields)))
-        .orThrow();
-    if (_firstsKept.add(name)) {
-      tables.eventFirsts.insert(EventFirstRow(name: name, at: at));
-    }
-  }
-
-  /// The first time [name] was tracked, `null` when it never was.
-  EventFirstRow? firstOf(AnalytikaEventName name) => tables.eventFirsts.find(name);
+  }) => tables.events
+      .insert(EventRowDraft(sessionId: sessionId, visitId: visitId, at: at, name: name, fields: JsonObject(fields)))
+      .orThrow();
 
   /// The first time [name] was tracked in the sessions kept, `null` when
   /// none of them tracked it.
