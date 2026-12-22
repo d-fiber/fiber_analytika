@@ -86,6 +86,44 @@ void main() {
     expect(feature.sessions, 2);
   });
 
+  test('the totals of a feature add up its uses in each session', () {
+    // Arrange
+    const share = FeatureName('share');
+    final other = addSession(daos);
+    final later = day.add(const Duration(hours: 1));
+    daos.insights
+      ..countFeature(kind: FeatureKind.trackedId, name: share, at: day, sessionId: session)
+      ..countFeature(kind: FeatureKind.trackedId, name: share, at: later, sessionId: session)
+      ..countFeature(kind: FeatureKind.trackedId, name: share, at: later, sessionId: other);
+
+    // Act
+    final totals = daos.insights.featureTotals().single;
+
+    // Assert
+    expect(totals.uses, 3);
+    expect(totals.sessions, 2);
+    expect(totals.firstAt, day);
+    expect(totals.lastAt, later);
+  });
+
+  test('the totals of the features are read the one used by the most sessions first', () {
+    // Arrange
+    const share = FeatureName('share');
+    const like = FeatureName('like');
+    final other = addSession(daos);
+    daos.insights
+      ..countFeature(kind: FeatureKind.key, name: share, at: day, sessionId: session)
+      ..countFeature(kind: FeatureKind.key, name: share, at: day, sessionId: session)
+      ..countFeature(kind: FeatureKind.key, name: like, at: day, sessionId: session)
+      ..countFeature(kind: FeatureKind.key, name: like, at: day, sessionId: other);
+
+    // Act
+    final names = [for (final totals in daos.insights.featureTotals()) totals.name];
+
+    // Assert
+    expect(names, [like, share]);
+  });
+
   test('the steps of a replay are read in their order', () {
     // Arrange
     daos.insights

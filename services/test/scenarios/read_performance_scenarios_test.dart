@@ -64,7 +64,7 @@ void main() {
     ];
 
     // Assert
-    expect(Database.versionOf(AnalytikaTables.module.name), 2);
+    expect(Database.versionOf(AnalytikaTables.module.name), 3);
     expect(
       names,
       containsAll([

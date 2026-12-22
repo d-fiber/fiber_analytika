@@ -34,8 +34,9 @@ import 'package:fiber_analytika/src/tables/day_row.dart';
 import 'package:fiber_analytika/src/tables/setting_row.dart';
 import 'package:fiber_database/fiber_database.dart';
 
-/// The reads and writes of what outlives the sessions: the table of the
-/// settings, and the count of sessions and launches of each calendar day.
+/// The reads and writes of the settings, which outlive the sessions, and
+/// of the count of sessions and launches of each calendar day, deleted
+/// with the sessions once the day is older than the retention.
 ///
 /// Each setting is kept as text under the name of its [AnalytikaSetting];
 /// what the text means is up to the caller.

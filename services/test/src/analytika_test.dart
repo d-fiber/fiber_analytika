@@ -118,6 +118,19 @@ void main() {
     expect(Analytika.reports.indicators.value.firstLaunchAt, DateTime(2026, 11, 2, 10).toUtc());
   });
 
+  test('the sessions of the last 30 days are kept at start', () async {
+    // Arrange
+    await at(initialize);
+    await Analytika.dispose();
+    time.advance(const Duration(days: 29));
+
+    // Act
+    await at(initialize);
+
+    // Assert
+    expect(Analytika.sessions.all.value.map((session) => session.number), [2, 1]);
+  });
+
   test('a retention above 30 days still deletes the sessions older than 30 days', () async {
     // Arrange
     await at(initialize);
@@ -142,6 +155,19 @@ void main() {
 
     // Assert
     expect(Analytika.sessions.all.value.single.number, 2);
+  });
+
+  test('a shorter retention keeps the sessions within it at start', () async {
+    // Arrange
+    await at(initialize);
+    await Analytika.dispose();
+    time.advance(const Duration(days: 6));
+
+    // Act
+    await at(() => initialize(options: const AnalytikaOptions(retentionDays: 7)));
+
+    // Assert
+    expect(Analytika.sessions.all.value.map((session) => session.number), [2, 1]);
   });
 
   test('a session keeps the version of the app and the first one', () async {
@@ -334,6 +360,7 @@ void main() {
       'analytika_days',
       'analytika_event_firsts',
       'analytika_events',
+      'analytika_feature_uses',
       'analytika_features',
       'analytika_heatmap',
       'analytika_interactions',

@@ -37,6 +37,7 @@ import 'package:fiber_analytika/src/model/screen_exit.dart';
 import 'package:fiber_analytika/src/model/screen_name.dart';
 import 'package:fiber_analytika/src/model/session_id.dart';
 import 'package:fiber_analytika/src/model/slow/slow_screen.dart';
+import 'package:fiber_analytika/src/sql/feature_totals.dart';
 import 'package:fiber_analytika/src/sql/frustration_totals.dart';
 import 'package:fiber_analytika/src/sql/screen_ending_count.dart';
 import 'package:fiber_analytika/src/stored/heatmap_cell.dart';
@@ -81,6 +82,13 @@ final class InsightDao extends AnalytikaDao {
     'last_at = excluded.last_at, last_session = excluded.last_session',
   );
 
+  late final CommonPreparedStatement _countFeatureUse = prepare(
+    'INSERT INTO ${tables.featureUses.name} (session_id, kind, name, uses, '
+    'first_at, last_at) VALUES (?, ?, ?, 1, ?, ?) '
+    'ON CONFLICT (session_id, kind, name) DO UPDATE SET uses = uses + 1, '
+    'last_at = excluded.last_at',
+  );
+
   /// The DAO of the insights of [tables].
   InsightDao(super.tables);
 
@@ -109,7 +117,9 @@ final class InsightDao extends AnalytikaDao {
   }
 
   /// Counts a use of the feature [name] of [kind] at [at] in the session
-  /// [sessionId], the session counted once however many uses it has.
+  /// [sessionId], the session counted once however many uses it has, in
+  /// [features] and in the uses of the session that [featureTotals] adds
+  /// up.
   void countFeature({
     required FeatureKind kind,
     required FeatureName name,
@@ -118,6 +128,7 @@ final class InsightDao extends AnalytikaDao {
   }) {
     final time = at.microsecondsSinceEpoch;
     _countFeature.execute([kind.name, name.value, time, time, sessionId.value]);
+    _countFeatureUse.execute([sessionId.value, kind.name, name.value, time, time]);
   }
 
   /// Adds a step of [kind] to the replay of the session [sessionId], about
@@ -165,6 +176,11 @@ final class InsightDao extends AnalytikaDao {
       .order(column: (f) => f.kind)
       .order(column: (f) => f.name)
       .get();
+
+  /// The named features used in the sessions kept, added up from their
+  /// uses, which go with their session: the one used by the most sessions
+  /// first, then the most uses, then by kind and name.
+  List<FeatureTotals> featureTotals() => tables.insightSql.featureTotals();
 
   /// The steps kept for the replay of the session [sessionId], in their
   /// order.

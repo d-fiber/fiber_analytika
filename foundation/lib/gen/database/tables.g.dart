@@ -38,6 +38,7 @@ import 'package:fiber_analytika/src/model/session_id.dart';
 import 'package:fiber_analytika/src/model/slow/slow_screen.dart';
 import 'package:fiber_analytika/src/model/target_source.dart';
 import 'package:fiber_analytika/src/sql/cleanup_sql.dart';
+import 'package:fiber_analytika/src/sql/feature_totals.dart';
 import 'package:fiber_analytika/src/sql/frustration_totals.dart';
 import 'package:fiber_analytika/src/sql/insight_sql.dart';
 import 'package:fiber_analytika/src/sql/screen_ending_count.dart';
@@ -58,6 +59,7 @@ import 'package:fiber_analytika/src/tables/day_row.dart';
 import 'package:fiber_analytika/src/tables/event_first_row.dart';
 import 'package:fiber_analytika/src/tables/event_row.dart';
 import 'package:fiber_analytika/src/tables/feature_row.dart';
+import 'package:fiber_analytika/src/tables/feature_use_row.dart';
 import 'package:fiber_analytika/src/tables/heatmap_cell_row.dart';
 import 'package:fiber_analytika/src/tables/interaction_row.dart';
 import 'package:fiber_analytika/src/tables/replay_row.dart';
@@ -105,6 +107,7 @@ final class AnalytikaTables extends db.ModuleDatabase {
     'analytika_event_firsts',
     'analytika_events',
     'analytika_features',
+    'analytika_feature_uses',
     'analytika_heatmap',
     'analytika_interactions',
     'analytika_replay',
@@ -124,6 +127,7 @@ final class AnalytikaTables extends db.ModuleDatabase {
     _eventFirstRowShape,
     _eventRowShape,
     _featureRowShape,
+    _featureUseRowShape,
     _heatmapCellRowShape,
     _interactionRowShape,
     _replayRowShape,
@@ -161,6 +165,10 @@ final class AnalytikaTables extends db.ModuleDatabase {
   /// The table of [FeatureRow].
   late final db.TableClient<FeatureRow, FeatureRowKey, FeatureRowWhere, FeatureRowUpdates, FeatureRow> features =
       db.TableClient(database: this, shape: _featureRowShape);
+
+  /// The table of [FeatureUseRow].
+  late final db.TableClient<FeatureUseRow, FeatureUseRowKey, FeatureUseRowWhere, FeatureUseRowUpdates, FeatureUseRow>
+  featureUses = db.TableClient(database: this, shape: _featureUseRowShape);
 
   /// The table of [HeatmapCellRow].
   late final db.TableClient<
@@ -281,6 +289,15 @@ final class _AnalytikaModule extends db.DatabaseModule {
       'CREATE VIEW "analytika_tap_lines" AS SELECT interactions.id AS id, interactions.at AS at, interactions.kind AS kind, interactions.target AS target, interactions.target_source AS target_source, visits.screen AS screen FROM analytika_interactions AS interactions LEFT JOIN analytika_screen_visits AS visits ON visits.id = interactions.visit_id WHERE +interactions.kind IN (\'tap\', \'doubleTap\', \'longPress\', \'deadTap\')',
     ]),
     db.DatabaseMigration.code(deleteConsent),
+    db.DatabaseMigration.sql([
+      'DROP VIEW IF EXISTS "analytika_event_lines"',
+      'DROP VIEW IF EXISTS "analytika_interaction_lines"',
+      'DROP VIEW IF EXISTS "analytika_tap_lines"',
+      'CREATE TABLE "analytika_feature_uses" ("session_id" INTEGER NOT NULL REFERENCES "analytika_sessions" ("id") ON DELETE CASCADE, "kind" TEXT NOT NULL, "name" TEXT NOT NULL, "uses" INTEGER NOT NULL, "first_at" INTEGER NOT NULL, "last_at" INTEGER NOT NULL, PRIMARY KEY ("session_id", "kind", "name")) STRICT, WITHOUT ROWID',
+      'CREATE VIEW "analytika_event_lines" AS SELECT events.id AS id, events.session_id AS session_id, events.at AS at, events.name AS name, events.fields AS fields, visits.screen AS screen FROM analytika_events AS events LEFT JOIN analytika_screen_visits AS visits ON visits.id = events.visit_id',
+      'CREATE VIEW "analytika_interaction_lines" AS SELECT interactions.id AS id, interactions.session_id AS session_id, interactions.at AS at, interactions.kind AS kind, interactions.target AS target, interactions.target_source AS target_source, interactions.x AS x, interactions.y AS y, interactions.amount AS amount, interactions.detail AS detail, visits.screen AS screen FROM analytika_interactions AS interactions LEFT JOIN analytika_screen_visits AS visits ON visits.id = interactions.visit_id',
+      'CREATE VIEW "analytika_tap_lines" AS SELECT interactions.id AS id, interactions.at AS at, interactions.kind AS kind, interactions.target AS target, interactions.target_source AS target_source, visits.screen AS screen FROM analytika_interactions AS interactions LEFT JOIN analytika_screen_visits AS visits ON visits.id = interactions.visit_id WHERE +interactions.kind IN (\'tap\', \'doubleTap\', \'longPress\', \'deadTap\')',
+    ]),
   ];
 }
 
@@ -1123,6 +1140,212 @@ base mixin FeatureRowEquality {
       self.lastAt,
       self.lastSession,
     ]);
+  }
+}
+
+/// The shape of the table of [FeatureUseRow].
+const db.TableShape<FeatureUseRow, FeatureUseRowKey, FeatureUseRowWhere, FeatureUseRowUpdates, FeatureUseRow>
+_featureUseRowShape = db.TableShape(
+  name: 'analytika_feature_uses',
+  columns: ['session_id', 'kind', 'name', 'uses', 'first_at', 'last_at'],
+  key: 'session_id',
+  keyGeneration: db.KeyGeneration.app,
+  draftColumns: ['session_id', 'kind', 'name', 'uses', 'first_at', 'last_at'],
+  keyColumns: ['session_id', 'kind', 'name'],
+  uniqueGroups: [
+    ['session_id', 'kind', 'name'],
+  ],
+  fields: {
+    'session_id': 'sessionId',
+    'kind': 'kind',
+    'name': 'name',
+    'uses': 'uses',
+    'first_at': 'firstAt',
+    'last_at': 'lastAt',
+  },
+  isWithoutRowId: true,
+  read: _readFeatureUseRow,
+  write: _writeFeatureUseRow,
+  writeDraft: _writeFeatureUseRow,
+  stored: _storedFeatureUseRow,
+  storedDraft: _storedFeatureUseRow,
+  keyOf: _keyOfFeatureUseRow,
+  encodeKey: _encodeFeatureUseRowKey,
+  where: FeatureUseRowWhere.new,
+  updates: FeatureUseRowUpdates.new,
+);
+
+FeatureUseRow _readFeatureUseRow(db.RowValues row, int at, db.Loaded loaded) => FeatureUseRow(
+  sessionId: SessionId(row.integer(at)),
+  kind: row.enumeration(index: at + 1, choices: FeatureKind.values),
+  name: FeatureName(row.text(at + 2)),
+  uses: row.integer(at + 3),
+  firstAt: row.dateTime(at + 4),
+  lastAt: row.dateTime(at + 5),
+);
+
+FeatureUseRow _storedFeatureUseRow(db.RowValues row, FeatureUseRow source) => FeatureUseRow(
+  sessionId: SessionId(row.integer(0)),
+  kind: row.enumeration(index: 1, choices: FeatureKind.values),
+  name: FeatureName(row.text(2)),
+  uses: row.integer(3),
+  firstAt: row.dateTime(4),
+  lastAt: row.dateTime(5),
+);
+
+List<Object?> _writeFeatureUseRow(FeatureUseRow value) => [
+  value.sessionId.value,
+  db.SqlValues.enumeration(value.kind),
+  value.name.value,
+  value.uses,
+  db.SqlValues.dateTime(value.firstAt),
+  db.SqlValues.dateTime(value.lastAt),
+];
+
+FeatureUseRowKey _keyOfFeatureUseRow(FeatureUseRow value) =>
+    FeatureUseRowKey(sessionId: value.sessionId, kind: value.kind, name: value.name);
+
+List<Object> _encodeFeatureUseRowKey(FeatureUseRowKey value) => [
+  value.sessionId.value,
+  db.SqlValues.enumeration(value.kind),
+  value.name.value,
+];
+
+/// The typed columns of [FeatureUseRow], to write the conditions of a query.
+base class FeatureUseRowColumns<R extends Object> extends db.Columns<R> {
+  /// The columns of [scope].
+  FeatureUseRowColumns(super.scope);
+
+  /// The column of [FeatureUseRow.sessionId].
+  late final db.OrderedField<R, SessionId> sessionId = orderedField(
+    name: 'session_id',
+    encode: (SessionId value) => value.value,
+    decode: (db.RowValues row) => SessionId(row.integer(0)),
+  );
+
+  /// The column of [FeatureUseRow.kind].
+  late final db.Field<R, FeatureKind> kind = equalityField(
+    name: 'kind',
+    encode: (FeatureKind value) => db.SqlValues.enumeration(value),
+    decode: (db.RowValues row) => row.enumeration(index: 0, choices: FeatureKind.values),
+  );
+
+  /// The column of [FeatureUseRow.name].
+  late final db.StringField<R, FeatureName> name = stringField(
+    name: 'name',
+    encode: (FeatureName value) => value.value,
+    decode: (db.RowValues row) => FeatureName(row.text(0)),
+  );
+
+  /// The column of [FeatureUseRow.uses].
+  late final db.OrderedField<R, int> uses = orderedField(
+    name: 'uses',
+    encode: (int value) => value,
+    decode: (db.RowValues row) => row.integer(0),
+  );
+
+  /// The column of [FeatureUseRow.firstAt].
+  late final db.OrderedField<R, DateTime> firstAt = orderedField(
+    name: 'first_at',
+    encode: (DateTime value) => db.SqlValues.dateTime(value),
+    decode: (db.RowValues row) => row.dateTime(0),
+  );
+
+  /// The column of [FeatureUseRow.lastAt].
+  late final db.OrderedField<R, DateTime> lastAt = orderedField(
+    name: 'last_at',
+    encode: (DateTime value) => db.SqlValues.dateTime(value),
+    decode: (db.RowValues row) => row.dateTime(0),
+  );
+}
+
+/// The typed columns of the table of [FeatureUseRow], to write the conditions of a query.
+final class FeatureUseRowWhere extends FeatureUseRowColumns<FeatureUseRowWhere> with db.Where<FeatureUseRowWhere> {
+  /// The columns of the table called [alias] in the query.
+  FeatureUseRowWhere(String alias) : super(db.ColumnScope(alias));
+
+  @override
+  FeatureUseRowWhere fresh() => FeatureUseRowWhere(scope.alias);
+}
+
+/// The values an update of [FeatureUseRow] sets, one setter per field but the key, the lists and the fields the table keeps.
+final class FeatureUseRowUpdates extends db.Updates<FeatureUseRowUpdates> {
+  /// The values of an update, empty.
+  FeatureUseRowUpdates();
+
+  /// Sets [FeatureUseRow.uses] to [value].
+  FeatureUseRowUpdates uses(int value) => assign(name: 'uses', value: value);
+
+  /// Adds [by] to [FeatureUseRow.uses] in the database.
+  FeatureUseRowUpdates incrementUses(int by) => increase(name: 'uses', delta: by);
+
+  /// Sets [FeatureUseRow.firstAt] to [value].
+  FeatureUseRowUpdates firstAt(DateTime value) => assign(name: 'first_at', value: db.SqlValues.dateTime(value));
+
+  /// Sets [FeatureUseRow.lastAt] to [value].
+  FeatureUseRowUpdates lastAt(DateTime value) => assign(name: 'last_at', value: db.SqlValues.dateTime(value));
+}
+
+/// The key of a [FeatureUseRow]: the values of [FeatureUseRow.sessionId], [FeatureUseRow.kind], [FeatureUseRow.name].
+final class FeatureUseRowKey {
+  /// The key of these values.
+  const FeatureUseRowKey({required this.sessionId, required this.kind, required this.name});
+
+  /// The key part of [FeatureUseRow.sessionId].
+  final SessionId sessionId;
+
+  /// The key part of [FeatureUseRow.kind].
+  final FeatureKind kind;
+
+  /// The key part of [FeatureUseRow.name].
+  final FeatureName name;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FeatureUseRowKey && other.sessionId == sessionId && other.kind == kind && other.name == name;
+
+  @override
+  int get hashCode => Object.hash(sessionId, kind, name);
+}
+
+/// The copies of a [FeatureUseRow].
+extension FeatureUseRowCopyExtension on FeatureUseRow {
+  /// A copy of this row with the given values; a nullable field takes a function, `() => null` to clear it.
+  FeatureUseRow copyWith({
+    SessionId? sessionId,
+    FeatureKind? kind,
+    FeatureName? name,
+    int? uses,
+    DateTime? firstAt,
+    DateTime? lastAt,
+  }) => FeatureUseRow(
+    sessionId: sessionId ?? this.sessionId,
+    kind: kind ?? this.kind,
+    name: name ?? this.name,
+    uses: uses ?? this.uses,
+    firstAt: firstAt ?? this.firstAt,
+    lastAt: lastAt ?? this.lastAt,
+  );
+}
+
+/// The equality of a [FeatureUseRow] by the values of its fields, which the model takes with `with FeatureUseRowEquality`.
+base mixin FeatureUseRowEquality {
+  @override
+  bool operator ==(Object other) {
+    final self = this as FeatureUseRow;
+    return other is FeatureUseRow &&
+        self.sessionId == other.sessionId &&
+        self.kind == other.kind &&
+        self.name == other.name &&
+        self.uses == other.uses &&
+        self.firstAt == other.firstAt &&
+        self.lastAt == other.lastAt;
+  }
+
+  @override
+  int get hashCode {
+    final self = this as FeatureUseRow;
+    return Object.hashAll([self.sessionId, self.kind, self.name, self.uses, self.firstAt, self.lastAt]);
   }
 }
 
@@ -2976,6 +3199,7 @@ const db.TableShape<SessionRow, SessionId, SessionRowWhere, SessionRowUpdates, S
       ],
       cascades: [
         'analytika_events',
+        'analytika_feature_uses',
         'analytika_interactions',
         'analytika_replay',
         'analytika_visit_scrolls',
@@ -5005,6 +5229,32 @@ final class _InsightSqlStatements implements InsightSql {
           taps: row.integer(c2),
           deadTaps: row.integer(c3),
           rageTaps: row.integer(c4),
+        ),
+    ];
+  }
+
+  @override
+  List<FeatureTotals> featureTotals() {
+    final rows = db.RawRows.select(
+      owner: _tables,
+      sql: 'SELECT kind, name, SUM(uses) AS uses, COUNT(*) AS sessions, MIN(first_at) AS first_at, MAX(last_at) AS last_at FROM analytika_feature_uses GROUP BY kind, name ORDER BY sessions DESC, uses DESC, kind, name',
+      arguments: [],
+    );
+    final c0 = rows.indexOf('kind');
+    final c1 = rows.indexOf('name');
+    final c2 = rows.indexOf('uses');
+    final c3 = rows.indexOf('sessions');
+    final c4 = rows.indexOf('first_at');
+    final c5 = rows.indexOf('last_at');
+    return [
+      for (final row in rows.rows)
+        FeatureTotals(
+          kind: row.enumeration(index: c0, choices: FeatureKind.values),
+          name: FeatureName(row.text(c1)),
+          uses: row.integer(c2),
+          sessions: row.integer(c3),
+          firstAt: row.dateTime(c4),
+          lastAt: row.dateTime(c5),
         ),
     ];
   }
