@@ -1,3 +1,7 @@
+## 3.0.1
+
+* Requires `fiber_analytika` 2.0.0 or later, its latest version, which drops the tables of the first times of the events and of the totals of the features: after it, only the first launch, the first version, the count of sessions and the retention milestones outlive the retention.
+
 ## 3.0.0
 
 * At each launch, then once a day, the purge of the retention deletes everything dated older than `retentionDays` (30 days by default and at most): the sessions with their screens, interactions, events and uses of the features, the runs, and the days of use before the cutoff. Only the first launch, the first version, the count of sessions and the retention milestones outlive it.
