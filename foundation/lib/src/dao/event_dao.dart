@@ -80,6 +80,11 @@ final class EventDao extends AnalytikaDao {
   /// The first time [name] was tracked, `null` when it never was.
   EventFirstRow? firstOf(AnalytikaEventName name) => tables.eventFirsts.find(name);
 
+  /// The first time [name] was tracked in the sessions kept, `null` when
+  /// none of them tracked it.
+  DateTime? firstAt(AnalytikaEventName name) =>
+      tables.events.where((e) => e.name.eq(name)).order(column: (e) => e.at).limit(1).get().firstOrNull?.at;
+
   /// The events [filter] takes, ordered by id as [EventFilter.isNewestFirst]
   /// says, [limit] at most, every one when it is `null`.
   List<EventLine> lines({required EventFilter filter, int? limit}) {

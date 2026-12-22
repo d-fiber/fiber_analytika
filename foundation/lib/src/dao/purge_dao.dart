@@ -37,9 +37,10 @@ import 'package:fiber_analytika/src/model/session_id.dart';
 /// The deletions that cross the tables of the analytics: the purge of the
 /// retention, and the clearing of the sessions.
 ///
-/// The visits, interactions, events and replays of a session go with it,
-/// as their rows refer to it, and the changes of a run with the run. What
-/// the other tables add up, the heatmaps and the setups of the device, is
+/// The visits, interactions, events, replays and uses of the features of a
+/// session go with it, as their rows refer to it, and the changes of a run
+/// with the run. The days of use before the cutoff go with them. What the
+/// other tables add up, the heatmaps and the setups of the device, is
 /// brought in line in the same transaction.
 ///
 /// ```dart
@@ -58,9 +59,10 @@ final class PurgeDao extends AnalytikaDao {
   PurgeDao(super.tables, {required this._contexts, required this._insights});
 
   /// Deletes the sessions started before [before], every session when it
-  /// is `null`, other than [keep], and the runs started before it other
-  /// than [keepRun], in one transaction, and returns how many of each it
-  /// deleted.
+  /// is `null`, other than [keep], the runs started before it other than
+  /// [keepRun], and the days of use before the calendar day of [before] on
+  /// the device, in one transaction, and returns how many sessions and
+  /// runs it deleted.
   ///
   /// The heatmaps are counted anew when a session went, and the setups no
   /// row uses any more are deleted when a session or a run went.
@@ -84,6 +86,11 @@ final class PurgeDao extends AnalytikaDao {
             })
             .delete()
             .orThrow();
+        if (before != null) {
+          final local = before.toLocal();
+          final day = local.year * 10000 + local.month * 100 + local.day;
+          tables.days.where((d) => d.day.lt(day)).delete().orThrow();
+        }
         if (sessions > 0) {
           _insights.rebuildHeatmaps();
         }

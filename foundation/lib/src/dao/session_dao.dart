@@ -141,6 +141,10 @@ final class SessionDao extends AnalytikaDao {
   /// How many sessions are kept.
   int count() => tables.sessions.all.count();
 
+  /// Whether the first session of the app is still kept, so that every
+  /// row written since the first launch is too.
+  bool isFirstKept() => tables.sessions.where((s) => s.number.eq(1)).exists();
+
   /// The start of every session kept, in no order.
   List<DateTime> startTimes() => tables.sessions.select((s) => s.startedAt).get();
 

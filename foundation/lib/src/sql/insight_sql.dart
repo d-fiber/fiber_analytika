@@ -32,6 +32,7 @@ import 'package:fiber_analytika/src/model/screen_exit.dart';
 import 'package:fiber_analytika/src/model/screen_name.dart';
 import 'package:fiber_analytika/src/model/session_id.dart';
 import 'package:fiber_analytika/src/model/slow/slow_screen.dart';
+import 'package:fiber_analytika/src/sql/feature_totals.dart';
 import 'package:fiber_analytika/src/sql/frustration_totals.dart';
 import 'package:fiber_analytika/src/sql/screen_ending_count.dart';
 import 'package:fiber_analytika/src/tables/heatmap_cell_row.dart';
@@ -117,4 +118,14 @@ abstract interface class InsightSql {
     'WHERE screen = :screen',
   )
   List<HeatmapCellRow> heatmapCells(ScreenName screen);
+
+  /// The named features used in the sessions kept, the one used by the
+  /// most sessions first, then the most uses, then by kind and name.
+  @SqlQuery(
+    'SELECT kind, name, SUM(uses) AS uses, COUNT(*) AS sessions, '
+    'MIN(first_at) AS first_at, MAX(last_at) AS last_at '
+    'FROM analytika_feature_uses GROUP BY kind, name '
+    'ORDER BY sessions DESC, uses DESC, kind, name',
+  )
+  List<FeatureTotals> featureTotals();
 }
