@@ -404,10 +404,8 @@ void main() {
     expect(tables, [
       'analytika_contexts',
       'analytika_days',
-      'analytika_event_firsts',
       'analytika_events',
       'analytika_feature_uses',
-      'analytika_features',
       'analytika_heatmap',
       'analytika_interactions',
       'analytika_replay',

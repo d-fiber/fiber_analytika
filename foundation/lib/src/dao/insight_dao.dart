@@ -42,7 +42,6 @@ import 'package:fiber_analytika/src/sql/frustration_totals.dart';
 import 'package:fiber_analytika/src/sql/screen_ending_count.dart';
 import 'package:fiber_analytika/src/stored/heatmap_cell.dart';
 import 'package:fiber_analytika/src/stored/replay_kind.dart';
-import 'package:fiber_analytika/src/tables/feature_row.dart';
 import 'package:fiber_analytika/src/tables/heatmap_cell_row.dart';
 import 'package:fiber_analytika/src/tables/replay_row.dart';
 import 'package:sqlite3/common.dart';
@@ -75,14 +74,6 @@ final class InsightDao extends AnalytikaDao {
     'rage_taps = rage_taps + excluded.rage_taps',
   );
   late final CommonPreparedStatement _countFeature = prepare(
-    'INSERT INTO ${tables.features.name} (kind, name, uses, sessions, '
-    'first_at, last_at, last_session) VALUES (?, ?, 1, 1, ?, ?, ?) '
-    'ON CONFLICT (kind, name) DO UPDATE SET uses = uses + 1, '
-    'sessions = sessions + (last_session != excluded.last_session), '
-    'last_at = excluded.last_at, last_session = excluded.last_session',
-  );
-
-  late final CommonPreparedStatement _countFeatureUse = prepare(
     'INSERT INTO ${tables.featureUses.name} (session_id, kind, name, uses, '
     'first_at, last_at) VALUES (?, ?, ?, 1, ?, ?) '
     'ON CONFLICT (session_id, kind, name) DO UPDATE SET uses = uses + 1, '
@@ -117,9 +108,7 @@ final class InsightDao extends AnalytikaDao {
   }
 
   /// Counts a use of the feature [name] of [kind] at [at] in the session
-  /// [sessionId], the session counted once however many uses it has, in
-  /// [features] and in the uses of the session that [featureTotals] adds
-  /// up.
+  /// [sessionId], in the uses of the session that [featureTotals] adds up.
   void countFeature({
     required FeatureKind kind,
     required FeatureName name,
@@ -127,8 +116,7 @@ final class InsightDao extends AnalytikaDao {
     required SessionId sessionId,
   }) {
     final time = at.microsecondsSinceEpoch;
-    _countFeature.execute([kind.name, name.value, time, time, sessionId.value]);
-    _countFeatureUse.execute([sessionId.value, kind.name, name.value, time, time]);
+    _countFeature.execute([sessionId.value, kind.name, name.value, time, time]);
   }
 
   /// Adds a step of [kind] to the replay of the session [sessionId], about
@@ -167,15 +155,6 @@ final class InsightDao extends AnalytikaDao {
   List<ScreenName> heatmapScreens() => [
     for (final group in tables.heatmap.groupBy((c) => c.screen).count().orderByKey().get()) group.key,
   ];
-
-  /// The named features used, the one used by the most sessions first,
-  /// then the most uses, then by kind and name.
-  List<FeatureRow> features() => tables.features
-      .order(column: (f) => f.sessions, isDescending: true)
-      .order(column: (f) => f.uses, isDescending: true)
-      .order(column: (f) => f.kind)
-      .order(column: (f) => f.name)
-      .get();
 
   /// The named features used in the sessions kept, added up from their
   /// uses, which go with their session: the one used by the most sessions

@@ -79,7 +79,7 @@ void main() {
       final cell = recordingDaos.insights.heatmapCells(home).single;
       expect(cell.cell, heatmapCellOf(x: 0.5, y: 0.5));
       expect(cell.taps, 1);
-      final feature = recordingDaos.insights.features().single;
+      final feature = recordingDaos.insights.featureTotals().single;
       expect(feature.name, FeatureName(_pay.name));
       expect(recordedVisits().map((visit) => visit.screen.value), ['/', '/details']);
       final tap = recordedInteractions().whereType<TapInteraction>().single;
@@ -101,7 +101,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Assert
-      expect(recordingDaos.insights.features(), isEmpty);
+      expect(recordingDaos.insights.featureTotals(), isEmpty);
       expect(recordingDaos.insights.heatmapScreens(), isEmpty);
       expect(rawRows('analytika_screen_visits'), isEmpty);
       expect(rawRows('analytika_interactions'), isEmpty);
