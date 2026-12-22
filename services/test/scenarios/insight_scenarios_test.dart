@@ -385,7 +385,6 @@ void main() {
         'detail',
       ],
       'analytika_events': ['id', 'session_id', 'visit_id', 'at', 'name', 'fields'],
-      'analytika_event_firsts': ['name', 'at'],
       'analytika_runs': [
         'id',
         'started_at',
@@ -407,7 +406,7 @@ void main() {
       'analytika_visit_sections': ['visit_id', 'name', 'first_visible_ms', 'seen_ms', 'visible_ms', 'seen_order'],
       'analytika_visit_scrolls': ['visit_id', 'scrollable', 'max_percent'],
       'analytika_days': ['day', 'sessions', 'launches'],
-      'analytika_features': ['kind', 'name', 'uses', 'sessions', 'first_at', 'last_at', 'last_session'],
+      'analytika_feature_uses': ['session_id', 'kind', 'name', 'uses', 'first_at', 'last_at'],
       'analytika_heatmap': ['screen', 'cell', 'taps', 'dead_taps', 'rage_taps'],
       'analytika_replay': ['id', 'session_id', 'at', 'kind', 'name', 'amount'],
     };

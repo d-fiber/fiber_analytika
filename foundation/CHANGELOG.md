@@ -1,3 +1,12 @@
+## 2.0.0
+
+* Nothing dated outlives the retention any more: `PurgeDao.deleteSessions` also deletes the days of use before the calendar day of its `before`, and the uses of the features go with their session.
+* Breaking: the uses of the features are kept by session in the new table `analytika_feature_uses` (`FeatureUseRow`), deleted with its session. `InsightDao.features()` returns `FeatureTotals`, added up from the sessions kept; `FeatureRow` and the table `analytika_features` are removed.
+* Breaking: removes `EventFirstRow`, the table `analytika_event_firsts` and `EventDao.firstOf`. `EventDao.firstAt` reads the first time of a name from the events kept.
+* Adds `SessionDao.isFirstKept`, whether the first session of the app is still kept.
+* The version 3 of the module drops `analytika_event_firsts` and `analytika_features` with their rows, and creates `analytika_feature_uses`.
+* Requires `fiber_database` 1.2.2 or later, its latest version.
+
 ## 1.0.6
 
 * Requires `fiber_database` 1.2.1 or later, its latest version.

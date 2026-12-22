@@ -89,4 +89,52 @@ void main() {
     // Assert
     expect(daos.insights.heatmapCells(const ScreenName('/')), isEmpty);
   });
+
+  test('the uses of the features go with their sessions', () {
+    // Arrange
+    final old = addSession(daos);
+    final current = addSession(daos, at: day.add(const Duration(days: 31)));
+    daos.insights
+      ..countFeature(kind: FeatureKind.key, name: const FeatureName('old'), at: day, sessionId: old)
+      ..countFeature(
+        kind: FeatureKind.key,
+        name: const FeatureName('share'),
+        at: day.add(const Duration(days: 31)),
+        sessionId: current,
+      );
+
+    // Act
+    daos.purge.deleteSessions(keep: null, before: day.add(const Duration(days: 1)));
+
+    // Assert
+    final features = daos.insights.features();
+    expect(features.single.name, const FeatureName('share'));
+    expect(features.single.firstAt, day.add(const Duration(days: 31)));
+  });
+
+  test('the days of use before the cutoff go, its own day stays', () {
+    // Arrange
+    final cutoff = DateTime(2026, 12, 1, 12);
+    daos.settings
+      ..countDay(day: 20261130, sessions: 1)
+      ..countDay(day: 20261201, sessions: 1)
+      ..countDay(day: 20261202, sessions: 1);
+
+    // Act
+    daos.purge.deleteSessions(keep: null, before: cutoff);
+
+    // Assert
+    expect([for (final row in daos.settings.days()) row.day], [20261201, 20261202]);
+  });
+
+  test('a clearing of every session keeps the days of use', () {
+    // Arrange
+    daos.settings.countDay(day: 20261130, sessions: 1);
+
+    // Act
+    daos.purge.deleteSessions(keep: null);
+
+    // Assert
+    expect(daos.settings.days().single.day, 20261130);
+  });
 }

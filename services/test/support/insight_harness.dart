@@ -71,16 +71,17 @@ void testInsight({required String description, required Future<void> Function() 
   });
 }
 
-/// Starts the analytics on the database of the test.
-Future<void> launch() async {
+/// Starts the analytics on the database of the test, with [options].
+Future<void> launch({AnalytikaOptions options = const AnalytikaOptions()}) async {
   insightDatabase = sqlite3.open(insightPath);
-  await startAnalytikaForTest(database: insightDatabase);
+  await startAnalytikaForTest(options: options, database: insightDatabase);
 }
 
-/// Ends the analytics as the app does on a close, then starts them again.
-Future<void> relaunch() async {
+/// Ends the analytics as the app does on a close, then starts them again
+/// with [options].
+Future<void> relaunch({AnalytikaOptions options = const AnalytikaOptions()}) async {
   await Analytika.dispose();
-  await launch();
+  await launch(options: options);
 }
 
 /// Stops the analytics as the system kills the app, in the foreground

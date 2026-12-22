@@ -29,8 +29,8 @@
 
 import 'package:fiber_database/fiber_database.dart';
 
-/// One calendar day the app was used: a row of `analytika_days`, kept
-/// apart from the sessions so that the retention never deletes it.
+/// One calendar day the app was used: a row of `analytika_days`, deleted
+/// once the day is older than the retention, as the sessions are.
 @Table(name: 'days')
 final class DayRow {
   /// The calendar day of the device, such as 20261128.

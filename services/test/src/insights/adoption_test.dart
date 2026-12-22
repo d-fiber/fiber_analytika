@@ -171,7 +171,7 @@ void main() {
   );
 
   testInsight(
-    description: 'the adoption outlives the clearing of the sessions',
+    description: 'the adoption goes with the sessions cleared',
     body: () async {
       // Arrange
       await launch();
@@ -183,7 +183,96 @@ void main() {
       Analytika.sessions.clear();
 
       // Assert
+      expect(_adoption(), isEmpty);
+    },
+  );
+
+  testInsight(
+    description: 'a feature used more than 30 days ago is deleted at the next launch',
+    body: () async {
+      // Arrange
+      await launch();
+      show(screen: '/');
+      tap(target: _pay);
+      wait(const Duration(days: 31));
+
+      // Act
+      await relaunch();
+
+      // Assert
+      expect(_adoption(), isEmpty);
+    },
+  );
+
+  testInsight(
+    description: 'a feature used in the last 30 days is kept at the next launch',
+    body: () async {
+      // Arrange
+      await launch();
+      show(screen: '/');
+      tap(target: _pay);
+      wait(const Duration(days: 29));
+
+      // Act
+      await relaunch();
+
+      // Assert
       expect(_adoption().single.uses, 1);
+    },
+  );
+
+  testInsight(
+    description: 'a retention of 7 days deletes a feature used 8 days ago at the next launch',
+    body: () async {
+      // Arrange
+      const options = AnalytikaOptions(retentionDays: 7);
+      await launch(options: options);
+      show(screen: '/');
+      tap(target: _pay);
+      wait(const Duration(days: 8));
+
+      // Act
+      await relaunch(options: options);
+
+      // Assert
+      expect(_adoption(), isEmpty);
+    },
+  );
+
+  testInsight(
+    description: 'a retention of 7 days keeps a feature used 6 days ago at the next launch',
+    body: () async {
+      // Arrange
+      const options = AnalytikaOptions(retentionDays: 7);
+      await launch(options: options);
+      show(screen: '/');
+      tap(target: _pay);
+      wait(const Duration(days: 6));
+
+      // Act
+      await relaunch(options: options);
+
+      // Assert
+      expect(_adoption().single.uses, 1);
+    },
+  );
+
+  testInsight(
+    description: 'the share of a feature counts the sessions kept',
+    body: () async {
+      // Arrange
+      await launch();
+      show(screen: '/');
+      newSession(isScreenKept: true);
+      wait(const Duration(days: 31));
+      await relaunch();
+      show(screen: '/');
+
+      // Act
+      tap(target: _pay);
+
+      // Assert
+      expect(_adoption().single.share, 1);
     },
   );
 

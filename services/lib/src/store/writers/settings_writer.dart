@@ -34,9 +34,9 @@ import 'package:fiber_services_analytika/src/store/settings/retention_day_settin
 import 'package:fiber_services_analytika/src/time/calendar_days.dart';
 import 'package:meta/meta.dart';
 
-/// The writes of what outlives the sessions: the settings, and the count
-/// of sessions and launches of each calendar day, each telling the
-/// streams of the settings.
+/// The writes of the settings, which outlive the sessions, and of the
+/// count of sessions and launches of each calendar day, kept as long as
+/// the sessions, each telling the streams of the settings.
 @internal
 final class SettingsWriter {
   final AnalytikaDaos _daos;

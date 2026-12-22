@@ -93,12 +93,13 @@ abstract base class AnalytikaTrack<T extends AnalytikaSent> {
     tables: _events,
   );
 
-  /// The time from the first launch to the first event of [name], kept
-  /// after the retention deleted that event, `null` when it was never sent.
+  /// The time from the first launch to the first event of [name], known
+  /// while the first session is kept: `null` when it was not sent, or once
+  /// the retention or a clearing deleted the first session.
   AnalytikaObservable<Duration?> get timeToFirst => AnalytikaObservable.query(
     read: (queries) => queries.events.timeToFirst(name),
     same: ReadEqualities.values(),
-    tables: const [AnalytikaTable.events, AnalytikaTable.settings],
+    tables: const [AnalytikaTable.events, AnalytikaTable.sessions, AnalytikaTable.settings],
   );
 
   /// Records the event with [fields], one per parameter in snake_case, and

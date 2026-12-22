@@ -55,7 +55,7 @@ void main() {
     expect(second, first);
   });
 
-  test('the first time of an event is kept once', () {
+  test('the first time of an event is read from the events kept', () {
     // Arrange
     final session = addSession(daos);
     const paid = AnalytikaEventName('paid');
@@ -71,8 +71,24 @@ void main() {
     );
 
     // Assert
-    expect(daos.events.firstOf(paid)?.at, day);
+    expect(daos.events.firstAt(paid), day);
     expect(daos.events.count(filter: const EventFilter()), 2);
+  });
+
+  test('the first time of an event moves on once its session is deleted', () {
+    // Arrange
+    const paid = AnalytikaEventName('paid');
+    final old = addSession(daos);
+    final kept = addSession(daos, at: day.add(const Duration(days: 31)));
+    daos.events
+      ..insert(sessionId: old, visitId: null, at: day, name: paid, fields: const {})
+      ..insert(sessionId: kept, visitId: null, at: day.add(const Duration(days: 31)), name: paid, fields: const {});
+
+    // Act
+    daos.purge.deleteSessions(keep: null, before: day.add(const Duration(days: 1)));
+
+    // Assert
+    expect(daos.events.firstAt(paid), day.add(const Duration(days: 31)));
   });
 
   test('the heatmaps are counted anew from the taps kept', () {

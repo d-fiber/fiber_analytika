@@ -200,6 +200,75 @@ void main() {
   );
 
   testInsight(
+    description: 'the days used more than 30 days ago are deleted at the next launch',
+    body: () async {
+      // Arrange
+      await launch();
+      await _comeBackIn(1);
+
+      // Act
+      await _comeBackIn(31);
+
+      // Assert
+      final retention = _retention();
+      expect(retention.longestStreak, 1);
+      expect(retention.dayNumber, 32);
+      expect(retention.milestones[RetentionDay.day1], RetentionStatus.retained);
+    },
+  );
+
+  testInsight(
+    description: 'the days used in the last 30 days are kept at the next launch',
+    body: () async {
+      // Arrange
+      await launch();
+      await _comeBackIn(1);
+
+      // Act
+      await _comeBackIn(28);
+
+      // Assert
+      expect(_retention().longestStreak, 2);
+    },
+  );
+
+  testInsight(
+    description: 'a retention of 7 days deletes the days used 8 days ago at the next launch',
+    body: () async {
+      // Arrange
+      const options = AnalytikaOptions(retentionDays: 7);
+      await launch(options: options);
+      wait(const Duration(days: 8));
+
+      // Act
+      await relaunch(options: options);
+
+      // Assert
+      final retention = _retention();
+      expect(retention.launchesLast30Days, 1);
+      expect(retention.daysUsedLast30Days, 1);
+    },
+  );
+
+  testInsight(
+    description: 'a retention of 7 days keeps the days used 6 days ago at the next launch',
+    body: () async {
+      // Arrange
+      const options = AnalytikaOptions(retentionDays: 7);
+      await launch(options: options);
+      wait(const Duration(days: 6));
+
+      // Act
+      await relaunch(options: options);
+
+      // Assert
+      final retention = _retention();
+      expect(retention.launchesLast30Days, 2);
+      expect(retention.daysUsedLast30Days, 2);
+    },
+  );
+
+  testInsight(
     description: 'clearing the sessions keeps the retention',
     body: () async {
       // Arrange

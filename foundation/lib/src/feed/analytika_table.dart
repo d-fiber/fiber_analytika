@@ -39,7 +39,7 @@ enum AnalytikaTable {
   /// The interactions.
   interactions,
 
-  /// The custom events, and the first time of each name.
+  /// The custom events.
   events,
 
   /// The settings: the first launch, the count of sessions, the retention.

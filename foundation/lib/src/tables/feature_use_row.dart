@@ -27,21 +27,43 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_analytika/src/model/analytika_event_name.dart';
+import 'package:fiber_analytika/src/model/adoption/feature_kind.dart';
+import 'package:fiber_analytika/src/model/adoption/feature_name.dart';
+import 'package:fiber_analytika/src/model/session_id.dart';
+import 'package:fiber_analytika/src/tables/session_row.dart';
 import 'package:fiber_database/fiber_database.dart';
 
-/// The first time an event of a name was tracked: a row of
-/// `analytika_event_firsts`, kept apart from the sessions so that the
-/// retention never deletes it.
-@Table(name: 'event_firsts')
-final class EventFirstRow {
-  /// The name of the event.
-  @PrimaryKey()
-  final AnalytikaEventName name;
+/// The uses of one named feature in one session: a row of
+/// `analytika_feature_uses`, deleted with its session, so that the
+/// adoption of a feature never outlives the retention.
+@Table(name: 'feature_uses', primaryKey: ['sessionId', 'kind', 'name'], isWithoutRowId: true)
+final class FeatureUseRow {
+  /// The session it was used in.
+  @References(table: SessionRow, onDelete: OnChange.cascade)
+  final SessionId sessionId;
 
-  /// When it was first tracked.
-  final DateTime at;
+  /// What names the feature.
+  final FeatureKind kind;
 
-  /// The row of the first [name] event, tracked at [at].
-  const EventFirstRow({required this.name, required this.at});
+  /// The feature.
+  final FeatureName name;
+
+  /// How many times it was used in the session.
+  final int uses;
+
+  /// When it was first used in the session.
+  final DateTime firstAt;
+
+  /// When it was last used in the session.
+  final DateTime lastAt;
+
+  /// The row of the feature [name] of [kind] in the session [sessionId].
+  const FeatureUseRow({
+    required this.sessionId,
+    required this.kind,
+    required this.name,
+    required this.uses,
+    required this.firstAt,
+    required this.lastAt,
+  });
 }
