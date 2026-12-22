@@ -127,8 +127,9 @@ abstract final class Analytika {
   static final Observable<bool> isInitialized = _isInitialized.observable();
 
   /// Starts the analytics and records from now on: the storage, which
-  /// deletes the sessions older than [retentionDays], 30 at most, the run of this
-  /// launch, which reads the device from [device], and its first session.
+  /// deletes everything dated older than [retentionDays], 30 at most, at
+  /// each launch, the run of this launch, which reads the device from
+  /// [device], and its first session.
   ///
   /// ```dart
   /// await Analytika.initialize();

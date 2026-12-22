@@ -62,10 +62,12 @@ final class AnalytikaOptions {
   /// left out.
   static const Duration defaultSessionTimeout = Duration(minutes: 30);
 
-  /// How many days the sessions are kept, from 1 to [maxRetentionDays]:
-  /// the older ones are deleted with their screens, interactions and
-  /// events when the analytics start, then about once a day when a new
-  /// session starts.
+  /// How many days the analytics are kept, from 1 to [maxRetentionDays]:
+  /// at each start of the analytics, then about once a day when a new
+  /// session starts, the older sessions are deleted with their screens,
+  /// interactions, events and uses of the features, and so are the older
+  /// runs and days of use. Only the first launch, the first version, the
+  /// count of sessions and the retention milestones outlive it.
   ///
   /// A higher number is cut down to [maxRetentionDays]: the analytics
   /// still start, keep the sessions for 30 days and log a warning.

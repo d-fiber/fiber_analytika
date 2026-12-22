@@ -148,11 +148,12 @@ final class SessionBook {
   void setEntrySource(EntrySource source) => AnalytikaState.recorder?.setEntrySource(source);
 
   /// Deletes every session but the current one, with their screens,
-  /// interactions and events, and every run but the current one with its
-  /// changes, and returns how many sessions it deleted.
+  /// interactions, events and uses of the features, and every run but the
+  /// current one with its changes, and returns how many sessions it
+  /// deleted.
   ///
-  /// The count of sessions, the first launch and the retention are kept,
-  /// as after the deletion of the sessions older than `retentionDays`. The
+  /// The count of sessions, the first launch, the retention and the days of
+  /// use are kept. The
   /// current session stays, so what is recorded next goes on in it.
   ///
   /// Throws an `AnalytikaException` before `Analytika.initialize()`, and
@@ -163,9 +164,10 @@ final class SessionBook {
   );
 
   /// Deletes the sessions started before [cutoff], other than the current
-  /// one, with their screens, interactions and events, and the runs
-  /// started before it but the current one, and returns how many sessions
-  /// it deleted. A session started exactly at [cutoff] is kept.
+  /// one, with their screens, interactions, events and uses of the
+  /// features, the runs started before it but the current one, and the
+  /// days of use before its day, and returns how many sessions it deleted.
+  /// A session started exactly at [cutoff] is kept.
   ///
   /// Throws what [clear] throws.
   int clearBefore(DateTime cutoff) => writeAnalytika(

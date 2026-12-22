@@ -34,8 +34,8 @@ import 'package:flutter/foundation.dart';
 /// How much one named feature of the app is used, as
 /// `Analytika.reports.adoption` gives it.
 ///
-/// The counts and the times cover every session since the first use, even
-/// the sessions the retention already deleted.
+/// The counts and the times cover the sessions kept: a use goes with its
+/// session once the retention deletes it.
 @immutable
 final class FeatureAdoption with Parity {
   /// What the feature is.
@@ -50,11 +50,10 @@ final class FeatureAdoption with Parity {
   /// How many sessions used it at least once.
   final int sessions;
 
-  /// [sessions] out of every session started since the first launch, from
-  /// 0 to 1.
+  /// [sessions] out of the sessions kept, from 0 to 1.
   final double share;
 
-  /// When it was first used, in UTC.
+  /// When it was first used in the sessions kept, in UTC.
   final DateTime firstUsedAt;
 
   /// When it was last used, in UTC.

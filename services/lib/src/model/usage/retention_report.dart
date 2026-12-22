@@ -36,9 +36,10 @@ import 'package:flutter/foundation.dart';
 /// How the user keeps coming back to the app on this device, read with
 /// `Analytika.reports.retention`.
 ///
-/// The days are calendar days of the device. The launches, the days used
-/// and the first use cover the whole life of the app, even the sessions
-/// the retention already deleted.
+/// The days are calendar days of the device. The first use, the day since
+/// it and the milestones cover the whole life of the app; the launches, the
+/// days used and the streaks cover the days the retention keeps, 30 at
+/// most.
 ///
 /// ```dart
 /// final retention = Analytika.reports.retention.value;
@@ -103,7 +104,8 @@ final class RetentionReport with Parity {
   /// yesterday while today has none yet.
   final int currentStreak;
 
-  /// The most calendar days in a row that had a session.
+  /// The most calendar days in a row that had a session, among the days
+  /// the retention keeps.
   final int longestStreak;
 
   /// The retention as computed.
