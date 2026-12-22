@@ -39,7 +39,7 @@ import 'package:meta/meta.dart';
 /// whether one [isExisting].
 ///
 /// ```dart
-/// final paid = Analytika.events.named(CartPaid.eventName);
+/// final paid = Analytika.events.named(const AnalytikaEventName('cart_paid'));
 /// final latest = paid.value;
 /// paid.count.stream.listen((count) => print('$count payments'));
 /// ```

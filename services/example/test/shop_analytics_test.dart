@@ -67,7 +67,8 @@ void main() {
         ..cartPaid(items: 5);
 
       expect(analytics.paidCarts.value, 2);
-      expect(Analytika.reports.indicators.value.eventCounts[CartPaid.eventName], 2);
+      expect(Analytika.reports.indicators.value.eventCounts[ShopAnalytics.paid.name], 2);
+      expect(ShopAnalytics.paid.sent, [const CartPaidSent(items: 2), const CartPaidSent(items: 5)]);
     },
   );
 

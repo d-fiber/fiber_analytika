@@ -46,7 +46,7 @@ final class RecordedEvent {
   /// When it was tracked, in UTC.
   final DateTime at;
 
-  /// What `AnalytikaEvent.toJson` gave.
+  /// The fields it was sent with, one per parameter of its `@Track`.
   final Map<String, Object?> fields;
 
   /// The screen on top when it was tracked.

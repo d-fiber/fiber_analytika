@@ -51,7 +51,7 @@ import 'package:flutter/foundation.dart';
 /// ```dart
 /// final indicators = Analytika.reports.indicators.value;
 /// final report = Analytika.reports.funnel(firstSave).value;
-/// Analytika.reports.timeToFirst(CartPaid.eventName).stream.listen(print);
+/// Analytika.reports.timeToFirst(const AnalytikaEventName('cart_paid')).stream.listen(print);
 /// final journeys = Analytika.reports.journeys(const JourneyQuery()).value;
 /// final retention = Analytika.reports.retention.value;
 /// ```

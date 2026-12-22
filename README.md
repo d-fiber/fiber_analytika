@@ -54,7 +54,7 @@ Future<void> main() async {
 }
 ```
 
-A widget your funnels count gets a stable name, and your own events go through `Analytika.events`:
+A widget your funnels count gets a stable name, and a service sends its own events through the typed `@Analytics` group of its file:
 
 ```dart
 Tracked(
@@ -62,7 +62,7 @@ Tracked(
   child: FilledButton(onPressed: onPay, child: const Text('Pay')),
 )
 
-Analytika.events.track(const CartPaid(items: 3));
+analytika.cart.paid(items: 3);
 final indicators = Analytika.reports.indicators.value;
 ```
 

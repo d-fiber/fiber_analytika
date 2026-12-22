@@ -29,6 +29,8 @@
 
 /// What a test needs to start Analytika on doubles:
 /// `startAnalytikaForTest` gives it a database and a device of its own,
+/// and keeps what the events of the `@Analytics` groups were sent with,
+/// read back with `sent`,
 /// which `Analytika.initialize()` never takes, `abandonAnalytikaForTest`
 /// leaves it as a stopped app would, and `waitForAnalytikaDescription`
 /// waits for the device to be read. The frames of the screens are the
@@ -46,9 +48,10 @@
 ///   tearDown(Analytika.dispose);
 ///
 ///   test('the cart tracks its payment', () {
-///     Analytika.events.track(const CartPaid(items: 3));
+///     analytika.cart.paid(items: 3);
 ///
-///     expect(Analytika.events.count.value, 1);
+///     expect(analytika.cart.paid.sent, [const CartPaidSent(items: 3)]);
+///     expect(analytika.cart.paid.count.value, 1);
 ///   });
 /// }
 /// ```
@@ -56,3 +59,4 @@ library;
 
 export 'package:fiber_services_analytika/src/testing/analytika_test_controls.dart';
 export 'package:fiber_services_analytika/src/testing/start_analytika_for_test.dart';
+export 'package:fiber_services_analytika/src/testing/track_testing.dart';

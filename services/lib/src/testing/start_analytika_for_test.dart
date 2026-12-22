@@ -32,6 +32,7 @@ import 'package:fiber_services_analytika/src/analytika.dart';
 import 'package:fiber_services_analytika/src/context/analytika_device_source.dart';
 import 'package:fiber_services_analytika/src/options/analytika_options.dart';
 import 'package:fiber_services_analytika/src/share/analytika_sender.dart';
+import 'package:fiber_services_analytika/src/track/track_capture.dart';
 import 'package:meta/meta.dart';
 import 'package:sqlite3/common.dart';
 
@@ -50,17 +51,22 @@ import 'package:sqlite3/common.dart';
 /// tearDown(Analytika.dispose);
 /// ```
 ///
-/// It throws what `Analytika.initialize()` throws.
+/// It keeps what the events of the `@Analytics` groups are sent with, for
+/// `sent`, as `captureTracksForTest` does. It throws what
+/// `Analytika.initialize()` throws.
 @visibleForTesting
 Future<void> startAnalytikaForTest({
   AnalytikaOptions options = const AnalytikaOptions(),
   AnalytikaSender? sender,
   CommonDatabase? database,
   AnalytikaDeviceSource device = const AnalytikaDeviceSource.none(),
-}) => Analytika.initializeWith(
-  options: options,
-  sender: sender,
-  database: database,
-  device: device,
-  keys: const DatabaseKeyStore.secure(),
-);
+}) {
+  TrackCapture.instance.start();
+  return Analytika.initializeWith(
+    options: options,
+    sender: sender,
+    database: database,
+    device: device,
+    keys: const DatabaseKeyStore.secure(),
+  );
+}

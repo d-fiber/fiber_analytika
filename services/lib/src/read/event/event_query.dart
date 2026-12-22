@@ -39,7 +39,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// ```dart
 /// final paid = Analytika.events.where(
-///   EventQuery(names: {CartPaid.eventName}, limit: 20),
+///   EventQuery(names: {const AnalytikaEventName('cart_paid')}, limit: 20),
 /// );
 /// ```
 @immutable

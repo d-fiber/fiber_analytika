@@ -1,3 +1,12 @@
+## 2.0.0
+
+* Adds the typed events of the services: `@Analytics(tag:, name:)` declares a group of events in the file of a service, and `@Track()` each event, named after the tag and the method in snake_case (`payment_succeeded`). The build of `fiber_services` writes the code: the service sends `analytika.payment.succeeded(amountCents: 1200)`.
+* Adds `AnalytikaGroups`, which `AnalytikaWriter` implements, `AnalytikaTrack` and its reads `count`, `countSince`, `lastAt` and `timeToFirst`, `AnalytikaSent`, `AnalytikaWriter.funnel` (an `AnalytikaFunnel` with its `rate`) and `AnalytikaWriter.session` (`current` and `count`, the sessions started since the first launch).
+* Adds, in `testing.dart`, `sent` on each event, the values it was sent with, kept in memory by `startAnalytikaForTest` and `captureTracksForTest`, with or without `Analytika.initialize()`.
+* Exports `ParityProps`, which the generated `AnalytikaSent` classes write.
+* Breaking: removes `AnalytikaEvent`, `EventBook.track` and `AnalytikaWriter.track`. Declare a `@Track` in the `@Analytics` group of the service instead.
+* Nothing changes on disk, nor for the app: the events are written in the same table, and the reads, the reports and the export of `Analytika` read them as before.
+
 ## 1.2.0
 
 * The analytics are kept 30 days at most: `AnalytikaOptions.maxRetentionDays` is 30, and `AnalytikaOptions.defaultRetentionDays` is now 30 instead of 90, so a `retentionDays` left out keeps the sessions for 30 days instead of 90.

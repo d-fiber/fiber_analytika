@@ -37,7 +37,7 @@ import '../support/sample_events.dart';
 import '../support/scenario_harness.dart';
 
 /// An event numbered [index].
-final class _Numbered extends AnalytikaEvent {
+final class _Numbered extends SampleEvent {
   final int index;
 
   const _Numbered(this.index);
@@ -58,7 +58,7 @@ void main() {
       // Arrange
       final store = Stopwatch()..start();
       for (var i = 0; i < 100000; i++) {
-        Analytika.events.track(_Numbered(i));
+        trackEvent(_Numbered(i));
       }
       store.stop();
 

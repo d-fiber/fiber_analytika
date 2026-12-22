@@ -47,7 +47,7 @@ void main() {
     test('gives its result when it is listened to', () async {
       // Arrange
       await startRecording();
-      Analytika.events.track(_cart);
+      trackEvent(_cart);
 
       // Act
       final heard = Heard(Analytika.events.count.stream);
@@ -65,9 +65,9 @@ void main() {
       await settle();
 
       // Act
-      Analytika.events.track(_cart);
+      trackEvent(_cart);
       await settle();
-      Analytika.events.track(_cart);
+      trackEvent(_cart);
       await settle();
 
       // Assert
@@ -82,7 +82,7 @@ void main() {
       await settle();
 
       // Act
-      Analytika.events.track(const ProductAdded());
+      trackEvent(const ProductAdded());
       Analytika.interactions.retried(const AnalytikaId('reload'));
       await settle();
 
@@ -99,7 +99,7 @@ void main() {
 
       // Act
       for (var i = 0; i < 100; i++) {
-        Analytika.events.track(_cart);
+        trackEvent(_cart);
       }
       await settle();
 
@@ -112,7 +112,7 @@ void main() {
       // Arrange
       await startRecording();
       final stream = Analytika.events.count.stream;
-      Analytika.events.track(_cart);
+      trackEvent(_cart);
 
       // Act
       final heard = Heard(stream);
@@ -131,7 +131,7 @@ void main() {
 
       // Act
       await heard.cancel();
-      Analytika.events.track(_cart);
+      trackEvent(_cart);
       await settle();
 
       // Assert
@@ -221,13 +221,13 @@ void main() {
       final stream = Analytika.events.count.stream;
       final first = Heard(stream);
       await settle();
-      Analytika.events.track(_cart);
+      trackEvent(_cart);
       await settle();
 
       // Act
       final second = Heard(stream);
       await settle();
-      Analytika.events.track(_cart);
+      trackEvent(_cart);
       await settle();
 
       // Assert
@@ -256,7 +256,7 @@ void main() {
       await settle();
       final afterOtherWrites = reads;
       for (var i = 0; i < 10; i++) {
-        Analytika.events.track(_cart);
+        trackEvent(_cart);
       }
       await settle();
 

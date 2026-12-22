@@ -76,7 +76,7 @@ void main() {
     // Act
     await at(() async {
       show('/home');
-      Analytika.events.track(const CartPaid(items: 2, method: PaymentMethod.card));
+      trackEvent(const CartPaid(items: 2, method: PaymentMethod.card));
     });
 
     // Assert
@@ -196,7 +196,7 @@ void main() {
     });
 
     // Act
-    await at(() async => Analytika.events.track(const CartPaid(items: 3, method: PaymentMethod.card)));
+    await at(() async => trackEvent(const CartPaid(items: 3, method: PaymentMethod.card)));
 
     // Assert
     final event = Analytika.events.ofSession(Analytika.sessions.currentId!).value.single;
@@ -233,7 +233,7 @@ void main() {
     // Arrange
     await at(initialize);
     time.advance(const Duration(minutes: 3));
-    await at(() async => Analytika.events.track(const CartPaid(items: 1, method: PaymentMethod.cash)));
+    await at(() async => trackEvent(const CartPaid(items: 1, method: PaymentMethod.cash)));
     await Analytika.dispose();
     time.advance(const Duration(days: 100));
 
@@ -250,7 +250,7 @@ void main() {
     await at(initialize);
     await at(() async {
       show('/home');
-      Analytika.events.track(const CartPaid(items: 3, method: PaymentMethod.card));
+      trackEvent(const CartPaid(items: 3, method: PaymentMethod.card));
       Analytika.interactions.searched(queryLength: 4, resultCount: 0);
     });
 
@@ -292,7 +292,7 @@ void main() {
 
     // Act
     void write() {
-      Analytika.events.track(event);
+      trackEvent(event);
       Analytika.interactions.errorShown(const AnalytikaId('offline'));
       Analytika.sessions.setEntrySource(EntrySource.deepLink);
     }

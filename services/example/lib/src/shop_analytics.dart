@@ -35,20 +35,22 @@ final class ShopAnalytics {
     steps: [
       FunnelStep.screen(ScreenName('/catalog')),
       FunnelStep.screen(ScreenName('/cart')),
-      FunnelStep.event(CartPaid.eventName),
+      FunnelStep.event(AnalytikaEventName('cart_paid')),
     ],
   );
+
+  static const CartPaidTrack paid = CartPaidTrack();
 
   final AnalytikaWriter _writer;
 
   const ShopAnalytics({this._writer = const AnalytikaWriter()});
 
-  void cartPaid({required int items}) => _writer.track(CartPaid(items: items));
+  void cartPaid({required int items}) => paid(items: items);
 
   void searched({required String query, required int results}) =>
       _writer.searched(queryLength: query.length, resultCount: results);
 
-  AnalytikaObservable<int> get paidCarts => Analytika.events.named(CartPaid.eventName).count;
+  AnalytikaObservable<int> get paidCarts => paid.count;
 
   FunnelReport checkoutFunnel() => Analytika.reports.funnel(checkout).value;
 

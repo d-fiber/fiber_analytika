@@ -44,7 +44,7 @@ const CartPaid _cart = CartPaid(items: 1, method: PaymentMethod.card);
 void _trackMany({required FakeClock time, required int count}) {
   for (var i = 0; i < count; i++) {
     withClock(time.clock, () {
-      Analytika.events.track(i.isEven ? _cart : const ProductAdded());
+      trackEvent(i.isEven ? _cart : const ProductAdded());
     });
     time.advance(const Duration(seconds: 1));
   }
@@ -280,7 +280,7 @@ void main() {
       // Arrange
       await startRecording();
       restartSession();
-      Analytika.events.track(_cart);
+      trackEvent(_cart);
       final current = Analytika.sessions.currentId!;
 
       // Act

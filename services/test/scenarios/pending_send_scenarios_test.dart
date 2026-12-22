@@ -59,7 +59,7 @@ void main() {
   testWidgets('an event tracked before the database opens is written', (tester) async {
     // Arrange
     final tables = await _launchedBefore();
-    Analytika.events.track(const ProductAdded());
+    trackEvent(const ProductAdded());
 
     // Act
     await _initialize();

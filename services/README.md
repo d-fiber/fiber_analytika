@@ -34,9 +34,23 @@ Future<void> main() async {
   runApp(const ShopApp());
 }
 
-Analytika.events.track(const CartPaid(items: 3));
 final indicators = Analytika.reports.indicators.value;
 ```
+
+A service declares its own events in a typed group, whose code the build of [fiber_services](https://pub.dev/packages/fiber_services) writes, and reads how often they were sent:
+
+```dart
+@Analytics(tag: 'cart')
+abstract final class CartAnalytics {
+  @Track()
+  void paid({required int items});
+}
+
+analytika.cart.paid(items: 3);         // recorded as cart_paid
+analytika.cart.paid.count;             // Observable<int>
+```
+
+A field is a number, a bool, an enum or a `@Json` model of them: never a `String`, so nothing the user typed and no id is recorded.
 
 The sessions are kept 30 days, then deleted on their own; `retentionDays` may shorten that, never lengthen it. Removing the call to `Analytika.initialize()` turns the analytics off. See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_analytika/blob/main/services/example/lib/main.dart) for a custom event, a funnel and the sending of the analytics of a shop.
 

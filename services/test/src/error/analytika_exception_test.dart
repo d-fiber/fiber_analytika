@@ -37,9 +37,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' hide Database;
 
 import '../../support/analytika_matchers.dart';
+import '../../support/sample_events.dart';
 
 /// An event whose name the test chooses.
-final class _NamedEvent extends AnalytikaEvent {
+final class _NamedEvent extends SampleEvent {
   @override
   final AnalytikaEventName name;
 
@@ -96,7 +97,7 @@ void main() {
     const event = _NamedEvent(AnalytikaEventName(''));
 
     // Act
-    void track() => Analytika.events.track(event);
+    void track() => trackEvent(event);
 
     // Assert
     expect(track, throwsAnalytika(AnalytikaErrorCode.emptyEventName));

@@ -81,9 +81,8 @@ final class AnalytikaException implements Exception {
     : this._(
         code: AnalytikaErrorCode.emptyEventName,
         message:
-            'The event $event has an empty name: give its class a constant such '
-            'as static const AnalytikaEventName eventName = '
-            "AnalytikaEventName('cart_paid').",
+            'The event $event has an empty name: declare it with @Track in an '
+            '@Analytics group, which names it after the group and the method.',
       );
 
   /// The exception of a read whose query cannot run, because of [problem].

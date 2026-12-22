@@ -28,7 +28,6 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
-import 'package:fiber_services_analytika/src/model/analytika_event.dart';
 import 'package:fiber_services_analytika/src/session/analytika_recorder.dart';
 import 'package:meta/meta.dart';
 
@@ -62,12 +61,15 @@ final class PendingInteraction extends PendingCapture {
 /// A custom event tracked before the database was open.
 @internal
 final class PendingEvent extends PendingCapture {
-  /// The event.
-  final AnalytikaEvent event;
+  /// The name of the event.
+  final AnalytikaEventName name;
 
-  /// [event], tracked at [at].
-  const PendingEvent({required this.event, required DateTime at}) : super(at);
+  /// The fields of the event, as they are kept.
+  final Map<String, Object?> fields;
+
+  /// The event [name] with [fields], tracked at [at].
+  const PendingEvent({required this.name, required this.fields, required DateTime at}) : super(at);
 
   @override
-  void replay(AnalytikaRecorder recorder) => recorder.track(event: event, at: at);
+  void replay(AnalytikaRecorder recorder) => recorder.track(name: name, fields: fields, at: at);
 }

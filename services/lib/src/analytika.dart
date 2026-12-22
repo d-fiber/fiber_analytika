@@ -84,7 +84,7 @@ import 'package:sqlite3/common.dart';
 /// result now, and its `stream` gives it again as it changes.
 ///
 /// ```dart
-/// Analytika.events.track(const CartPaid(items: 3, method: PaymentMethod.card));
+/// final paid = Analytika.events.named(const AnalytikaEventName('cart_paid')).count.value;
 /// final indicators = Analytika.reports.indicators.value;
 /// ```
 ///
@@ -227,8 +227,8 @@ abstract final class Analytika {
   /// tabs the app records, and those of each session.
   static InteractionBook get interactions => const InteractionBook.internal();
 
-  /// The custom events of the app: [EventBook.track] records one, and its
-  /// reads give them back by session, name, time or page.
+  /// The custom events of the app, sent by the `@Analytics` groups of the
+  /// services: its reads give them back by session, name, time or page.
   static EventBook get events => const EventBook.internal();
 
   /// What is computed from the analytics: the indicators, the funnels, the

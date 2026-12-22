@@ -28,9 +28,7 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
-import 'package:fiber_services_analytika/src/analytika_state.dart';
 import 'package:fiber_services_analytika/src/error/analytika_exception.dart';
-import 'package:fiber_services_analytika/src/model/analytika_event.dart';
 import 'package:fiber_services_analytika/src/model/recorded_event.dart';
 import 'package:fiber_services_analytika/src/read/analytika_observable.dart';
 import 'package:fiber_services_analytika/src/read/event/event_cursor.dart';
@@ -43,14 +41,13 @@ import 'package:fiber_services_analytika/src/read/read_analytika.dart';
 import 'package:fiber_services_analytika/src/read/read_equality.dart';
 import 'package:meta/meta.dart';
 
-/// The custom events of the app, reached through `Analytika.events`:
-/// [track] records one, and the reads give them back by session, name,
-/// time or page.
+/// The custom events of the app, reached through `Analytika.events`: the
+/// reads give them back by session, name, time or page, those of the
+/// `@Analytics` groups of the services as those tracked before them.
 ///
 /// ```dart
-/// Analytika.events.track(const CartPaid(items: 3, method: PaymentMethod.card));
 /// final latest = Analytika.events.latest(20).value;
-/// Analytika.events.named(CartPaid.eventName).count.stream.listen(print);
+/// Analytika.events.named(const AnalytikaEventName('payment_succeeded')).count.stream.listen(print);
 /// ```
 ///
 /// The reads give the event tracked last first unless their query says
@@ -60,16 +57,6 @@ final class EventBook {
   /// The events of `Analytika.events`, which is how an app reaches them.
   @internal
   const EventBook.internal();
-
-  /// Records [event] in the current session, on the screen on top.
-  ///
-  /// Before `Analytika.initialize()`, and after `Analytika.dispose()`, it is
-  /// kept in memory and written by the next `Analytika.initialize()`.
-  ///
-  /// Throws an `AnalytikaException` of code
-  /// `AnalytikaErrorCode.emptyEventName` when the name of [event] is empty,
-  /// before `Analytika.initialize()` too.
-  void track(AnalytikaEvent event) => AnalytikaState.track(event);
 
   /// Every event kept.
   EventSelection get all => where(const EventQuery());

@@ -31,7 +31,6 @@ import 'package:clock/clock.dart';
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_services_analytika/src/capture/pending/pending_capture.dart';
 import 'package:fiber_services_analytika/src/error/analytika_exception.dart';
-import 'package:fiber_services_analytika/src/model/analytika_event.dart';
 import 'package:fiber_services_analytika/src/session/analytika_recorder.dart';
 import 'package:fiber_services_analytika/src/share/analytika_sender.dart';
 import 'package:fiber_services_analytika/src/store/queries/analytika_queries.dart';
@@ -118,17 +117,18 @@ abstract final class AnalytikaState {
     return recorder;
   }
 
-  /// Records [event], or keeps it until `Analytika.initialize()`; throws an
-  /// [AnalytikaException] when its name is empty.
-  static void track(AnalytikaEvent event) {
-    if (event.name.value.isEmpty) {
-      throw AnalytikaException.emptyEventName(event.runtimeType);
+  /// Records the event [name] with [fields], or keeps it until
+  /// `Analytika.initialize()`; throws an [AnalytikaException] naming [type]
+  /// when [name] is empty.
+  static void track({required AnalytikaEventName name, required Map<String, Object?> fields, required Type type}) {
+    if (name.value.isEmpty) {
+      throw AnalytikaException.emptyEventName(type);
     }
     final recorder = _recorder;
     if (recorder != null) {
-      recorder.track(event: event);
+      recorder.track(name: name, fields: fields);
     } else {
-      _pending.add(PendingEvent(event: event, at: clock.now().toUtc()));
+      _pending.add(PendingEvent(name: name, fields: fields, at: clock.now().toUtc()));
     }
   }
 

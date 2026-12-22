@@ -29,6 +29,43 @@
 
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
+/// An event a test sends with fields of its choice, through [trackEvent].
+abstract base class SampleEvent {
+  /// An event, for a subclass.
+  const SampleEvent();
+
+  /// The name it is recorded with.
+  AnalytikaEventName get name;
+
+  /// Its fields, as they are kept.
+  Map<String, Object?> toJson();
+}
+
+/// What a [SampleTrack] was sent with.
+final class SampleSent extends AnalytikaSent {
+  /// The fields sent.
+  final Map<String, Object?> fields;
+
+  /// The values of an event sent with [fields].
+  const SampleSent(this.fields);
+
+  @override
+  void props(ParityProps props) => props.value('fields', fields);
+}
+
+/// A track of any name, which sends the fields it is given, as a generated
+/// track sends those of its parameters.
+final class SampleTrack extends AnalytikaTrack<SampleSent> {
+  /// The track of [name].
+  const SampleTrack(super.name);
+
+  /// Sends [fields].
+  void call(Map<String, Object?> fields) => send(SampleSent(fields), fields: fields);
+}
+
+/// Sends [event] through a track of its name.
+void trackEvent(SampleEvent event) => SampleTrack(event.name)(event.toJson());
+
 /// How a cart was paid.
 enum PaymentMethod {
   /// By card.
@@ -39,7 +76,7 @@ enum PaymentMethod {
 }
 
 /// A cart paid, for the tests.
-final class CartPaid extends AnalytikaEvent {
+final class CartPaid extends SampleEvent {
   /// The name of the event.
   static const AnalytikaEventName eventName = AnalytikaEventName('cart_paid');
 
@@ -60,7 +97,7 @@ final class CartPaid extends AnalytikaEvent {
 }
 
 /// A product added to the cart, for the tests.
-final class ProductAdded extends AnalytikaEvent {
+final class ProductAdded extends SampleEvent {
   /// The name of the event.
   static const AnalytikaEventName eventName = AnalytikaEventName('product_added');
 

@@ -29,16 +29,17 @@
 
 import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 
-final class CartPaid extends AnalytikaEvent {
-  static const AnalytikaEventName eventName = AnalytikaEventName('cart_paid');
-
+final class CartPaidSent extends AnalytikaSent {
   final int items;
 
-  const CartPaid({required this.items});
+  const CartPaidSent({required this.items});
 
   @override
-  AnalytikaEventName get name => eventName;
+  void props(ParityProps props) => props.value('items', items);
+}
 
-  @override
-  Map<String, Object?> toJson() => {'items': items};
+final class CartPaidTrack extends AnalytikaTrack<CartPaidSent> {
+  const CartPaidTrack() : super(const AnalytikaEventName('cart_paid'));
+
+  void call({required int items}) => send(CartPaidSent(items: items), fields: {'items': items});
 }

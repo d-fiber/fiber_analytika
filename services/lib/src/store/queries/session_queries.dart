@@ -30,16 +30,18 @@
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_services_analytika/src/model/analytika_session.dart';
 import 'package:fiber_services_analytika/src/read/session_query.dart';
+import 'package:fiber_services_analytika/src/store/settings/analytika_settings.dart';
 import 'package:meta/meta.dart';
 
 /// The reads of the sessions, each with the setup of the device it
 /// started in, read by the join of its related row.
 @internal
 final class SessionQueries {
+  final AnalytikaDaos _daos;
   final SessionDao _dao;
 
   /// The reads of the sessions of [daos].
-  SessionQueries(AnalytikaDaos daos) : _dao = daos.sessions;
+  SessionQueries(AnalytikaDaos daos) : _daos = daos, _dao = daos.sessions;
 
   /// The sessions [query] takes, the latest first.
   List<AnalytikaSession> where(SessionQuery query) => [
@@ -54,6 +56,10 @@ final class SessionQueries {
 
   /// How many sessions are kept.
   int count() => _dao.count();
+
+  /// How many sessions started since the first launch, kept when the
+  /// retention deletes the old sessions.
+  int started() => AnalytikaSettings.read(_daos).sessionCount;
 
   static AnalytikaSession _sessionOf(SessionRow row) => AnalytikaSession(
     id: row.id,
