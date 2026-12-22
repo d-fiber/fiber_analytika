@@ -1,3 +1,7 @@
+## 1.1.3
+
+* Requires `fiber_analytika` 2.0.0 or later, its latest version.
+
 ## 1.1.2
 
 * Requires `fiber_analytika` 1.1.0, `fiber_database` 1.2.2 and `fiber_observable` 3.0.3 or later, their latest versions. The uses of the features the app counts are also kept by session, and deleted with it.
