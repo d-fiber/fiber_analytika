@@ -41,7 +41,7 @@ import '../support/sample_events.dart';
 import '../support/scenario_harness.dart';
 
 /// An event whose fields the test chooses.
-final class _FreeEvent extends AnalytikaEvent {
+final class _FreeEvent extends SampleEvent {
   @override
   final AnalytikaEventName name;
   final Map<String, Object?> fields;
@@ -52,19 +52,8 @@ final class _FreeEvent extends AnalytikaEvent {
   Map<String, Object?> toJson() => fields;
 }
 
-/// An event whose fields cannot be read.
-final class _BrokenEvent extends AnalytikaEvent {
-  const _BrokenEvent();
-
-  @override
-  AnalytikaEventName get name => const AnalytikaEventName('broken');
-
-  @override
-  Map<String, Object?> toJson() => throw StateError('No fields.');
-}
-
 /// An event numbered [index], to check the order.
-final class _Numbered extends AnalytikaEvent {
+final class _Numbered extends SampleEvent {
   final int index;
 
   const _Numbered(this.index);
@@ -105,7 +94,7 @@ void main() {
       const event = _FreeEvent(name: AnalytikaEventName(''), fields: {});
 
       // Act
-      void track() => Analytika.events.track(event);
+      void track() => trackEvent(event);
 
       // Assert
       expect(track, throwsAnalytika(AnalytikaErrorCode.emptyEventName));
@@ -120,7 +109,7 @@ void main() {
       final text = 'x' * (1024 * 1024);
 
       // Act
-      Analytika.events.track(_FreeEvent(name: const AnalytikaEventName('big'), fields: {'t': text}));
+      trackEvent(_FreeEvent(name: const AnalytikaEventName('big'), fields: {'t': text}));
 
       // Assert
       expect(_events().single.fields['t'], text);
@@ -135,7 +124,7 @@ void main() {
       const fields = {'note': 'naïve "quoted" \\ \n עברית 😀', 'zero': '\u0000'};
 
       // Act
-      Analytika.events.track(const _FreeEvent(name: name, fields: fields));
+      trackEvent(const _FreeEvent(name: name, fields: fields));
 
       // Assert
       final event = _events().single;
@@ -168,7 +157,7 @@ void main() {
       };
 
       // Act
-      Analytika.events.track(_FreeEvent(name: const AnalytikaEventName('mixed'), fields: fields));
+      trackEvent(_FreeEvent(name: const AnalytikaEventName('mixed'), fields: fields));
 
       // Assert
       expect(_events().single.fields, {
@@ -187,22 +176,6 @@ void main() {
   );
 
   testScenario(
-    description:
-        'an event whose fields throw is dropped and the next one is '
-        'kept',
-    body: (tester) async {
-      // Arrange
-      Analytika.events.track(const _BrokenEvent());
-
-      // Act
-      Analytika.events.track(const ProductAdded());
-
-      // Assert
-      expect(_events().single.name, ProductAdded.eventName);
-    },
-  );
-
-  testScenario(
     description: 'an event whose fields hold themselves is dropped',
     body: (tester) async {
       // Arrange
@@ -210,7 +183,7 @@ void main() {
       loop.add(loop);
 
       // Act
-      Analytika.events.track(_FreeEvent(name: const AnalytikaEventName('loop'), fields: {'l': loop}));
+      trackEvent(_FreeEvent(name: const AnalytikaEventName('loop'), fields: {'l': loop}));
 
       // Assert
       expect(_events(), isEmpty);
@@ -223,9 +196,7 @@ void main() {
         'once, in order',
     body: (tester) async {
       // Arrange
-      final tracks = [
-        for (var i = 0; i < 1000; i++) Future<void>.microtask(() => Analytika.events.track(_Numbered(i))),
-      ];
+      final tracks = [for (var i = 0; i < 1000; i++) Future<void>.microtask(() => trackEvent(_Numbered(i)))];
 
       // Act
       await Future.wait(tracks);
@@ -244,7 +215,7 @@ void main() {
       const events = [_Numbered(0), _Numbered(1), _Numbered(2)];
 
       // Act
-      events.forEach(Analytika.events.track);
+      events.forEach(trackEvent);
 
       // Assert
       expect(_events().map((event) => event.fields['index']), [0, 1, 2]);
@@ -259,7 +230,7 @@ void main() {
       const event = ProductAdded();
 
       // Act
-      Analytika.events.track(event);
+      trackEvent(event);
 
       // Assert
       expect(_events().single.screen, isNull);
@@ -273,7 +244,7 @@ void main() {
     addTearDown(() => folder.deleteSync(recursive: true));
     final path = await _launchedOnDisk(folder);
     for (var i = 0; i < Analytika.pendingLimit + 100; i++) {
-      Analytika.events.track(_Numbered(i));
+      trackEvent(_Numbered(i));
       await tester.pump(const Duration(milliseconds: 1));
     }
 
@@ -297,7 +268,7 @@ void main() {
     final folder = Directory.systemTemp.createTempSync('analytika');
     addTearDown(() => folder.deleteSync(recursive: true));
     final path = await _launchedOnDisk(folder);
-    Analytika.events.track(const ProductAdded());
+    trackEvent(const ProductAdded());
 
     // Act
     await _launch(path);
@@ -312,7 +283,7 @@ void main() {
     const event = _FreeEvent(name: AnalytikaEventName(''), fields: {});
 
     // Act
-    void track() => Analytika.events.track(event);
+    void track() => trackEvent(event);
 
     // Assert
     expect(track, throwsAnalytika(AnalytikaErrorCode.emptyEventName));

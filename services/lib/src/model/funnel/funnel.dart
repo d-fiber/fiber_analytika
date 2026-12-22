@@ -42,7 +42,7 @@ import 'package:flutter/foundation.dart';
 /// final checkout = Funnel(steps: [
 ///   FunnelStep.screen(AppScreens.cart),
 ///   FunnelStep.tap(AppIds.checkout),
-///   FunnelStep.event(CartPaid.eventName),
+///   FunnelStep.event(const AnalytikaEventName('cart_paid')),
 /// ]);
 ///
 /// final report = Analytika.reports.funnel(checkout).value;

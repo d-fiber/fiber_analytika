@@ -28,29 +28,51 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
-import 'package:fiber_services_analytika/src/family/book/event_book.dart';
 import 'package:fiber_services_analytika/src/family/book/interaction_book.dart';
-import 'package:fiber_services_analytika/src/model/analytika_event.dart';
+import 'package:fiber_services_analytika/src/track/analytika_funnel.dart';
+import 'package:fiber_services_analytika/src/track/analytika_session_reads.dart';
+import 'package:fiber_services_analytika/src/track/analytika_track.dart';
 import 'package:meta/meta.dart';
 
-/// Records to `Analytika` through a value you can hold and replace.
+/// What the getters of the `@Analytics` groups extend: each group the
+/// build of `fiber_services` writes is a getter on it, such as
+/// `analytika.payment`.
 ///
-/// Use it in a class that receives its dependencies, such as a service, so
-/// that a test can give it a fake writer instead of the real analytics.
+/// An [AnalytikaWriter] is one, so a service reaches its groups through the
+/// `analytika` it already has.
+sealed class AnalytikaGroups {}
+
+/// Records to `Analytika` through a value you can hold and replace: the
+/// `analytika` of a service.
+///
+/// A service sends the events of its `@Analytics` group through it, and
+/// reads how often they were sent:
 ///
 /// ```dart
-/// const AnalytikaWriter analytika = AnalytikaWriter();
-///
-/// analytika.track(const CartPaid(items: 3, method: PaymentMethod.card));
+/// analytika.payment.succeeded(amountCents: 1200, method: PaymentMethod.card);
+/// analytika.payment.succeeded.count;
+/// analytika.funnel(steps: [analytika.payment.checkoutStarted, analytika.payment.succeeded]).rate;
+/// analytika.session.count;
 /// analytika.errorShown(AppIds.paymentRefused);
 /// ```
 @immutable
-final class AnalytikaWriter {
+final class AnalytikaWriter implements AnalytikaGroups {
   /// A writer to the analytics of the app.
   const AnalytikaWriter();
 
-  /// Records [event], as `Analytika.events.track` does.
-  void track(AnalytikaEvent event) => const EventBook.internal().track(event);
+  /// The conversion of the path through [steps], events of `@Analytics`
+  /// groups in the order the user is expected to send them, each next one
+  /// within [within] of the first when given.
+  ///
+  /// ```dart
+  /// analytika.funnel(steps: [analytika.payment.checkoutStarted, analytika.payment.succeeded]).rate;
+  /// ```
+  AnalytikaFunnel funnel({required List<AnalytikaTrack> steps, Duration? within}) =>
+      AnalytikaFunnel(steps: steps, within: within);
+
+  /// The session being recorded, and how many sessions started since the
+  /// first launch.
+  AnalytikaSessionReads get session => const AnalytikaSessionReads.internal();
 
   /// Records that the error [error] was shown, as
   /// `Analytika.interactions.errorShown` does.

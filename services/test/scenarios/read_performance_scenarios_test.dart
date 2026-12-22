@@ -43,7 +43,7 @@ List<String> _planOf(String sql) => [
 /// Tracks [count] events, one cart in ten, the rest products.
 void _track(int count) {
   for (var i = 0; i < count; i++) {
-    Analytika.events.track(i % 10 == 0 ? const CartPaid(items: 1, method: PaymentMethod.card) : const ProductAdded());
+    trackEvent(i % 10 == 0 ? const CartPaid(items: 1, method: PaymentMethod.card) : const ProductAdded());
   }
 }
 

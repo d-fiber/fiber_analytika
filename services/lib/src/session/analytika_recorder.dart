@@ -32,7 +32,6 @@ import 'dart:async';
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_services_analytika/src/context/analytika_device_source.dart';
 import 'package:fiber_services_analytika/src/context/context_tracker.dart';
-import 'package:fiber_services_analytika/src/model/analytika_event.dart';
 import 'package:fiber_services_analytika/src/model/usage/retention_day.dart';
 import 'package:fiber_services_analytika/src/options/analytika_options.dart';
 import 'package:fiber_services_analytika/src/run/run_recorder.dart';
@@ -166,19 +165,19 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
     );
   }
 
-  /// Writes [event] to the session and the visit on top, as tracked at
-  /// [at], now when it is left out.
-  void track({required AnalytikaEvent event, DateTime? at}) {
+  /// Writes the event [name] with [fields] to the session and the visit on
+  /// top, as tracked at [at], now when it is left out.
+  void track({required AnalytikaEventName name, required Map<String, Object?> fields, DateTime? at}) {
     final session = _session;
     if (session == null) return;
     guardWrite(
-      action: 'write the event ${event.name.value}',
+      action: 'write the event ${name.value}',
       write: () => store.events.insert(
         sessionId: session.id,
         visitId: AnalytikaLink.visitId,
         at: at ?? _time.now(),
-        name: event.name,
-        fields: event.toJson(),
+        name: name,
+        fields: fields,
       ),
     );
   }

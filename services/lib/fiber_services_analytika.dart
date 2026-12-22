@@ -45,9 +45,12 @@
 /// ```dart
 /// await Analytika.initialize();
 ///
-/// Analytika.events.track(const CartPaid(items: 3));
+/// analytika.cart.paid(items: 3);
 /// final indicators = Analytika.reports.indicators.value;
 /// ```
+///
+/// The events are declared in an `@Analytics` group of the service that
+/// sends them, whose code the build of `fiber_services` writes.
 library;
 
 export 'package:fiber_analytika/fiber_analytika.dart'
@@ -89,8 +92,10 @@ export 'package:fiber_analytika/fiber_analytika.dart'
         SlowScreen,
         TapKind,
         TargetSource;
+export 'package:fiber_parity/fiber_parity.dart' show ParityProps;
 export 'package:fiber_services_analytika/src/analytika.dart' show Analytika;
 export 'package:fiber_services_analytika/src/analytika_writer.dart';
+export 'package:fiber_services_analytika/src/annotation/analytics.dart';
 export 'package:fiber_services_analytika/src/context/analytika_context_display.dart';
 export 'package:fiber_services_analytika/src/context/analytika_device_source.dart';
 export 'package:fiber_services_analytika/src/context/reading/analytika_app_reading.dart';
@@ -114,7 +119,6 @@ export 'package:fiber_services_analytika/src/family/book/screen_book.dart';
 export 'package:fiber_services_analytika/src/family/book/session_book.dart';
 export 'package:fiber_services_analytika/src/family/control/share_control.dart';
 export 'package:fiber_services_analytika/src/model/adoption/feature_adoption.dart';
-export 'package:fiber_services_analytika/src/model/analytika_event.dart';
 export 'package:fiber_services_analytika/src/model/analytika_indicators.dart';
 export 'package:fiber_services_analytika/src/model/analytika_interaction.dart';
 export 'package:fiber_services_analytika/src/model/analytika_session.dart';
@@ -156,3 +160,7 @@ export 'package:fiber_services_analytika/src/read/event/event_selection.dart';
 export 'package:fiber_services_analytika/src/read/session_query.dart';
 export 'package:fiber_services_analytika/src/share/analytika_send_result.dart';
 export 'package:fiber_services_analytika/src/share/analytika_sender.dart';
+export 'package:fiber_services_analytika/src/track/analytika_funnel.dart';
+export 'package:fiber_services_analytika/src/track/analytika_sent.dart';
+export 'package:fiber_services_analytika/src/track/analytika_session_reads.dart';
+export 'package:fiber_services_analytika/src/track/analytika_track.dart';

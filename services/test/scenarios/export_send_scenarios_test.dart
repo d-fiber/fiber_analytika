@@ -210,7 +210,7 @@ void main() {
       tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, (call) async => folder.path);
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, null));
       await _initialize(null);
-      Analytika.events.track(const ProductAdded());
+      trackEvent(const ProductAdded());
 
       // Act
       final path = await tester.runAsync(() => Analytika.share.writeFile(const SessionQuery(limit: 1)));
@@ -245,7 +245,7 @@ void main() {
       final sender = _Sender()..failures = 1;
       await _initialize(sender);
       final failure = await Analytika.share.send().then<Object?>((_) => null, onError: (Object error) => error);
-      Analytika.events.track(const ProductAdded());
+      trackEvent(const ProductAdded());
 
       // Act
       final result = await Analytika.share.send();

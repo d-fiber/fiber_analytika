@@ -75,7 +75,7 @@ void main() {
     ),
   );
 
-  void track(AnalytikaEvent event) => withClock(time.clock, () => Analytika.events.track(event));
+  void track(SampleEvent event) => withClock(time.clock, () => trackEvent(event));
 
   void newSession() => withClock(time.clock, () {
     endSession();

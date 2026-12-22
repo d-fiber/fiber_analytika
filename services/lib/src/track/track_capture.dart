@@ -28,48 +28,46 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_services_analytika/src/track/analytika_sent.dart';
+import 'package:meta/meta.dart';
 
-/// A custom event of the app, with typed fields, tracked with
-/// `Analytika.events.track`.
+/// What the events of the `@Analytics` groups were sent with while a test
+/// runs, kept in memory and never written.
 ///
-/// Each event is a class: its [name] is a constant declared once on it,
-/// and its fields are typed, so an event cannot be tracked with a typo in
-/// its name or a field of the wrong type. [toJson] gives the fields as
-/// they are kept in the database and in the export.
-///
-/// ```dart
-/// final class CartPaid extends AnalytikaEvent {
-///   const CartPaid({required this.items, required this.method});
-///
-///   static const AnalytikaEventName eventName = AnalytikaEventName(
-///     'cart_paid',
-///   );
-///
-///   final int items;
-///   final PaymentMethod method;
-///
-///   @override
-///   AnalytikaEventName get name => eventName;
-///
-///   @override
-///   Map<String, Object?> toJson() => {'items': items, 'method': method};
-/// }
-///
-/// Analytika.events.track(const CartPaid(items: 3, method: PaymentMethod.card));
-/// ```
-///
-/// The fields never hold what the user typed, a name, an address, an
-/// amount tied to a person or any id: only counts, choices and durations.
-abstract base class AnalytikaEvent {
-  /// An event, for a subclass.
-  const AnalytikaEvent();
+/// It is off in the app, where an event costs one check of [isOn].
+@internal
+final class TrackCapture {
+  final Map<AnalytikaEventName, List<AnalytikaSent>> _sent = {};
+  bool _isOn = false;
 
-  /// The name of this event, the same constant for every event of the
-  /// class.
-  AnalytikaEventName get name;
+  TrackCapture._();
 
-  /// The fields of this event as JSON: numbers, strings, booleans, lists
-  /// and maps of them. An enum is written by its name, a `DateTime` in ISO
-  /// 8601 and a `Duration` in microseconds.
-  Map<String, Object?> toJson();
+  /// The capture of the app.
+  static final TrackCapture instance = TrackCapture._();
+
+  /// Whether what is sent is kept.
+  bool get isOn => _isOn;
+
+  /// Keeps what is sent from now on, and forgets what was kept before.
+  void start() {
+    _sent.clear();
+    _isOn = true;
+  }
+
+  /// Keeps nothing more, and forgets what was kept.
+  void stop() {
+    _sent.clear();
+    _isOn = false;
+  }
+
+  /// Keeps [sent], the values of an event named [name], when the capture is
+  /// on.
+  void add({required AnalytikaEventName name, required AnalytikaSent sent}) {
+    if (!_isOn) return;
+    _sent.putIfAbsent(name, () => []).add(sent);
+  }
+
+  /// The values the events named [name] were sent with since [start],
+  /// oldest first.
+  List<AnalytikaSent> of(AnalytikaEventName name) => List.unmodifiable(_sent[name] ?? const <AnalytikaSent>[]);
 }
