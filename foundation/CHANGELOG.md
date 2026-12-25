@@ -1,3 +1,7 @@
+## 2.1.1
+
+* Requires `fiber_database` 2.0.1 and `sqlite3` 3.9.4 or later, their latest versions.
+
 ## 2.1.0
 
 * `PurgeDao.deleteSessions` takes an `after`: with `before`, the sessions, runs and days of use dated after it are deleted too, so that a row written while the clock of the device was ahead does not outlive the retention.
