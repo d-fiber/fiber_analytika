@@ -1,8 +1,22 @@
-## 1.2.0
+## 2.0.0
+
+### Breaking changes
+
+* Personal data is redacted by default. An email address, a phone number or a long token found in a screen name, a tap or field label, a section name or a screen parameter is now recorded as `<redacted>` or left out, and the query and the fragment of a route name are dropped, so the names recorded for the same screens and taps can differ from those of 1.x.
+
+To keep recording them as before:
+
+```dart
+AnalytikaApp.isRedactingPersonalData = false;
+```
+
+Migration: set it once before `runApp` if a report, a dashboard or a test matches on a name that holds such a value; otherwise nothing changes. Names without personal data are recorded as before.
+
+### Changes
 
 * The names of the screens, the labels of the taps and fields and the names of the sections are read after decoding their percent encodings, and an email address, a phone number or a long token in them is recorded as `<redacted>`; the query and the fragment of a route name are dropped. A parameter of a screen holding one is left out, where only a raw `@` was before. `AnalytikaApp.isRedactingPersonalData`, `true` by default, turns it off.
 * A dialog that replaces a screen no longer starts a visit of its own: the screen below comes back on top under the dialog. A screen that replaces a dialog starts a visit, arrived by `ScreenArrival.replace`, instead of being missed.
-* Tested with `fiber_database` 2.0.0, its latest version, which its tests now allow.
+* Tested with `fiber_database` 2.0.0, its latest version, which its tests now require.
 
 ## 1.1.3
 
