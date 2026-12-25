@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:math';
+
 import 'package:fiber_analytika/recording.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -71,5 +73,33 @@ void main() {
 
     // Assert
     expect(pending.drain(), isEmpty);
+  });
+
+  test('random adds and drains always give the last captures in order', () {
+    // Arrange
+    final random = Random(162);
+    final mismatches = <String>[];
+
+    // Act
+    for (var round = 0; round < 2000; round++) {
+      final limit = 1 + random.nextInt(20);
+      final pending = PendingCaptures<int>(limit);
+      final added = <int>[];
+      final steps = random.nextInt(80);
+      for (var step = 0; step < steps; step++) {
+        if (random.nextInt(10) == 0) {
+          final expected = added.length > limit ? added.sublist(added.length - limit) : [...added];
+          final drained = pending.drain();
+          if (drained.join(',') != expected.join(',')) mismatches.add('round $round: $drained, not $expected');
+          added.clear();
+        } else {
+          pending.add(step);
+          added.add(step);
+        }
+      }
+    }
+
+    // Assert
+    expect(mismatches, isEmpty);
   });
 }

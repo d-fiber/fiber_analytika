@@ -1,6 +1,6 @@
 name: fiber_analytika
 description: "The typed tables, DAOs and shared values of local-first analytics for Flutter apps, kept in an encrypted database on the device."
-version: 2.0.0
+version: 2.1.0
 repository: https://github.com/d-fiber/fiber_analytika
 issue_tracker: https://github.com/d-fiber/fiber_analytika/issues
 
@@ -12,8 +12,8 @@ environment:
 
 dependencies:
   clock: ^1.1.3
-  fiber_database: ^1.2.2
-  fiber_parity: ^1.0.1
+  fiber_database: ^2.0.0
+  fiber_parity: ^2.0.0
   flutter:
     sdk: flutter
   material_ui: ^1.14.0

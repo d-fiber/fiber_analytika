@@ -65,14 +65,36 @@ final class PurgeDao extends AnalytikaDao {
   /// the device, in one transaction, and returns how many sessions and
   /// runs it deleted.
   ///
+  /// With [after], the sessions, runs and days dated after it go too, so
+  /// that a row written while the clock of the device was ahead does not
+  /// outlive the retention:
+  ///
+  /// ```dart
+  /// final now = DateTime.now().toUtc();
+  /// daos.purge.deleteSessions(
+  ///   keep: null,
+  ///   before: now.subtract(const Duration(days: 30)),
+  ///   after: now.add(const Duration(days: 1)),
+  /// );
+  /// ```
+  ///
+  /// [after] is read only with [before]: without [before], every session
+  /// goes anyway.
+  ///
   /// The heatmaps are counted anew when a session went, and the setups no
   /// row uses any more are deleted when a session or a run went.
-  PurgeCount deleteSessions({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before}) =>
+  PurgeCount deleteSessions({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before, DateTime? after}) =>
       tables.transaction(() {
         final sessions = tables.sessions
             .where((s) {
               if (before != null) {
-                s.startedAt.lt(before);
+                s.any((o) {
+                  o.startedAt.lt(before);
+                  if (after != null) {
+                    o.startedAt.gt(after);
+                  }
+                  return o;
+                });
               }
               return s.not((o) => o.id.isIn([?keep]));
             })
@@ -81,16 +103,32 @@ final class PurgeDao extends AnalytikaDao {
         final runs = tables.runs
             .where((r) {
               if (before != null) {
-                r.startedAt.lt(before);
+                r.any((o) {
+                  o.startedAt.lt(before);
+                  if (after != null) {
+                    o.startedAt.gt(after);
+                  }
+                  return o;
+                });
               }
               return r.not((o) => o.id.isIn([?keepRun]));
             })
             .delete()
             .orThrow();
         if (before != null) {
-          final local = before.toLocal();
-          final day = local.year * 10000 + local.month * 100 + local.day;
-          tables.days.where((d) => d.day.lt(day)).delete().orThrow();
+          tables.days
+              .where((d) {
+                d.any((o) {
+                  o.day.lt(_dayOf(before));
+                  if (after != null) {
+                    o.day.gt(_dayOf(after));
+                  }
+                  return o;
+                });
+                return d;
+              })
+              .delete()
+              .orThrow();
         }
         if (sessions > 0) {
           _insights.rebuildHeatmaps();
@@ -100,4 +138,11 @@ final class PurgeDao extends AnalytikaDao {
         }
         return PurgeCount(sessions: sessions, runs: runs);
       });
+
+  /// The calendar day of [time] on the device, as the days of use are
+  /// kept: `20261130`.
+  static int _dayOf(DateTime time) {
+    final local = time.toLocal();
+    return local.year * 10000 + local.month * 100 + local.day;
+  }
 }

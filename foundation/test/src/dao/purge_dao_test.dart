@@ -137,4 +137,52 @@ void main() {
     // Assert
     expect(daos.settings.days().single.day, 20261130);
   });
+
+  test('the sessions, runs and days after the upper bound go with the old ones', () {
+    // Arrange
+    final kept = addSession(daos, at: day.add(const Duration(days: 2)));
+    final future = addSession(daos, at: day.add(const Duration(days: 400)));
+    final futureRun = addRun(daos, at: day.add(const Duration(days: 400)));
+    daos.settings
+      ..countDay(day: 20261202, sessions: 1)
+      ..countDay(day: 20280101, sessions: 1);
+
+    // Act
+    final count = daos.purge.deleteSessions(
+      keep: null,
+      before: day.add(const Duration(days: 1)),
+      after: day.add(const Duration(days: 3)),
+    );
+
+    // Assert
+    expect(count, const PurgeCount(sessions: 1, runs: 1));
+    expect(daos.sessions.find(kept), isNotNull);
+    expect(daos.sessions.find(future), isNull);
+    expect(daos.runs.find(futureRun), isNull);
+    expect([for (final row in daos.settings.days()) row.day], [20261202]);
+  });
+
+  test('a session started exactly at the cutoff stays', () {
+    // Arrange
+    final boundary = addSession(daos, at: day);
+
+    // Act
+    daos.purge.deleteSessions(keep: null, before: day, after: day);
+
+    // Assert
+    expect(daos.sessions.find(boundary), isNotNull);
+  });
+
+  test('the session kept and the run kept stay even after the upper bound', () {
+    // Arrange
+    final current = addSession(daos, at: day.add(const Duration(days: 400)));
+    final currentRun = addRun(daos, at: day.add(const Duration(days: 400)));
+
+    // Act
+    daos.purge.deleteSessions(keep: current, keepRun: currentRun, before: day, after: day.add(const Duration(days: 1)));
+
+    // Assert
+    expect(daos.sessions.find(current), isNotNull);
+    expect(daos.runs.find(currentRun), isNotNull);
+  });
 }

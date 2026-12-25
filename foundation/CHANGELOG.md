@@ -1,3 +1,9 @@
+## 2.1.0
+
+* `PurgeDao.deleteSessions` takes an `after`: with `before`, the sessions, runs and days of use dated after it are deleted too, so that a row written while the clock of the device was ahead does not outlive the retention.
+* `MonotonicClock` absorbs a step back of the clock of the device of up to `MonotonicClock.maxStepBack`, one day: a larger one is a correction of a wrong clock, and the times follow the clock again, so that one reading far in the future no longer shifts every later time.
+* Requires `fiber_database` 2.0.0 and `fiber_parity` 2.0.0 or later, their latest versions. The values compare with the stricter equality of `fiber_parity` 2: a map keyed by NaN compares its values, a set or a map with an equality of its own is compared by its contents, and an `int` equals a `double` only when the `double` holds exactly that `int`.
+
 ## 2.0.0
 
 * Nothing dated outlives the retention any more: the version 4 of the module drops `analytika_event_firsts` and `analytika_features` with their rows. The first times are read from the events kept (`EventDao.firstAt`), and the uses of the features from `analytika_feature_uses` (`InsightDao.featureTotals`), deleted with their session.
