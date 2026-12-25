@@ -1,3 +1,7 @@
+## 2.1.2
+
+* A JSON column holding a text that is not JSON, as a damaged row, reads as an empty object instead of throwing a `FormatException`, as a column holding other JSON already did: one such row no longer stops every read and export that meets it.
+
 ## 2.1.1
 
 * Requires `fiber_database` 2.0.1 and `sqlite3` 3.9.4 or later, their latest versions.
