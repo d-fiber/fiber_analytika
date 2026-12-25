@@ -80,8 +80,15 @@ Duration? averageMillisecondsOrNull(Object? milliseconds) => switch (millisecond
 };
 
 /// The JSON object a text column holds, empty when it holds another
-/// value.
-Map<String, Object?> decodeObject(Object? json) => objectOf(jsonDecode(json! as String));
+/// value or a text that is not JSON, so that one damaged row does not stop
+/// every read that meets it.
+Map<String, Object?> decodeObject(Object? json) {
+  try {
+    return objectOf(jsonDecode(json! as String));
+  } on FormatException {
+    return const <String, Object?>{};
+  }
+}
 
 /// [value] made encodable by `jsonEncode`: an enum by its name, a time in
 /// ISO 8601, a duration in microseconds, and anything else by its text.
