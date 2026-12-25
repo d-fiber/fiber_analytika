@@ -30,29 +30,48 @@
 import 'package:clock/clock.dart';
 
 /// The time of the analytics, in UTC, which never goes back while they
-/// run.
+/// run, unless the clock of the device is corrected by more than
+/// [maxStepBack].
 ///
 /// Without it, a clock of the device moved back by hand would give a
 /// visit that ends before it starts, or a negative time since the
-/// previous session. After the clock moved back, the times go on from the
-/// latest one given, keeping their gaps.
+/// previous session. After the clock moved back by up to [maxStepBack],
+/// the times go on from the latest one given, keeping their gaps.
+///
+/// A clock that moves back by more than that was wrong before, such as
+/// one reading far in the future: the times follow the clock again from
+/// there, so that one wrong reading does not shift every later time.
 ///
 /// ```dart
 /// final time = MonotonicClock();
 /// final start = time.now();
 /// // The user sets the clock of the device one hour back.
 /// time.now(); // still after start
+/// // The clock read 2099 once, then the right time again.
+/// time.now(); // the right time
 /// ```
 final class MonotonicClock {
+  /// The longest step back of the clock of the device that the times
+  /// absorb: one day.
+  static const Duration maxStepBack = Duration(days: 1);
+
   DateTime? _latest;
   Duration _shift = Duration.zero;
 
-  /// The time now, in UTC, never before the one given last.
+  /// The time now, in UTC, never before the one given last unless the
+  /// clock moved back by more than [maxStepBack].
   DateTime now() {
-    final now = clock.now().toUtc().add(_shift);
+    final wall = clock.now().toUtc();
+    final now = wall.add(_shift);
     final latest = _latest;
     if (latest != null && now.isBefore(latest)) {
-      _shift += latest.difference(now);
+      final stepBack = latest.difference(now);
+      if (stepBack > maxStepBack) {
+        _shift = Duration.zero;
+        _latest = wall;
+        return wall;
+      }
+      _shift += stepBack;
       return latest;
     }
     _latest = now;
