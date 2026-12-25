@@ -62,10 +62,9 @@ import 'package:fiber_analytika/src/time/monotonic_clock.dart';
 /// // The app, once its capture starts.
 /// AnalytikaLink.attach(screens);
 /// ```
-// The app has one analytics, met from both sides, so its members are
-// static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class AnalytikaLink {
+final class AnalytikaLink {
+  const AnalytikaLink._();
+
   /// How many captures each side keeps before it can write them, the
   /// oldest dropped past it.
   static const int pendingLimit = 500;

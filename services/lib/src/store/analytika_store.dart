@@ -87,17 +87,28 @@ final class AnalytikaStore {
   /// commit.
   void inTransaction(void Function() write) => daos.transaction(write);
 
-  /// Deletes the sessions started before [before], with their visits,
-  /// interactions and events, and the contexts no row uses any more.
-  void deleteSessionsBefore(DateTime before) => deleteSessions(keep: null, before: before);
+  /// How far after the time of a purge a row may be dated and still be
+  /// kept: a row dated later was written while the clock of the device
+  /// was ahead, and could otherwise outlive the retention.
+  static const Duration futureTolerance = MonotonicClock.maxStepBack;
+
+  /// The purge of the retention at [now]: deletes the sessions started
+  /// more than [retention] before it or more than [futureTolerance] after
+  /// it, with their visits, interactions and events, the runs dated the
+  /// same way other than [keepRun], and the contexts no row uses any more.
+  void purge({required DateTime now, required Duration retention, AnalytikaRunId? keepRun}) =>
+      _delete(keep: null, keepRun: keepRun, before: now.subtract(retention), after: now.add(futureTolerance));
 
   /// Deletes the sessions started before [before], every session when it
   /// is `null`, other than [keep], with their visits, interactions and
   /// events, the runs started before it other than [keepRun] with their
   /// changes, and the contexts no row uses any more, and returns how many
   /// sessions it deleted.
-  int deleteSessions({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before}) {
-    final purged = daos.purge.deleteSessions(keep: keep, keepRun: keepRun, before: before);
+  int deleteSessions({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before}) =>
+      _delete(keep: keep, keepRun: keepRun, before: before);
+
+  int _delete({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before, DateTime? after}) {
+    final purged = daos.purge.deleteSessions(keep: keep, keepRun: keepRun, before: before, after: after);
     if (!purged.isEmpty) {
       feed.changedAll();
     }

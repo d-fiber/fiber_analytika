@@ -33,6 +33,7 @@ import 'package:fiber_analytika/recording.dart';
 import 'package:fiber_app_analytika/src/app_state.dart';
 import 'package:fiber_app_analytika/src/capture/capture_runner.dart';
 import 'package:fiber_app_analytika/src/model/tracked_arguments.dart';
+import 'package:fiber_app_analytika/src/privacy/personal_data.dart';
 import 'package:fiber_app_analytika/src/recording/analytika_recording.dart';
 import 'package:fiber_app_analytika/src/screen/navigation/shown_screen.dart';
 import 'package:flutter/widgets.dart';
@@ -52,8 +53,10 @@ import 'package:flutter/widgets.dart';
 /// A screen is named by the `ScreenDescriber` given to
 /// `AnalytikaApp.describer`, else by `RouteSettings.name`, or by the type
 /// of its route when it has no name. The parameters the describer gives
-/// are recorded with each visit, except a value that holds an `@`, which
-/// may be an email address. Its arguments are recorded only when they
+/// are recorded with each visit, except a value that holds an email
+/// address, a phone number or a token, and the personal data in a name is
+/// replaced by `<redacted>`, as `AnalytikaApp.isRedactingPersonalData`
+/// says. Its arguments are recorded only when they
 /// implement `TrackedArguments`. Each time a screen comes on top, a new
 /// visit starts: going back to a screen is a visit of its own, arrived by
 /// `ScreenArrival.back`. A popup route, such as a dialog, does not start a
@@ -91,8 +94,9 @@ final class AnalytikaNavigatorObserver extends NavigatorObserver {
   void didReplace({Route<Object?>? newRoute, Route<Object?>? oldRoute}) {
     if (oldRoute == null) return;
     final index = _screens.indexOf(oldRoute);
-    if (index < 0 || newRoute == null || newRoute is! ModalRoute<Object?>) {
+    if (index < 0 || newRoute is! ModalRoute<Object?> || OverlayKind.of(newRoute) != null) {
       _leave(route: oldRoute, exit: ScreenExit.removed);
+      _enter(newRoute);
       return;
     }
     final isTopBefore = index == _screens.length - 1;
@@ -100,6 +104,19 @@ final class AnalytikaNavigatorObserver extends NavigatorObserver {
     if (isTopBefore) {
       _show(route: newRoute, exit: ScreenExit.replaced, arrival: ScreenArrival.replace);
     }
+  }
+
+  /// Takes [route], which replaced a route that was not a screen or that
+  /// is not a screen itself: an overlay opens, and a screen starts a visit
+  /// arrived by [ScreenArrival.replace].
+  void _enter(Route<Object?>? route) {
+    if (route == null) return;
+    if (OverlayKind.of(route) != null || route is! ModalRoute<Object?>) {
+      didPush(route, null);
+      return;
+    }
+    _screens.add(route);
+    _show(route: route, exit: ScreenExit.covered, arrival: ScreenArrival.replace);
   }
 
   void _leave({required Route<Object?> route, required ScreenExit exit}) {
@@ -135,7 +152,7 @@ final class AnalytikaNavigatorObserver extends NavigatorObserver {
   ShownScreen _shown(Route<Object?> route) {
     final description = AnalytikaAppState.describer?.call(route.settings);
     return ShownScreen(
-      name: description?.name ?? _nameOf(route),
+      name: _redacted(description?.name ?? _nameOf(route)),
       depth: switch (_screens.indexOf(route)) {
         < 0 => _screens.length + 1,
         final index => index + 1,
@@ -152,9 +169,14 @@ final class AnalytikaNavigatorObserver extends NavigatorObserver {
     );
   }
 
-  /// Whether [parameter] may be recorded: its value holds no `@`, as an
-  /// email address does.
-  static bool _isRecorded(ScreenParameter parameter) => !parameter.value.contains('@');
+  /// Whether [parameter] may be recorded: its value holds no email
+  /// address, phone number nor token, unless the app turned the redaction
+  /// off.
+  static bool _isRecorded(ScreenParameter parameter) => PersonalData.isRecordable(parameter.value);
+
+  /// [name] with the personal data in it redacted, unless the app turned it
+  /// off.
+  static ScreenName _redacted(ScreenName name) => ScreenName(PersonalData.screenName(name.value));
 
   /// Records the opening of the overlay [name] of [kind], while the
   /// screens are captured.
@@ -184,5 +206,6 @@ final class AnalytikaNavigatorObserver extends NavigatorObserver {
     );
   }
 
-  static ScreenName _nameOf(Route<Object?> route) => ScreenName(route.settings.name ?? route.runtimeType.toString());
+  static ScreenName _nameOf(Route<Object?> route) =>
+      _redacted(ScreenName(route.settings.name ?? route.runtimeType.toString()));
 }

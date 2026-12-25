@@ -37,9 +37,9 @@ import 'package:meta/meta.dart';
 /// [PointerCapture] that listens to the pointers and the focus while it
 /// runs.
 @internal
-// The app has one recording, so its members are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class CaptureRunner {
+final class CaptureRunner {
+  const CaptureRunner._();
+
   static PointerCapture? _capture;
 
   /// Starts recording everything. Does nothing while it runs.

@@ -47,6 +47,12 @@ Tracked(
 )
 ```
 
+The names of the screens, the labels of the taps and the names of the sections are read after decoding their percent encodings, and an email address, a phone number or a long token in them is recorded as `<redacted>`: a route named `/users/jane@example.com?tab=orders` is the screen `/users/<redacted>`, and a parameter of a screen that holds one is left out. An app whose names hold no personal data turns it off in `main`:
+
+```dart
+AnalytikaApp.isRedactingPersonalData = false;
+```
+
 See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_analytika/blob/main/app/example/lib/main.dart) for a small shop whose screens, taps, sections and checkout form are recorded.
 
 

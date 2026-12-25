@@ -30,6 +30,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:fiber_analytika/recording.dart';
 import 'package:fiber_app_analytika/src/capture/tap/tap_target.dart';
+import 'package:fiber_app_analytika/src/privacy/personal_data.dart';
 import 'package:fiber_app_analytika/src/widgets/analytika_ignore.dart';
 import 'package:fiber_app_analytika/src/widgets/analytika_name.dart';
 import 'package:fiber_app_analytika/src/widgets/tracked.dart';
@@ -207,7 +208,7 @@ AnalytikaTarget? _keyIn({required List<Element> path, required int top}) {
       _ => null,
     };
     if (label != null && label.isNotEmpty) {
-      return AnalytikaTarget(label: label, source: TargetSource.key);
+      return AnalytikaTarget(label: PersonalData.label(label), source: TargetSource.key);
     }
   }
   return null;
@@ -221,7 +222,7 @@ AnalytikaTarget? _semanticsIn({required List<Element> path, required int top}) {
       _ => null,
     };
     if (label != null && label.isNotEmpty) {
-      return AnalytikaTarget(label: label, source: TargetSource.semantics);
+      return AnalytikaTarget(label: PersonalData.label(label), source: TargetSource.semantics);
     }
   }
   return null;

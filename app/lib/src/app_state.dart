@@ -44,9 +44,9 @@ import 'package:meta/meta.dart';
 /// read it, so that none of them imports `AnalytikaApp` back. What they
 /// see goes to `AnalytikaRecording`, which writes it.
 @internal
-// The app has one recording, so its members are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class AnalytikaAppState {
+final class AnalytikaAppState {
+  const AnalytikaAppState._();
+
   /// When a section counts as seen, and how often the `AnalytikaRoot`
   /// measures the screen.
   static const SectionOptions sections = SectionOptions();
