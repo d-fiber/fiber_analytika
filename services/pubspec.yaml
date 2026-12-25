@@ -1,6 +1,6 @@
 name: fiber_services_analytika
 description: "Local-first analytics for Flutter apps: sessions, runs, typed events and reports, kept encrypted on the device and sent only by you."
-version: 4.0.0
+version: 3.0.1
 repository: https://github.com/d-fiber/fiber_analytika
 issue_tracker: https://github.com/d-fiber/fiber_analytika/issues
 
@@ -12,7 +12,7 @@ environment:
 
 dependencies:
   clock: ^1.1.3
-  fiber_analytika: ^2.1.0
+  fiber_analytika: ^2.0.0
   fiber_database: ^1.2.2
   fiber_observable: ^3.0.3
   fiber_parity: ^1.0.1

@@ -113,7 +113,7 @@ final class ShareControl {
     if (sender == null) return AnalytikaSendResult.noSender;
     final json = toJson(query);
     try {
-      await sender(json);
+      await sender.send(json);
     } on Object catch (failure, failureStack) {
       Error.throwWithStackTrace(
         AnalytikaException.sendFailed(cause: failure, causeStackTrace: failureStack),

@@ -43,9 +43,10 @@ import 'package:flutter/foundation.dart';
 /// `Analytika` opens and closes it; its families read and write through
 /// it, so that none of them imports `Analytika` back.
 @internal
-final class AnalytikaState {
-  const AnalytikaState._();
-
+// The app has one analytics, recorded from anywhere, so its members are
+// static.
+// ignore: avoid_classes_with_only_static_members
+abstract final class AnalytikaState {
   /// How many interactions and events written before
   /// `Analytika.initialize()` are kept, the oldest dropped past it.
   static const int pendingLimit = AnalytikaLink.pendingLimit;

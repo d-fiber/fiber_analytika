@@ -324,17 +324,15 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
     }
   }
 
-  /// Deletes the sessions older than the retention at [now], or dated too
-  /// far after it, except the run of this launch, when a [purgePeriod] has
-  /// passed since the last time, or the clock moved back since it.
+  /// Deletes the sessions older than the retention at [now], except the run
+  /// of this launch, when a [purgePeriod] has passed since the last time.
   void _purgeIfDue(DateTime now) {
     final nextPurgeAt = _nextPurgeAt;
-    if (nextPurgeAt == null) return;
-    if (now.isBefore(nextPurgeAt) && nextPurgeAt.difference(now) <= purgePeriod) return;
+    if (nextPurgeAt == null || now.isBefore(nextPurgeAt)) return;
     _nextPurgeAt = now.add(purgePeriod);
     guardWrite(
       action: 'delete the old sessions',
-      write: () => store.purge(now: now, retention: options.retention, keepRun: runs.runId),
+      write: () => store.deleteSessions(keep: null, keepRun: runs.runId, before: now.subtract(options.retention)),
     );
   }
 

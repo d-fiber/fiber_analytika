@@ -35,9 +35,10 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../support/sample_events.dart';
 
-final class _KeptSender {
+final class _KeptSender implements AnalytikaSender {
   final List<String> sent = [];
 
+  @override
   Future<void> send(String export) async => sent.add(export);
 }
 
@@ -106,7 +107,7 @@ void main() {
   testWidgets('send gives the export to the sender', (tester) async {
     // Arrange
     final sender = _KeptSender();
-    await startAnalytikaForTest(sender: sender.send, database: sqlite3.openInMemory());
+    await startAnalytikaForTest(sender: sender, database: sqlite3.openInMemory());
 
     // Act
     final result = await Analytika.share.send();

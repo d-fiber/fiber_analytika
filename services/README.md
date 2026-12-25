@@ -52,7 +52,7 @@ analytika.cart.paid.count;             // Observable<int>
 
 A field is a number, a bool, an enum or a `@Json` model of them: never a `String`, so nothing the user typed and no id is recorded.
 
-The analytics are kept 30 days: at each launch, then once a day, everything dated older than that is deleted on their own, the sessions with their screens, taps, events and uses of the features, the runs and the days of use. Only the first launch, the first version, the count of sessions and the retention milestones outlive it. `retentionDays` may shorten that, never lengthen it. A row dated more than a day after the time of the purge, written while the clock of the device was ahead, is deleted with them. Removing the call to `Analytika.initialize()` turns the analytics off. See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_analytika/blob/main/services/example/lib/main.dart) for a custom event, a funnel and the sending of the analytics of a shop.
+The analytics are kept 30 days: at each launch, then once a day, everything dated older than that is deleted on their own, the sessions with their screens, taps, events and uses of the features, the runs and the days of use. Only the first launch, the first version, the count of sessions and the retention milestones outlive it. `retentionDays` may shorten that, never lengthen it. Removing the call to `Analytika.initialize()` turns the analytics off. See [`example/lib/main.dart`](https://github.com/d-fiber/fiber_analytika/blob/main/services/example/lib/main.dart) for a custom event, a funnel and the sending of the analytics of a shop.
 
 
 ## License

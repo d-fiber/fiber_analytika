@@ -46,7 +46,7 @@ void testShop({
     final sent = <String>[];
     await startAnalytikaForTest(
       database: sqlite3.openInMemory(),
-      sender: BackendSender((body) async => sent.add(body)).send,
+      sender: BackendSender((body) async => sent.add(body)),
     );
     try {
       await body(tester, sent);

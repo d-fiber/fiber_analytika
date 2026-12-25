@@ -45,11 +45,12 @@ import '../support/shown_app.dart';
 
 /// A sender that keeps what it is given, fails while [failures] is above
 /// zero, and waits for [gate] when one is set.
-final class _Sender {
+final class _Sender implements AnalytikaSender {
   final List<String> sent = [];
   int failures = 0;
   Completer<void>? gate;
 
+  @override
   Future<void> send(String export) async {
     await gate?.future;
     if (failures > 0) {
@@ -242,7 +243,7 @@ void main() {
         'and the next send works', (tester) async {
       // Arrange
       final sender = _Sender()..failures = 1;
-      await _initialize(sender.send);
+      await _initialize(sender);
       final failure = await Analytika.share.send().then<Object?>((_) => null, onError: (Object error) => error);
       trackEvent(const ProductAdded());
 
@@ -261,7 +262,7 @@ void main() {
     testWidgets('two sends send the same sessions twice', (tester) async {
       // Arrange
       final sender = _Sender();
-      await _initialize(sender.send);
+      await _initialize(sender);
       await Analytika.share.send();
 
       // Act
@@ -277,7 +278,7 @@ void main() {
         'does not wait for it', (tester) async {
       // Arrange
       final sender = _Sender()..gate = Completer<void>();
-      await _initialize(sender.send);
+      await _initialize(sender);
       var isDone = false;
       final sending = Analytika.share.send().then((_) => isDone = true);
       await tester.pump(const Duration(minutes: 5));
@@ -296,7 +297,7 @@ void main() {
 
     testWidgets('a negative count of sessions is refused by send too', (tester) async {
       // Arrange
-      await _initialize(_Sender().send);
+      await _initialize(_Sender());
 
       // Act
       final sending = Analytika.share.send(const SessionQuery(limit: -5));

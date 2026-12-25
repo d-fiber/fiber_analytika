@@ -27,24 +27,27 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-/// Sends [export], the JSON `Analytika.share.toJson()` writes, to a server
-/// the app chooses.
+/// Sends the analytics kept on the device to a server the app chooses.
 ///
 /// `analytika` holds no network code: an app that wants its analytics on
-/// a server gives a sender to `Analytika.initialize(sender:)` in the
-/// service that starts the analytics, and calls `Analytika.share.send()`
-/// when it suits it, for example once a day on Wi-Fi.
-///
-/// A sender throws when the server did not receive [export], and
-/// `Analytika.share.send()` throws an `AnalytikaException` of code
-/// `sendFailed` with that error as its `cause`. The `send` of a class that
-/// holds the client and the settings of the app is one:
+/// a server writes this class, gives it to `Analytika.initialize(sender:)`
+/// in the service that starts the analytics, and calls
+/// `Analytika.share.send()` when it suits it, for example once a day on
+/// Wi-Fi.
 ///
 /// ```dart
-/// final class HttpAnalytikaSender {
+/// final class HttpAnalytikaSender implements AnalytikaSender {
+///   @override
 ///   Future<void> send(String export) => client.post(uri, body: export);
 /// }
-///
-/// await Analytika.initialize(sender: HttpAnalytikaSender().send);
 /// ```
-typedef AnalytikaSender = Future<void> Function(String export);
+// A class rather than a function, so that the sender of an app holds its
+// client and its settings.
+// ignore: one_member_abstracts
+abstract interface class AnalytikaSender {
+  /// Sends [export], the JSON `Analytika.share.toJson()` writes. It throws
+  /// when the server did not receive it, and `Analytika.share.send()`
+  /// throws an `AnalytikaException` of code `sendFailed` with that error as
+  /// its `cause`.
+  Future<void> send(String export);
+}

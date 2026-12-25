@@ -37,9 +37,9 @@ typedef ToJson<T> = Map<String, Object?> Function(T model);
 
 /// The [ObservableEquality]s of the reads of Analytika.
 @internal
-final class ReadEqualities {
-  const ReadEqualities._();
-
+// The reads of every family share these functions.
+// ignore: avoid_classes_with_only_static_members
+abstract final class ReadEqualities {
   /// Compares with `==`, for values and models that define it.
   static ObservableEquality<T> values<T>() =>
       (previous, next) => previous == next;

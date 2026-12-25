@@ -100,15 +100,15 @@ import 'package:sqlite3/common.dart';
 /// is encrypted. A write never throws: one that fails is printed in the
 /// console, so that the analytics never break the app. Every other call
 /// throws only an [AnalytikaException].
-final class Analytika {
-  const Analytika._();
-
+// The app has one analytics, recorded from anywhere, so its members are
+// static.
+// ignore: avoid_classes_with_only_static_members
+abstract final class Analytika {
   /// How many interactions and events written before [initialize] are
   /// kept, the oldest dropped past it.
   static const int pendingLimit = AnalytikaState.pendingLimit;
   static final ObservableBoolean _isInitialized = ObservableBoolean();
   static Future<void>? _initializing;
-  static Future<void>? _closing;
 
   /// Whether the analytics are ready: `true` once [initialize] completed,
   /// `false` again from the start of [dispose], and `false` all along when
@@ -201,18 +201,14 @@ final class Analytika {
     if (_initializing case final running?) return running;
     final launchWatch = ActiveClock(true);
     WidgetsFlutterBinding.ensureInitialized();
-    final closing = _closing;
-    late final Future<void> initializing;
-    initializing = _initializeAfter(
-      closing: closing,
+    return _initializing = _initialize(
       options: options,
       sender: sender,
       database: database,
       device: device,
       keys: keys,
       launchWatch: launchWatch,
-    ).onError<Object>((error, stackTrace) => _forgetFailedInitialize(initializing, error, stackTrace));
-    return _initializing = initializing;
+    ).catchError(_forgetFailedInitialize);
   }
 
   /// The runs: one per launch, with the app, the device, its changes and
@@ -267,59 +263,16 @@ final class Analytika {
   @internal
   static Future<void> abandon() => _close((recorder) => recorder.abandon());
 
-  /// Closes the recorder that is open, or about to be, with [close], after
-  /// the closing and the [initialize] in progress, so that an [initialize]
-  /// called from now on starts once it completed.
-  static Future<void> _close(Future<void> Function(AnalytikaRecorder recorder) close) {
-    final initializing = _initializing;
+  /// Waits for an [initialize] in progress, then closes the recorder that
+  /// was open with [close].
+  static Future<void> _close(Future<void> Function(AnalytikaRecorder recorder) close) async {
+    await _initializing?.catchError((Object _) {});
     _initializing = null;
-    final closing = _closeAfter(previous: _closing, initializing: initializing, close: close);
-    _closing = closing;
-    return closing.whenComplete(() {
-      if (identical(_closing, closing)) {
-        _closing = null;
-      }
-    });
-  }
-
-  /// Waits for the [previous] closing and the [initializing] in progress,
-  /// then closes the recorder that was open with [close].
-  static Future<void> _closeAfter({
-    required Future<void>? previous,
-    required Future<void>? initializing,
-    required Future<void> Function(AnalytikaRecorder recorder) close,
-  }) async {
-    await previous;
-    await initializing?.catchError((Object _) {});
     final recorder = AnalytikaState.close();
     _isInitialized.set(false);
     if (recorder != null) {
       await close(recorder);
     }
-  }
-
-  /// Waits for [closing], the closing in progress when [initialize] was
-  /// called, then starts the analytics.
-  static Future<void> _initializeAfter({
-    required Future<void>? closing,
-    required AnalytikaOptions options,
-    required AnalytikaSender? sender,
-    required CommonDatabase? database,
-    required AnalytikaDeviceSource device,
-    required DatabaseKeyStore keys,
-    required ActiveClock launchWatch,
-  }) async {
-    if (closing != null) {
-      await closing.catchError((Object _) {});
-    }
-    await _initialize(
-      options: options,
-      sender: sender,
-      database: database,
-      device: device,
-      keys: keys,
-      launchWatch: launchWatch,
-    );
   }
 
   static Future<void> _initialize({
@@ -338,7 +291,7 @@ final class Analytika {
       throwAsAnalytikaException(error: failure, stackTrace: failureStack, action: 'be opened');
     }
     try {
-      final store = AnalytikaStore(daos)..purge(now: clock.now().toUtc(), retention: options.retention);
+      final store = AnalytikaStore(daos)..deleteSessionsBefore(clock.now().toUtc().subtract(options.retention));
       final recorder = AnalytikaRecorder(store: store, options: options, device: device, launchWatch: launchWatch);
       AnalytikaState.open(recorder: recorder, queries: AnalytikaQueries(daos), sender: sender);
       recorder.start();
@@ -353,13 +306,10 @@ final class Analytika {
     }
   }
 
-  /// Forgets [failed], an [initialize] that failed, unless a later call
-  /// replaced it, so that a later call tries again, and throws its [error]
-  /// again.
-  static Never _forgetFailedInitialize(Future<void> failed, Object error, StackTrace stackTrace) {
-    if (identical(_initializing, failed)) {
-      _initializing = null;
-    }
+  /// Forgets an [initialize] that failed, so that a later call tries
+  /// again, and throws its [error] again.
+  static Never _forgetFailedInitialize(Object error, StackTrace stackTrace) {
+    _initializing = null;
     Error.throwWithStackTrace(error, stackTrace);
   }
 }
