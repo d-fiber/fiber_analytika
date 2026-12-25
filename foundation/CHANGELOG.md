@@ -2,6 +2,7 @@
 
 * `PurgeDao.deleteSessions` takes an `after`: with `before`, the sessions, runs and days of use dated after it are deleted too, so that a row written while the clock of the device was ahead does not outlive the retention.
 * `MonotonicClock` absorbs a step back of the clock of the device of up to `MonotonicClock.maxStepBack`, one day: a larger one is a correction of a wrong clock, and the times follow the clock again, so that one reading far in the future no longer shifts every later time.
+* Requires `fiber_database` 2.0.0 or later, its latest version.
 
 ## 2.0.0
 

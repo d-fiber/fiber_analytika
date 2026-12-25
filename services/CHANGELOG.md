@@ -4,7 +4,7 @@
 * `Analytika.initialize()` called while `Analytika.dispose()` runs, awaited or not, starts once the dispose completed: the analytics end initialized, and the screens of the app recorded, instead of disposed or with the app side cut off.
 * The purge of the retention also deletes the sessions and runs dated more than a day after its time, written while the clock of the device was ahead, so that none outlives the retention.
 * One reading of the clock far in the future no longer shifts the times written after it, nor makes the daily purge delete the sessions kept: the times follow the clock again once it moved back by more than a day.
-* Requires `fiber_analytika` 2.1.0 or later, its latest version.
+* Requires `fiber_analytika` 2.1.0 and `fiber_database` 2.0.0 or later, their latest versions.
 
 ## 3.0.1
 

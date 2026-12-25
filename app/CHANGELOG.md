@@ -2,6 +2,7 @@
 
 * The names of the screens, the labels of the taps and fields and the names of the sections are read after decoding their percent encodings, and an email address, a phone number or a long token in them is recorded as `<redacted>`; the query and the fragment of a route name are dropped. A parameter of a screen holding one is left out, where only a raw `@` was before. `AnalytikaApp.isRedactingPersonalData`, `true` by default, turns it off.
 * A dialog that replaces a screen no longer starts a visit of its own: the screen below comes back on top under the dialog. A screen that replaces a dialog starts a visit, arrived by `ScreenArrival.replace`, instead of being missed.
+* Tested with `fiber_database` 2.0.0, its latest version, which its tests now allow.
 
 ## 1.1.3
 
