@@ -1,3 +1,7 @@
+## 2.0.2
+
+* Requires `fiber_analytika` 2.1.2 or later, its latest version, which reads a damaged JSON column as empty instead of throwing.
+
 ## 2.0.1
 
 * Requires `fiber_analytika` 2.1.1 and `fiber_database` 2.0.1 or later, their latest versions.

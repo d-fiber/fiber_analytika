@@ -103,16 +103,17 @@ void main() {
   );
 
   testScenario(
-    description: 'a payload of one megabyte is kept whole',
+    description: 'a payload of one megabyte is refused, and nothing is written',
     body: (tester) async {
       // Arrange
       final text = 'x' * (1024 * 1024);
 
       // Act
-      trackEvent(_FreeEvent(name: const AnalytikaEventName('big'), fields: {'t': text}));
+      void send() => trackEvent(_FreeEvent(name: const AnalytikaEventName('big'), fields: {'t': text}));
 
       // Assert
-      expect(_events().single.fields['t'], text);
+      expect(send, throwsAnalytika(AnalytikaErrorCode.eventTooLarge));
+      expect(_events(), isEmpty);
     },
   );
 
@@ -140,7 +141,7 @@ void main() {
   testScenario(
     description:
         'values that are not JSON are written by name, time, '
-        'microseconds or text',
+        'microseconds or text, and a NaN or infinite number as null',
     body: (tester) async {
       // Arrange
       final fields = <String, Object?>{
@@ -167,8 +168,8 @@ void main() {
         'tags': ['a', 'b'],
         'nested': ['card', 'opaque'],
         'object': 'opaque',
-        'nan': 'NaN',
-        'infinite': 'Infinity',
+        'nan': null,
+        'infinite': null,
         'byNumber': '{1: one}',
         'nothing': null,
       });

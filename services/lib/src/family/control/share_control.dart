@@ -55,8 +55,15 @@ final class ShareControl {
   const ShareControl.internal();
 
   /// The sessions [query] takes, every session kept when it is left out,
-  /// with their visits, interactions and events, as JSON for the
-  /// developer, with the first launch and the retention.
+  /// with their visits, interactions and events and the runs they belong
+  /// to, as JSON for the developer, with the first launch and the
+  /// retention.
+  ///
+  /// The runs, with the device and its timeline, are only those of the
+  /// sessions taken, so that an export of the sessions since the last one
+  /// sent repeats no run. The indicators, the usage, the adoption and the
+  /// heatmaps are counts over every session kept, with no data of the
+  /// device.
   ///
   /// Throws an `AnalytikaException`: of code
   /// `AnalytikaErrorCode.notInitialized` before `Analytika.initialize()`,

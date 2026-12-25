@@ -39,6 +39,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 
 import '../support/analytika_matchers.dart';
+import '../support/restart_session.dart';
 import '../support/sample_events.dart';
 import '../support/scenario_harness.dart';
 import '../support/shown_app.dart';
@@ -66,6 +67,8 @@ Map<String, Object?> _decoded(String json) => jsonDecode(json) as Map<String, Ob
 
 List<Object?> _sessionsOf(String json) => _decoded(json)['sessions']! as List<Object?>;
 
+Object? _idOf(Object? json) => (json! as Map<String, Object?>)['id'];
+
 Future<void> _initialize(AnalytikaSender? sender) async {
   await startAnalytikaForTest(sender: sender, database: sqlite3.openInMemory());
 }
@@ -82,6 +85,54 @@ Future<void> _sessions({required WidgetTester tester, required int count}) async
 
 void main() {
   group('export', () {
+    testScenario(
+      description: 'an export of no session holds no run',
+      body: (tester) async {
+        // Arrange
+        restartSession();
+
+        // Act
+        final json = Analytika.share.toJson(const SessionQuery(limit: 0));
+
+        // Assert
+        expect(_decoded(json)['runs'], isEmpty);
+      },
+    );
+
+    testScenario(
+      description: 'an export of the latest session holds only the run of that session',
+      body: (tester) async {
+        // Arrange
+        restartSession();
+        final runs = _decoded(Analytika.share.toJson())['runs']! as List<Object?>;
+
+        // Act
+        final json = Analytika.share.toJson(const SessionQuery(limit: 1));
+
+        // Assert
+        final kept = _decoded(json)['runs']! as List<Object?>;
+        expect(runs, hasLength(2));
+        expect(kept.map(_idOf), [_idOf(runs.first)]);
+      },
+    );
+
+    testScenario(
+      description: 'one event whose fields are not JSON does not stop the export',
+      body: (tester) async {
+        // Arrange
+        trackEvent(const CartPaid(items: 2, method: PaymentMethod.card));
+        trackEvent(const ProductAdded());
+        scenarioDatabase.execute('UPDATE analytika_events SET fields = \'{"items":\' WHERE name = \'cart_paid\'');
+
+        // Act
+        final json = Analytika.share.toJson();
+
+        // Assert
+        final events = (_sessionsOf(json).single! as Map<String, Object?>)['events']! as List<Object?>;
+        expect(events, hasLength(2));
+      },
+    );
+
     testScenario(
       description: 'the latest 0 sessions is an export without sessions',
       body: (tester) async {

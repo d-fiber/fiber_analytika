@@ -29,6 +29,7 @@
 
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_parity/fiber_parity.dart';
+import 'package:fiber_services_analytika/src/error/analytika_exception.dart';
 import 'package:flutter/foundation.dart';
 
 /// A path the app wants the user to follow, as ordered steps, whose
@@ -53,16 +54,28 @@ final class Funnel with Parity {
   /// The steps, in the order the user is expected to reach them.
   final List<FunnelStep> steps;
 
-  /// The longest time from the first step to each next one, `null` for the
-  /// whole session.
+  /// The longest time from the first step to each next one, above zero,
+  /// `null` for the whole session.
   final Duration? within;
 
   /// A funnel of [steps], in order: a funnel without steps reports none.
   ///
-  /// [within] limits the time from the first step to each next one: a
-  /// step reached later does not count. Without it, a step counts
-  /// anywhere later in the same session.
+  /// [within] limits the time from the first step to each next one. When
+  /// the next step comes later, the funnel starts again from the latest
+  /// first step before it, as a user who starts a checkout again: a step
+  /// reached later than [within] after every first step does not count.
+  /// Without it, a step counts anywhere later in the same session.
   const Funnel({required this.steps, this.within});
+
+  /// Throws an [AnalytikaException] of code `invalidQuery` when [within]
+  /// is zero or negative.
+  @internal
+  void check() {
+    final within = this.within;
+    if (within != null && within <= Duration.zero) {
+      throw AnalytikaException.invalidQuery('the window is $within: give a duration above zero, or nothing.');
+    }
+  }
 
   @override
   void props(ParityProps props) => props

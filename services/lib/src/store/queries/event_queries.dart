@@ -33,6 +33,7 @@ import 'package:fiber_services_analytika/src/read/event/event_cursor.dart';
 import 'package:fiber_services_analytika/src/read/event/event_order.dart';
 import 'package:fiber_services_analytika/src/read/event/event_query.dart';
 import 'package:fiber_services_analytika/src/store/settings/analytika_settings.dart';
+import 'package:fiber_services_analytika/src/track/event_fields.dart';
 import 'package:meta/meta.dart';
 
 /// The reads of the custom events: those an `EventQuery` takes, their
@@ -57,7 +58,7 @@ final class EventQueries {
           sessionId: line.sessionId,
           name: line.name,
           at: line.at,
-          fields: line.fields.values,
+          fields: EventFields.frozenObject(line.fields.values),
           screen: line.screen,
         ),
     ];

@@ -75,7 +75,8 @@ final class AnalytikaException implements Exception {
   @internal
   AnalytikaException.invalidOptions(String problem) : this._(code: AnalytikaErrorCode.invalidOptions, message: problem);
 
-  /// The exception of the event of type [event], whose name is empty.
+  /// The exception of the event of type [event], whose name is empty or
+  /// blank.
   @internal
   AnalytikaException.emptyEventName(Type event)
     : this._(
@@ -84,6 +85,12 @@ final class AnalytikaException implements Exception {
             'The event $event has an empty name: declare it with @Track in an '
             '@Analytics group, which names it after the group and the method.',
       );
+
+  /// The exception of the event of type [event], too large to be kept
+  /// because of [problem].
+  @internal
+  AnalytikaException.eventTooLarge(Type event, String problem)
+    : this._(code: AnalytikaErrorCode.eventTooLarge, message: 'The event $event is too large to be kept: $problem.');
 
   /// The exception of a read whose query cannot run, because of [problem].
   @internal

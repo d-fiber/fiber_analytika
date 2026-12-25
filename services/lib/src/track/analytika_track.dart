@@ -34,6 +34,7 @@ import 'package:fiber_services_analytika/src/read/analytika_observable.dart';
 import 'package:fiber_services_analytika/src/read/event/event_query.dart';
 import 'package:fiber_services_analytika/src/read/read_equality.dart';
 import 'package:fiber_services_analytika/src/track/analytika_sent.dart';
+import 'package:fiber_services_analytika/src/track/event_fields.dart';
 import 'package:fiber_services_analytika/src/track/track_capture.dart';
 import 'package:meta/meta.dart';
 
@@ -62,6 +63,14 @@ import 'package:meta/meta.dart';
 /// `package:fiber_services/testing.dart`.
 @immutable
 abstract base class AnalytikaTrack<T extends AnalytikaSent> {
+  /// The longest name of an event, in characters: a longer one is refused
+  /// with `AnalytikaErrorCode.eventTooLarge`.
+  static const int maxNameLength = EventFields.maxNameLength;
+
+  /// The most bytes the fields of one event take as UTF-8 JSON: larger
+  /// fields are refused with `AnalytikaErrorCode.eventTooLarge`.
+  static const int maxFieldsBytes = EventFields.maxBytes;
+
   static const List<AnalytikaTable> _events = [AnalytikaTable.events];
 
   /// The name the event is recorded with, such as `payment_succeeded`.
@@ -105,9 +114,16 @@ abstract base class AnalytikaTrack<T extends AnalytikaSent> {
   /// Records the event with [fields], one per parameter in snake_case, and
   /// keeps [sent] for a test that reads `sent`.
   ///
+  /// The fields are copied when it is sent, so a map changed later leaves
+  /// the event as it was sent, and a NaN or infinite number, at any depth,
+  /// is recorded as `null`, which JSON can hold.
+  ///
   /// Before `Analytika.initialize()`, the event is kept in memory and
-  /// written by the next `Analytika.initialize()`. It never throws once the
-  /// analytics run: a write that fails is dropped.
+  /// written by the next `Analytika.initialize()`. It throws an
+  /// `AnalytikaException` when [name] is blank, longer than
+  /// [maxNameLength], or when [fields] take more than [maxFieldsBytes];
+  /// otherwise it never throws once the analytics run: a write that fails
+  /// is dropped.
   @protected
   void send(T sent, {required Map<String, Object?> fields}) {
     TrackCapture.instance.add(name: name, sent: sent);
