@@ -18,6 +18,7 @@
 * `Analytika.interactions.searched` with a negative length or count, and `tabChanged` with a negative index, are not recorded, as no search or tab has them.
 * The fields of an event are copied when it is sent, before `Analytika.initialize()` as after it: a map changed after the send leaves the event as it was sent.
 * An event whose fields column is not JSON reads with empty fields, so it no longer stops the export (`fiber_analytika` 2.1.2).
+* Requires `fiber_analytika` 2.1.2 or later, its latest version.
 
 ## 4.0.0
 
