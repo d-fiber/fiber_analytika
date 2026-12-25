@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_analytika/recording.dart';
+import 'package:fiber_app_analytika/src/privacy/personal_data.dart';
 import 'package:fiber_app_analytika/src/screen/section/screen_scan.dart';
 import 'package:fiber_app_analytika/src/widgets/analytika_ignore.dart';
 import 'package:fiber_app_analytika/src/widgets/analytika_name.dart';
@@ -129,11 +130,11 @@ SectionName? _nameOfWidget({required Widget widget, required bool isWithSemantic
       key.value.isNotEmpty &&
       widget is! ParentDataWidget &&
       !widget.runtimeType.toString().startsWith('_')) {
-    return SectionName(key.value);
+    return SectionName(PersonalData.label(key.value));
   }
   if (isWithSemantics && widget is Semantics) {
     final label = widget.properties.label;
-    if (label != null && label.isNotEmpty) return SectionName(label);
+    if (label != null && label.isNotEmpty) return SectionName(PersonalData.label(label));
   }
   return null;
 }

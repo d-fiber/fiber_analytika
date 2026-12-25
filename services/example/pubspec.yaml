@@ -2,6 +2,8 @@ name: fiber_services_analytika_example
 description: A custom event, a funnel and the sending of the analytics of a shop, with fiber_services_analytika.
 publish_to: none
 
+resolution: workspace
+
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"
@@ -13,14 +15,10 @@ dependencies:
   material_ui: ^1.14.0
 
 dev_dependencies:
-  fiber_analytika: ^2.0.0
+  fiber_analytika: ^2.1.0
   flutter_test:
     sdk: flutter
-  sqlite3: ^3.9.3
+  sqlite3: ^3.9.4
 
 flutter:
   uses-material-design: true
-
-dependency_overrides:
-  fiber_services_analytika:
-    path: ..

@@ -29,6 +29,7 @@
 
 import 'package:fiber_app_analytika/src/app_state.dart';
 import 'package:fiber_app_analytika/src/capture/capture_runner.dart';
+import 'package:fiber_app_analytika/src/privacy/personal_data.dart';
 import 'package:fiber_app_analytika/src/screen/navigation/screen_describer.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 
@@ -67,13 +68,16 @@ import 'package:fiber_observable/fiber_observable.dart';
 /// text field or slider. What is typed in a text field is never read: only
 /// the time it kept the focus. The scroll is the one of the vertical list
 /// the user last touched or scrolled with a wheel. Nothing inside an
-/// `AnalytikaIgnore` is recorded, and a parameter of a screen whose value
-/// holds an `@`, which may be an email address, is left out.
+/// `AnalytikaIgnore` is recorded. The names of the screens, the labels of
+/// the taps and the names of the sections are read after decoding their
+/// percent encodings, and an email address, a phone number or a long
+/// token in them is replaced by `<redacted>`: a parameter of a screen that
+/// holds one is left out. [isRedactingPersonalData] turns it off.
 ///
 /// It only observes the pointers, so the app behaves the same.
-// The app has one recording, so its members are static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class AnalytikaApp {
+final class AnalytikaApp {
+  const AnalytikaApp._();
+
   static final Observable<bool> _isRunning = AnalytikaAppState.isRunning.observable();
 
   /// Whether the app records what the user does, `true` from [start] on.
@@ -95,6 +99,27 @@ abstract final class AnalytikaApp {
   static ScreenDescriber? get describer => AnalytikaAppState.describer;
 
   static set describer(ScreenDescriber? describer) => AnalytikaAppState.describer = describer;
+
+  /// Whether personal data is redacted from what the app side records,
+  /// `true` by default.
+  ///
+  /// The names of the screens, from the describer or the route, the
+  /// labels of the taps and fields, and the names of the sections are
+  /// read after decoding their percent encodings, so that `%40` is an `@`.
+  /// An email address, a phone number of 7 digits or more, or a token of
+  /// 20 characters or more holding digits, such as an id or a UUID, is
+  /// replaced by `<redacted>`, and the query and fragment of a route name
+  /// are dropped. A parameter of a screen that holds one is left out.
+  ///
+  /// An app whose names and labels hold no personal data, and that wants
+  /// them as they are, turns it off in `main`, before `runApp`:
+  ///
+  /// ```dart
+  /// AnalytikaApp.isRedactingPersonalData = false;
+  /// ```
+  static bool get isRedactingPersonalData => PersonalData.isRedacting;
+
+  static set isRedactingPersonalData(bool isRedacting) => PersonalData.isRedacting = isRedacting;
 
   /// Starts recording what the user does. Does nothing while it runs.
   ///

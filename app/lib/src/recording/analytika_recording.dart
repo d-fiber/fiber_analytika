@@ -62,10 +62,9 @@ import 'package:fiber_app_analytika/src/screen/visit/visit_recorder.dart';
 ///   ),
 /// );
 /// ```
-// The app has one analytics, recorded from anywhere, so its members are
-// static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class AnalytikaRecording {
+final class AnalytikaRecording {
+  const AnalytikaRecording._();
+
   /// The screen on top, as the last [showScreen] gave it, `null` before
   /// one and once the services stop.
   static ShownScreen? get screen {

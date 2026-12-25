@@ -45,10 +45,9 @@ import 'package:meta/meta.dart';
 /// open and close its visits; `AnalytikaRecording` is its face for the
 /// capture.
 @internal
-// The app has one analytics, recorded from anywhere, so its members are
-// static.
-// ignore: avoid_classes_with_only_static_members
-abstract final class ScreenState {
+final class ScreenState {
+  const ScreenState._();
+
   static final _Port _port = _Port();
   static final PendingCaptures<_PendingInteraction> _pending = PendingCaptures(AnalytikaLink.pendingLimit);
   static ShownScreen? _screen;
