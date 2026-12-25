@@ -1,3 +1,7 @@
+## 2.0.1
+
+* Requires `fiber_analytika` 2.1.1 and `fiber_database` 2.0.1 or later, their latest versions.
+
 ## 2.0.0
 
 ### Breaking changes

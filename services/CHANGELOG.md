@@ -1,3 +1,11 @@
+## 4.0.0
+
+* Breaking: `AnalytikaSender` is the type of a function, `Future<void> Function(String export)`, instead of an interface with one `send` method: give `Analytika.initialize(sender:)` a function, or the `send` of the class that holds the client of the app (`sender: HttpAnalytikaSender().send`).
+* `Analytika.initialize()` called while `Analytika.dispose()` runs, awaited or not, starts once the dispose completed: the analytics end initialized, and the screens of the app recorded, instead of disposed or with the app side cut off.
+* The purge of the retention also deletes the sessions and runs dated more than a day after its time, written while the clock of the device was ahead, so that none outlives the retention.
+* One reading of the clock far in the future no longer shifts the times written after it, nor makes the daily purge delete the sessions kept: the times follow the clock again once it moved back by more than a day.
+* Requires `fiber_analytika` 2.1.1, `fiber_database` 2.0.1, `fiber_observable` 3.0.4, `fiber_parity` 2.0.0 and `sqlite3` 3.9.4 or later, their latest versions. With `fiber_parity` 2, the values compare with its stricter equality: a map keyed by NaN compares its values, a set or a map with an equality of its own is compared by its contents, and an `int` equals a `double` only when the `double` holds exactly that `int`.
+
 ## 3.0.1
 
 * Requires `fiber_analytika` 2.0.0 or later, its latest version, which drops the tables of the first times of the events and of the totals of the features: after it, only the first launch, the first version, the count of sessions and the retention milestones outlive the retention.

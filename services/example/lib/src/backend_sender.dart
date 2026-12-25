@@ -27,13 +27,10 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'package:fiber_services_analytika/fiber_services_analytika.dart';
-
-final class BackendSender implements AnalytikaSender {
+final class BackendSender {
   final Future<void> Function(String body) _post;
 
   const BackendSender(Future<void> Function(String body) post) : _post = post;
 
-  @override
   Future<void> send(String export) => _post(export);
 }
