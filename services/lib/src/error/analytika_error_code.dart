@@ -46,8 +46,12 @@ enum AnalytikaErrorCode {
   /// `retentionDays` was below 1, or `sessionTimeout` zero or negative.
   invalidOptions,
 
-  /// An event was tracked with an empty name.
+  /// An event was tracked with an empty or blank name.
   emptyEventName,
+
+  /// An event was tracked with a name longer than 128 characters, or with
+  /// fields that take more than 8 KiB of JSON.
+  eventTooLarge,
 
   /// A read was given a query it cannot run: a negative limit, a page size
   /// below 1, or an end before its start.

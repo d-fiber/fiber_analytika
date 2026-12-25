@@ -54,6 +54,12 @@ final class SessionQueries {
     null => null,
   };
 
+  /// The runs of the sessions [ids], those without a run left out.
+  Set<AnalytikaRunId> runsOf(Iterable<SessionId> ids) => {
+    for (final id in ids)
+      if (_dao.find(id)?.runId case final run?) run,
+  };
+
   /// How many sessions are kept.
   int count() => _dao.count();
 

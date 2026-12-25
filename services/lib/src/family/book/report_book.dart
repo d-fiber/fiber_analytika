@@ -75,7 +75,11 @@ final class ReportBook {
 
   /// The conversion of [funnel] over the sessions kept: how many reached
   /// each step, how many dropped before it, and the time between steps.
+  ///
+  /// Its reads throw an `AnalytikaException` of code `invalidQuery` when the
+  /// window of [funnel] is zero or negative.
   AnalytikaObservable<FunnelReport> funnel(Funnel funnel) => AnalytikaObservable.query(
+    check: funnel.check,
     read: (queries) => queries.funnels.report(funnel),
     same: ReadEqualities.values(),
     tables: const [AnalytikaTable.sessions, AnalytikaTable.visits, AnalytikaTable.interactions, AnalytikaTable.events],

@@ -118,34 +118,58 @@ final class FunnelQueries {
   }
 
   /// Walks the [session] occurrences, sorted by time, through the steps of
-  /// [funnel], counting each step reached in [reached] and the time from
-  /// the step before in [times].
+  /// [funnel], counting each step its furthest attempt reached in
+  /// [reached] and the time from the step before in [times].
   static void _walk({
     required Funnel funnel,
     required List<_Occurrence> session,
     required List<int> reached,
     required List<List<Duration>> times,
   }) {
+    final attempt = _furthestAttempt(funnel: funnel, session: session);
+    for (var step = 0; step < attempt.length; step++) {
+      reached[step]++;
+      if (step > 0) {
+        times[step].add(attempt[step].difference(attempt[step - 1]));
+      }
+    }
+  }
+
+  /// The times of the steps reached by the furthest attempt of [session]
+  /// through [funnel], the earliest of the furthest ones.
+  ///
+  /// An attempt starts at an occurrence of the first step. When the next
+  /// step comes more than `within` after that start, the next attempt
+  /// starts at the latest occurrence of the first step before it, as a
+  /// user who starts a checkout again.
+  static List<DateTime> _furthestAttempt({required Funnel funnel, required List<_Occurrence> session}) {
     final steps = funnel.steps;
     final within = funnel.within;
-    var next = 0;
-    DateTime? firstAt;
-    DateTime? previousAt;
-    for (final occurrence in session) {
-      if (next == steps.length) return;
-      if (occurrence.step != steps[next]) continue;
-      final start = firstAt;
-      if (start != null && within != null && occurrence.at.difference(start) > within) {
-        return;
+    var furthest = const <DateTime>[];
+    var start = 0;
+    while (start < session.length) {
+      final attempt = <DateTime>[];
+      var restart = -1;
+      var isLate = false;
+      for (var index = start; index < session.length && attempt.length < steps.length; index++) {
+        final occurrence = session[index];
+        if (attempt.isNotEmpty && occurrence.step == steps.first) {
+          restart = index;
+        }
+        if (occurrence.step != steps[attempt.length]) continue;
+        if (attempt.isNotEmpty && within != null && occurrence.at.difference(attempt.first) > within) {
+          isLate = true;
+          break;
+        }
+        attempt.add(occurrence.at);
       }
-      firstAt ??= occurrence.at;
-      if (previousAt != null) {
-        times[next].add(occurrence.at.difference(previousAt));
+      if (attempt.length > furthest.length) {
+        furthest = attempt;
       }
-      previousAt = occurrence.at;
-      reached[next]++;
-      next++;
+      if (!isLate || restart < 0) break;
+      start = restart;
     }
+    return furthest;
   }
 
   static Duration? _average(List<Duration> times) {

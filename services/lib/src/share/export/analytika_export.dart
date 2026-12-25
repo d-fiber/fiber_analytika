@@ -41,6 +41,10 @@ import 'package:meta/meta.dart';
 
 /// The runs, the sessions and what they hold as the JSON the developer
 /// receives.
+///
+/// The runs are those of the sessions exported. The indicators, the usage,
+/// the adoption and the heatmaps are counts over every session kept, with
+/// no data of the device.
 @internal
 final class AnalytikaExport {
   /// The version of the format, raised when a field changes meaning or a
@@ -61,44 +65,50 @@ final class AnalytikaExport {
   const AnalytikaExport({required this.queries, required this.sessions, required this.indicators});
 
   /// The export as indented JSON.
-  String toJson() => const JsonEncoder.withIndent('  ').convert({
-    'format': 'analytika',
-    'version': version,
-    'exportedAt': clock.now().toUtc().toIso8601String(),
-    ...withoutNulls({
-      'firstLaunchAt': indicators.firstLaunchAt?.toIso8601String(),
-      'firstVersion': indicators.firstVersion,
-    }),
-    'sessionCount': indicators.sessionCount,
-    'retention': {for (final entry in indicators.retention.entries) entry.key.name: entry.value.name},
-    'usage': queries.usage.retention(clock.now().toUtc()).toJson(),
-    'adoption': [for (final feature in queries.usage.adoption()) feature.toJson()],
-    'heatmaps': [
-      for (final screen in queries.insights.heatmapScreens()) _heatmapJson(queries.insights.heatmap(screen)),
-    ],
-    'runs': [
-      for (final run in queries.runs.all())
-        {
-          ...run.toJson(),
-          'timeline': [for (final change in queries.runs.timeline(run.id)) change.toJson()],
-        },
-    ],
-    'sessions': [
-      for (final session in sessions)
-        {
-          ...session.toJson(),
-          'visits': [for (final visit in queries.visits.ofSession(session.id)) visit.toJson()],
-          'interactions': [for (final interaction in queries.interactions.ofSession(session.id)) interaction.toJson()],
-          'events': [
-            for (final event in queries.events.where(
-              query: EventQuery(session: session.id, order: EventOrder.oldestFirst),
-            ))
-              event.toJson(),
-          ],
-          'replay': [for (final event in queries.replays.replay(session.id)) event.toJson()],
-        },
-    ],
-  });
+  String toJson() {
+    final runs = queries.sessions.runsOf([for (final session in sessions) session.id]);
+    return const JsonEncoder.withIndent('  ').convert({
+      'format': 'analytika',
+      'version': version,
+      'exportedAt': clock.now().toUtc().toIso8601String(),
+      ...withoutNulls({
+        'firstLaunchAt': indicators.firstLaunchAt?.toIso8601String(),
+        'firstVersion': indicators.firstVersion,
+      }),
+      'sessionCount': indicators.sessionCount,
+      'retention': {for (final entry in indicators.retention.entries) entry.key.name: entry.value.name},
+      'usage': queries.usage.retention(clock.now().toUtc()).toJson(),
+      'adoption': [for (final feature in queries.usage.adoption()) feature.toJson()],
+      'heatmaps': [
+        for (final screen in queries.insights.heatmapScreens()) _heatmapJson(queries.insights.heatmap(screen)),
+      ],
+      'runs': [
+        for (final run in queries.runs.all())
+          if (runs.contains(run.id))
+            {
+              ...run.toJson(),
+              'timeline': [for (final change in queries.runs.timeline(run.id)) change.toJson()],
+            },
+      ],
+      'sessions': [
+        for (final session in sessions)
+          {
+            ...session.toJson(),
+            'visits': [for (final visit in queries.visits.ofSession(session.id)) visit.toJson()],
+            'interactions': [
+              for (final interaction in queries.interactions.ofSession(session.id)) interaction.toJson(),
+            ],
+            'events': [
+              for (final event in queries.events.where(
+                query: EventQuery(session: session.id, order: EventOrder.oldestFirst),
+              ))
+                event.toJson(),
+            ],
+            'replay': [for (final event in queries.replays.replay(session.id)) event.toJson()],
+          },
+      ],
+    });
+  }
 
   /// The cells of [heatmap] that were tapped, each with its index, row
   /// after row from the top left, and its counts.

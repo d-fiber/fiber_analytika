@@ -1,3 +1,24 @@
+## 5.0.0
+
+### Breaking changes
+
+* A NaN or infinite number sent in the fields of an event, at any depth, is recorded as `null` instead of the text `NaN`, `Infinity` or `-Infinity`, which changed the type of the value read back. Migration: none, unless a reader matched those texts; it now reads `null`.
+* The fields of a `RecordedEvent` read back, and the lists and objects in them, are unmodifiable: changing them throws an `UnsupportedError` instead of changing a value the reads compare. Migration: copy the map before changing it, `{...event.fields}`.
+* `Analytika.share.toJson`, `writeFile` and `send` export only the runs of the sessions their query takes, with their timelines, instead of every run kept, so that sending the sessions since the last send repeats no device data. The indicators, the usage, the adoption and the heatmaps stay counts over every session kept. Migration: a server that read the runs of earlier sessions from each export keeps the runs it received before.
+* A funnel with a `within` window starts again from the latest first step when the next step comes after the window, so a checkout started again and paid within the window converts; a session reports the steps of its furthest attempt. The conversion of funnels with retries goes up. Migration: none.
+* Refused inputs, each with an `AnalytikaException`:
+  * an event name that is blank, as an empty one already was, with `AnalytikaErrorCode.emptyEventName`;
+  * an event name longer than `AnalytikaTrack.maxNameLength` (128 characters), or fields that take more than `AnalytikaTrack.maxFieldsBytes` (8 KiB) of JSON, with the new `AnalytikaErrorCode.eventTooLarge`;
+  * a `Funnel` whose `within` is zero or negative, at the read of its report, with `AnalytikaErrorCode.invalidQuery`.
+
+  Migration: give a name with a letter, keep the fields of one event small, and give a window above zero. A `switch` over `AnalytikaErrorCode` gets the new case `eventTooLarge`.
+
+### Changes
+
+* `Analytika.interactions.searched` with a negative length or count, and `tabChanged` with a negative index, are not recorded, as no search or tab has them.
+* The fields of an event are copied when it is sent, before `Analytika.initialize()` as after it: a map changed after the send leaves the event as it was sent.
+* An event whose fields column is not JSON reads with empty fields, so it no longer stops the export (`fiber_analytika` 2.1.2).
+
 ## 4.0.0
 
 * Breaking: `AnalytikaSender` is the type of a function, `Future<void> Function(String export)`, instead of an interface with one `send` method: give `Analytika.initialize(sender:)` a function, or the `send` of the class that holds the client of the app (`sender: HttpAnalytikaSender().send`).

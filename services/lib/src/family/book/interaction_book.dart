@@ -71,20 +71,27 @@ final class InteractionBook {
       AnalytikaState.record(InteractionDraft(kind: InteractionKind.retry, target: _targetOf(action)));
 
   /// Records a search of a query [queryLength] characters long that gave
-  /// [resultCount] results. The query itself is never recorded.
-  void searched({required int queryLength, required int resultCount}) => AnalytikaState.record(
-    InteractionDraft(
-      kind: InteractionKind.search,
-      amount: queryLength,
-      detail: InteractionDetail(resultCount: resultCount),
-    ),
-  );
+  /// [resultCount] results. The query itself is never recorded, nor a
+  /// search with a negative length or count, which no search has.
+  void searched({required int queryLength, required int resultCount}) {
+    if (queryLength < 0 || resultCount < 0) return;
+    AnalytikaState.record(
+      InteractionDraft(
+        kind: InteractionKind.search,
+        amount: queryLength,
+        detail: InteractionDetail(resultCount: resultCount),
+      ),
+    );
+  }
 
   /// Records that the group of tabs [tabs] selected the tab [index], for
   /// tabs without a `TabController`, such as a `NavigationBar`. A
-  /// `TrackedTabs` calls it for a `TabBar`.
-  void tabChanged({required AnalytikaId tabs, required int index}) =>
-      AnalytikaState.record(InteractionDraft(kind: InteractionKind.tabChanged, target: _targetOf(tabs), amount: index));
+  /// `TrackedTabs` calls it for a `TabBar`. A negative [index], which
+  /// names no tab, is not recorded.
+  void tabChanged({required AnalytikaId tabs, required int index}) {
+    if (index < 0) return;
+    AnalytikaState.record(InteractionDraft(kind: InteractionKind.tabChanged, target: _targetOf(tabs), amount: index));
+  }
 
   /// The interactions of the session [session], in their order, empty
   /// when no session has this id.

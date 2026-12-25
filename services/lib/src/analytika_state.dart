@@ -27,6 +27,8 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
+import 'dart:developer' as developer;
+
 import 'package:clock/clock.dart';
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_services_analytika/src/capture/pending/pending_capture.dart';
@@ -34,6 +36,7 @@ import 'package:fiber_services_analytika/src/error/analytika_exception.dart';
 import 'package:fiber_services_analytika/src/session/analytika_recorder.dart';
 import 'package:fiber_services_analytika/src/share/analytika_sender.dart';
 import 'package:fiber_services_analytika/src/store/queries/analytika_queries.dart';
+import 'package:fiber_services_analytika/src/track/event_fields.dart';
 import 'package:flutter/foundation.dart';
 
 /// What the analytics hold while the app runs: the recorder and the
@@ -116,18 +119,21 @@ final class AnalytikaState {
     return recorder;
   }
 
-  /// Records the event [name] with [fields], or keeps it until
+  /// Records the event [name] with a copy of [fields], or keeps it until
   /// `Analytika.initialize()`; throws an [AnalytikaException] naming [type]
-  /// when [name] is empty.
+  /// when [name] is blank or the event too large, as [EventFields.checked]
+  /// tells, and drops it when its fields hold themselves.
   static void track({required AnalytikaEventName name, required Map<String, Object?> fields, required Type type}) {
-    if (name.value.isEmpty) {
-      throw AnalytikaException.emptyEventName(type);
+    final checked = EventFields.checked(name: name, fields: fields, type: type);
+    if (checked == null) {
+      developer.log('The event ${name.value} was dropped: its fields hold themselves.', name: 'analytika');
+      return;
     }
     final recorder = _recorder;
     if (recorder != null) {
-      recorder.track(name: name, fields: fields);
+      recorder.track(name: name, fields: checked);
     } else {
-      _pending.add(PendingEvent(name: name, fields: fields, at: clock.now().toUtc()));
+      _pending.add(PendingEvent(name: name, fields: checked, at: clock.now().toUtc()));
     }
   }
 
