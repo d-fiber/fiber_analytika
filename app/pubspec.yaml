@@ -24,7 +24,7 @@ dev_dependencies:
   fiber_database:
     git:
       url: https://github.com/d-fiber/fiber_database.git
-      ref: f40b20c0a974dda13c32e2e2bcdb4e45aa5e4ed3
+      ref: 72e51123895884605a942ee323679a5a1e8376ae
   flutter_test:
     sdk: flutter
   path: ^1.9.1
