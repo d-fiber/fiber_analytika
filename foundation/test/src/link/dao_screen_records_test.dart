@@ -114,16 +114,17 @@ void main() {
   late DaoScreenRecords records;
 
   setUp(() async {
-    daos = await AnalytikaDaos.inMemory();
+    daos = AnalytikaDaos();
+    await daos.initialize(isInMemory: true);
     feed = AnalytikaFeed();
     listener = _Listener();
     feed.add(listener);
     records = DaoScreenRecords(daos: daos, feed: feed, context: () => frenchPhone);
   });
 
-  tearDown(() {
+  tearDown(() async {
     feed.close();
-    daos.close();
+    await daos.dispose();
   });
 
   Future<AnalytikaTableSet> changes() async {
@@ -136,7 +137,7 @@ void main() {
 
   test('a visit is written with the context of the moment and announced', () async {
     // Arrange
-    final session = addSession(daos);
+    final session = addSession(daos: daos);
 
     // Act
     late VisitId id;
@@ -153,13 +154,17 @@ void main() {
     );
 
     // Assert
-    expect(daos.visits.find(id)?.screen, screen);
+    expect(daos.visits.key(id).get()?.screen, screen);
     expect(await changes(), AnalytikaTableSet.of([AnalytikaTable.visits, AnalytikaTable.paths]));
   });
 
   test('the counters of a visit are written, and its exit announces the paths', () async {
     // Arrange
-    final visit = addVisit(daos, session: addSession(daos), screen: screen);
+    final visit = addVisit(
+      daos: daos,
+      session: addSession(daos: daos),
+      screen: screen,
+    );
 
     // Act
     records
@@ -168,7 +173,7 @@ void main() {
       ..writeVisit(visit: _Counters(visit), exit: ScreenExit.back, closedAt: day);
 
     // Assert
-    final row = daos.visits.find(visit);
+    final row = daos.visits.key(visit).get();
     expect(row?.taps, 2);
     expect(row?.exit, ScreenExit.back);
     expect(await changes(), AnalytikaTableSet.of([AnalytikaTable.visits, AnalytikaTable.paths]));
@@ -176,8 +181,8 @@ void main() {
 
   test('the scrolls, the sections, the interactions and the session are written', () async {
     // Arrange
-    final session = addSession(daos);
-    final visit = addVisit(daos, session: session, screen: screen);
+    final session = addSession(daos: daos);
+    final visit = addVisit(daos: daos, session: session, screen: screen);
 
     // Act
     records
@@ -197,15 +202,15 @@ void main() {
         draft: const InteractionDraft(kind: InteractionKind.tap, x: 0.5, y: 0.5),
       )
       ..touchSession(id: session, endedAt: day.add(const Duration(minutes: 1)), activeTime: const Duration(minutes: 1))
-      ..countInHeatmap(screen: screen, kind: InteractionKind.tap, x: 0.5, y: 0.5)
+      ..countTap(screen: screen, kind: InteractionKind.tap, x: 0.5, y: 0.5)
       ..countFeature(kind: FeatureKind.section, name: const FeatureName('total'), at: day, sessionId: session)
       ..insertReplay(sessionId: session, at: day, kind: ReplayKind.scroll, amount: 80);
 
     // Assert
-    expect(daos.visits.scrollsOf([visit]).single.maxPercent, 80);
-    expect(daos.visits.sectionsOf([visit]).single.name, const SectionName('total'));
-    expect(daos.interactions.countOf(InteractionKind.tap), 1);
-    expect(daos.sessions.find(session)?.activeTime, const Duration(minutes: 1));
+    expect(daos.visits.keys([visit]).scrolls().single.maxPercent, 80);
+    expect(daos.visits.keys([visit]).sections().single.name, const SectionName('total'));
+    expect(daos.interactions.kind(InteractionKind.tap).count(), 1);
+    expect(daos.sessions.key(session).get()?.activeTime, const Duration(minutes: 1));
     expect(daos.insights.heatmapCells(screen), isNotEmpty);
     expect(await changes(), AnalytikaTableSet.of([AnalytikaTable.interactions, AnalytikaTable.sessions]));
   });

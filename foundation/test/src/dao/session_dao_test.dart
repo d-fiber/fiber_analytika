@@ -35,16 +35,16 @@ import '../../support/dao_harness.dart';
 void main() {
   late AnalytikaDaos daos;
 
-  setUp(() async => daos = await AnalytikaDaos.inMemory());
+  setUp(() => (daos = AnalytikaDaos()).initialize(isInMemory: true));
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   test('a session is read back with the setup it started in', () {
     // Arrange
-    final id = addSession(daos);
+    final id = addSession(daos: daos);
 
     // Act
-    final row = daos.sessions.find(id);
+    final row = daos.sessions.key(id).get();
 
     // Assert
     expect(row?.startedAt, day);
@@ -53,7 +53,7 @@ void main() {
 
   test('the latest end is the start of a session that never ended', () {
     // Arrange
-    addSession(daos);
+    addSession(daos: daos);
 
     // Act
     final end = daos.sessions.lastEnd();
@@ -64,7 +64,7 @@ void main() {
 
   test('a touch writes the end and the active time', () {
     // Arrange
-    final id = addSession(daos);
+    final id = addSession(daos: daos);
     final end = day.add(const Duration(minutes: 5));
 
     // Act
@@ -72,13 +72,13 @@ void main() {
 
     // Assert
     expect(daos.sessions.lastEnd(), end);
-    expect(daos.sessions.find(id)?.activeTime, const Duration(minutes: 4));
+    expect(daos.sessions.key(id).get()?.activeTime, const Duration(minutes: 4));
     expect(daos.sessions.averageActiveTime(), const Duration(minutes: 4));
   });
 
   test('what is learned of a session is written on its row', () {
     // Arrange
-    final id = addSession(daos);
+    final id = addSession(daos: daos);
 
     // Act
     daos.sessions
@@ -87,7 +87,7 @@ void main() {
       ..setAppVersion(id: id, version: '1.2.0');
 
     // Assert
-    final row = daos.sessions.find(id);
+    final row = daos.sessions.key(id).get();
     expect(row?.entrySource, EntrySource.deepLink);
     expect(row?.coldStart, const Duration(milliseconds: 420));
     expect(daos.sessions.latestAppVersion(), '1.2.0');
@@ -95,28 +95,28 @@ void main() {
 
   test('the sessions are read the latest first, within the bounds', () {
     // Arrange
-    final early = addSession(daos, at: day);
-    final middle = addSession(daos, at: day.add(const Duration(hours: 1)));
-    addSession(daos, at: day.add(const Duration(hours: 2)));
+    final early = addSession(daos: daos, at: day);
+    final middle = addSession(daos: daos, at: day.add(const Duration(hours: 1)));
+    addSession(daos: daos, at: day.add(const Duration(hours: 2)));
 
     // Act
     final rows = daos.sessions.latestFirst(from: day, to: day.add(const Duration(hours: 2)));
 
     // Assert
-    expect([for (final row in rows) row.id], [middle, early]);
+    expect(rows.map((row) => row.id).toList(), [middle, early]);
   });
 
   test('a limit keeps the latest sessions only', () {
     // Arrange
-    addSession(daos);
-    final latest = addSession(daos);
+    addSession(daos: daos);
+    final latest = addSession(daos: daos);
 
     // Act
     final rows = daos.sessions.latestFirst(limit: 1);
 
     // Assert
-    expect([for (final row in rows) row.id], [latest]);
-    expect(daos.sessions.count(), 2);
+    expect(rows.map((row) => row.id).toList(), [latest]);
+    expect(daos.sessions.all.count(), 2);
     expect(daos.sessions.startTimes(), [day, day]);
   });
 }

@@ -35,13 +35,13 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   late AnalytikaDaos daos;
 
-  setUp(() async => daos = await AnalytikaDaos.inMemory());
+  setUp(() => (daos = AnalytikaDaos()).initialize(isInMemory: true));
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   Widget page() => MaterialApp(
     home: JournalPage(
-      journal: AnalytikaJournal(daos: daos),
+      journal: AnalytikaJournal(daos),
       recorder: CheckoutRecorder(daos: daos),
     ),
   );

@@ -55,7 +55,7 @@ import 'package:fiber_analytika/src/stored/visit_id.dart';
 /// they follow their own writes.
 ///
 /// ```dart
-/// AnalytikaLink.open(
+/// AnalytikaLink.initialize(
 ///   records: DaoScreenRecords(
 ///     daos: daos,
 ///     feed: feed,
@@ -109,7 +109,7 @@ final class DaoScreenRecords implements ScreenRecords {
 
   @override
   void writeVisit({required VisitCounters visit, ScreenExit? exit, DateTime? closedAt, bool isNotifying = true}) {
-    _daos.visits.writeCounters(visit, exit: exit, closedAt: closedAt);
+    _daos.visits.writeCounters(visit: visit, exit: exit, closedAt: closedAt);
     if (isNotifying) {
       _feed.changed(AnalytikaTable.visits);
       if (exit != null) {
@@ -157,12 +157,8 @@ final class DaoScreenRecords implements ScreenRecords {
   }
 
   @override
-  void countInHeatmap({
-    required ScreenName screen,
-    required InteractionKind kind,
-    required double x,
-    required double y,
-  }) => _daos.insights.countInHeatmap(screen: screen, kind: kind, x: x, y: y);
+  void countTap({required ScreenName screen, required InteractionKind kind, required double x, required double y}) =>
+      _daos.insights.countTap(screen: screen, kind: kind, x: x, y: y);
 
   @override
   void countFeature({

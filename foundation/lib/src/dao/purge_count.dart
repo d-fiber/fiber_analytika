@@ -30,8 +30,8 @@
 import 'package:fiber_parity/fiber_parity.dart';
 import 'package:meta/meta.dart';
 
-/// How many sessions and runs a purge deleted, as `PurgeDao.deleteSessions`
-/// answers.
+/// How many sessions and runs a purge deleted, as the `delete()` of
+/// `PurgeDao.sessions` answers.
 ///
 /// ```dart
 /// const count = PurgeCount(sessions: 2, runs: 1);
@@ -54,6 +54,6 @@ final class PurgeCount with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('sessions', sessions)
-    ..value('runs', runs);
+    ..value(name: 'sessions', value: sessions)
+    ..value(name: 'runs', value: runs);
 }

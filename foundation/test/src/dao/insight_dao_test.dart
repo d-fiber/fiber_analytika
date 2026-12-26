@@ -38,18 +38,19 @@ void main() {
   late SessionId session;
 
   setUp(() async {
-    daos = await AnalytikaDaos.inMemory();
-    session = addSession(daos);
+    daos = AnalytikaDaos();
+    await daos.initialize(isInMemory: true);
+    session = addSession(daos: daos);
   });
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   test('a tap is counted in the cell of its position', () {
     // Arrange
-    daos.insights.countInHeatmap(screen: cart, kind: InteractionKind.tap, x: 0.99, y: 0.99);
+    daos.insights.countTap(screen: cart, kind: InteractionKind.tap, x: 0.99, y: 0.99);
 
     // Act
-    daos.insights.countInHeatmap(screen: cart, kind: InteractionKind.rageTap, x: 0.99, y: 0.99);
+    daos.insights.countTap(screen: cart, kind: InteractionKind.rageTap, x: 0.99, y: 0.99);
 
     // Assert
     final cell = daos.insights.heatmapCells(cart).single;
@@ -64,7 +65,7 @@ void main() {
     const kind = InteractionKind.search;
 
     // Act
-    daos.insights.countInHeatmap(screen: cart, kind: kind, x: 0.5, y: 0.5);
+    daos.insights.countTap(screen: cart, kind: kind, x: 0.5, y: 0.5);
 
     // Assert
     expect(daos.insights.heatmapCells(cart), isEmpty);
@@ -73,7 +74,7 @@ void main() {
   test('the totals of a feature add up its uses in each session', () {
     // Arrange
     const share = FeatureName('share');
-    final other = addSession(daos);
+    final other = addSession(daos: daos);
     final later = day.add(const Duration(hours: 1));
     daos.insights
       ..countFeature(kind: FeatureKind.trackedId, name: share, at: day, sessionId: session)
@@ -94,7 +95,7 @@ void main() {
     // Arrange
     const share = FeatureName('share');
     const like = FeatureName('like');
-    final other = addSession(daos);
+    final other = addSession(daos: daos);
     daos.insights
       ..countFeature(kind: FeatureKind.key, name: share, at: day, sessionId: session)
       ..countFeature(kind: FeatureKind.key, name: share, at: day, sessionId: session)
@@ -102,7 +103,7 @@ void main() {
       ..countFeature(kind: FeatureKind.key, name: like, at: day, sessionId: other);
 
     // Act
-    final names = [for (final totals in daos.insights.featureTotals()) totals.name];
+    final names = daos.insights.featureTotals().map((totals) => totals.name).toList();
 
     // Assert
     expect(names, [like, share]);
@@ -115,16 +116,20 @@ void main() {
       ..insertReplay(sessionId: session, at: day, kind: ReplayKind.fieldErrors, amount: 2);
 
     // Act
-    final steps = daos.insights.replayOf(session);
+    final steps = daos.insights.replay(session).get();
 
     // Assert
-    expect([for (final step in steps) step.kind], const [ReplayKind.scroll, ReplayKind.fieldErrors]);
+    expect(steps.map((step) => step.kind).toList(), const [ReplayKind.scroll, ReplayKind.fieldErrors]);
   });
 
   test('the screens a session ended on are counted', () {
     // Arrange
-    addVisit(daos, session: session, screen: cart);
-    addVisit(daos, session: addSession(daos), screen: cart);
+    addVisit(daos: daos, session: session, screen: cart);
+    addVisit(
+      daos: daos,
+      session: addSession(daos: daos),
+      screen: cart,
+    );
 
     // Act
     final last = daos.insights.lastScreens(current: session, count: 5);

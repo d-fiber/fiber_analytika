@@ -31,6 +31,7 @@ import 'package:fiber_analytika/src/dao/analytika_dao.dart';
 import 'package:fiber_analytika/src/dao/context_dao.dart';
 import 'package:fiber_analytika/src/dao/insight_dao.dart';
 import 'package:fiber_analytika/src/dao/purge_count.dart';
+import 'package:fiber_analytika/src/dao/purge_selection.dart';
 import 'package:fiber_analytika/src/model/run/analytika_run_id.dart';
 import 'package:fiber_analytika/src/model/session_id.dart';
 
@@ -45,10 +46,10 @@ import 'package:fiber_analytika/src/model/session_id.dart';
 /// first launch and the count of sessions, outlive the retention.
 ///
 /// ```dart
-/// final purged = daos.purge.deleteSessions(
+/// final purged = daos.purge.sessions(
 ///   keep: current,
 ///   before: DateTime.utc(2026, 11),
-/// );
+/// ).delete();
 /// purged.sessions; // how many sessions went
 /// ```
 final class PurgeDao extends AnalytikaDao {
@@ -59,31 +60,32 @@ final class PurgeDao extends AnalytikaDao {
   /// [_insights] in line after them.
   PurgeDao(super.tables, {required this._contexts, required this._insights});
 
-  /// Deletes the sessions started before [before], every session when it
-  /// is `null`, other than [keep], the runs started before it other than
+  /// The sessions started before [before], every session when it is
+  /// `null`, other than [keep], the runs started before it other than
   /// [keepRun], and the days of use before the calendar day of [before] on
-  /// the device, in one transaction, and returns how many sessions and
-  /// runs it deleted.
+  /// the device.
   ///
-  /// With [after], the sessions, runs and days dated after it go too, so
-  /// that a row written while the clock of the device was ahead does not
-  /// outlive the retention:
+  /// With [after], the sessions, runs and days dated after it are taken
+  /// too, so that a row written while the clock of the device was ahead
+  /// does not outlive the retention:
   ///
   /// ```dart
   /// final now = DateTime.now().toUtc();
-  /// daos.purge.deleteSessions(
-  ///   keep: null,
-  ///   before: now.subtract(const Duration(days: 30)),
-  ///   after: now.add(const Duration(days: 1)),
-  /// );
+  /// daos.purge
+  ///     .sessions(
+  ///       keep: null,
+  ///       before: now.subtract(const Duration(days: 30)),
+  ///       after: now.add(const Duration(days: 1)),
+  ///     )
+  ///     .delete();
   /// ```
   ///
   /// [after] is read only with [before]: without [before], every session
-  /// goes anyway.
-  ///
-  /// The heatmaps are counted anew when a session went, and the setups no
-  /// row uses any more are deleted when a session or a run went.
-  PurgeCount deleteSessions({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before, DateTime? after}) =>
+  /// is taken anyway.
+  PurgeSelection sessions({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before, DateTime? after}) =>
+      PurgeSelection(() => _delete(keep: keep, keepRun: keepRun, before: before, after: after));
+
+  PurgeCount _delete({required SessionId? keep, required AnalytikaRunId? keepRun, DateTime? before, DateTime? after}) =>
       tables.transaction(() {
         final sessions = tables.sessions
             .where((s) {
@@ -134,7 +136,7 @@ final class PurgeDao extends AnalytikaDao {
           _insights.rebuildHeatmaps();
         }
         if (sessions > 0 || runs > 0) {
-          _contexts.deleteUnused();
+          _contexts.unused.delete();
         }
         return PurgeCount(sessions: sessions, runs: runs);
       });

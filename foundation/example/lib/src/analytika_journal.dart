@@ -33,26 +33,28 @@ import 'package:fiber_analytika_example/src/session_summary.dart';
 final class AnalytikaJournal {
   final AnalytikaDaos _daos;
 
-  const AnalytikaJournal({required this._daos});
+  const AnalytikaJournal(this._daos);
 
-  List<SessionSummary> latest(int count) => [
-    for (final session in _daos.sessions.latestFirst(limit: count))
-      SessionSummary(
-        id: session.id,
-        number: session.number,
-        startedAt: session.startedAt,
-        path: [for (final visit in _daos.visits.ofSession(session.id)) visit.screen],
-        taps: [
-          for (final line in _daos.interactions.linesOf(session.id))
-            if (line.kind == InteractionKind.tap) line.fullTarget.label,
-        ],
-        events: [for (final line in _daos.events.lines(filter: EventFilter(session: session.id))) line.name],
-      ),
-  ];
+  List<SessionSummary> latest(int count) => _daos.sessions
+      .latestFirst(limit: count)
+      .map(
+        (session) => SessionSummary(
+          id: session.id,
+          number: session.number,
+          startedAt: session.startedAt,
+          path: _daos.visits.session(session.id).get().map((visit) => visit.screen).toList(),
+          taps: [
+            for (final line in _daos.interactions.session(session.id).lines())
+              if (line.kind == InteractionKind.tap) line.fullTarget.label,
+          ],
+          events: _daos.events.where(EventFilter(session: session.id)).get().map((line) => line.name).toList(),
+        ),
+      )
+      .toList();
 
-  int countOf(AnalytikaEventName name) => _daos.events.count(filter: EventFilter(names: [name]));
+  int countOf(AnalytikaEventName name) => _daos.events.where(EventFilter(names: [name])).count();
 
   int tapsOn(ScreenName screen) => _daos.insights.heatmapCells(screen).fold(0, (taps, cell) => taps + cell.taps);
 
-  int forgetBefore(DateTime cutoff) => _daos.purge.deleteSessions(keep: null, before: cutoff).sessions;
+  int forgetBefore(DateTime cutoff) => _daos.purge.sessions(keep: null, before: cutoff).delete().sessions;
 }

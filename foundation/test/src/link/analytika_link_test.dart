@@ -35,7 +35,6 @@ final class _Port implements AnalytikaScreenPort {
   ScreenArrival? arrival;
   ScreenExit? exit;
   bool? isNotifying;
-
   @override
   VisitId? visitId;
 
@@ -61,7 +60,7 @@ final class _Port implements AnalytikaScreenPort {
   void foreground(bool isForeground) => calls.add('foreground $isForeground');
 
   @override
-  void flush({required bool isNotifying}) {
+  void flush(bool isNotifying) {
     calls.add('flush');
     this.isNotifying = isNotifying;
   }
@@ -90,7 +89,7 @@ void main() {
 
   tearDown(() {
     AnalytikaLink.detach(port);
-    AnalytikaLink.close();
+    AnalytikaLink.dispose();
   });
 
   LiveSession session() => LiveSession(id: const SessionId(1), startedAt: at, isLaunch: true, isForeground: true);
@@ -101,24 +100,24 @@ void main() {
 
     // Assert
     expect(port.calls, isEmpty);
-    expect(AnalytikaLink.isOpen, isFalse);
+    expect(AnalytikaLink.isInitialized.value, isFalse);
     expect(AnalytikaLink.records, isNull);
     expect(AnalytikaLink.time, isNull);
   });
 
   test('a port attached late catches up with the opening, the session and the start', () {
     // Arrange
-    AnalytikaLink.open(records: _Records(), time: MonotonicClock(), isForeground: false);
+    AnalytikaLink.initialize(records: _Records(), time: MonotonicClock(), isForeground: false);
     AnalytikaLink.start();
 
-    AnalytikaLink.startSession(session(), arrival: ScreenArrival.back, now: at);
+    AnalytikaLink.startSession(session: session(), arrival: ScreenArrival.back, now: at);
     // Act
     AnalytikaLink.attach(port);
     AnalytikaLink.attach(port);
     // Assert
     expect(port.calls, ['opened', 'sessionStarted', 'started']);
     expect(port.arrival, ScreenArrival.push);
-    expect(AnalytikaLink.isOpen, isTrue);
+    expect(AnalytikaLink.isInitialized.value, isTrue);
     expect(AnalytikaLink.isStarted, isTrue);
     expect(AnalytikaLink.isForeground, isFalse);
     expect(AnalytikaLink.session?.id, const SessionId(1));
@@ -130,10 +129,10 @@ void main() {
     const draft = InteractionDraft(kind: InteractionKind.tap);
 
     // Act
-    AnalytikaLink.open(records: _Records(), time: MonotonicClock(), isForeground: true);
+    AnalytikaLink.initialize(records: _Records(), time: MonotonicClock(), isForeground: true);
     AnalytikaLink.start();
 
-    AnalytikaLink.startSession(session(), arrival: ScreenArrival.back, now: at);
+    AnalytikaLink.startSession(session: session(), arrival: ScreenArrival.back, now: at);
     AnalytikaLink.foreground(false);
 
     AnalytikaLink.flush(isNotifying: true);
@@ -142,7 +141,7 @@ void main() {
     AnalytikaLink.endSession(exit: ScreenExit.background, at: at);
 
     AnalytikaLink.stop();
-    AnalytikaLink.close();
+    AnalytikaLink.dispose();
     // Assert
     expect(isDelivered, isTrue);
     expect(port.calls, [
@@ -159,7 +158,7 @@ void main() {
     expect(port.arrival, ScreenArrival.back);
     expect(port.exit, ScreenExit.background);
     expect(port.isNotifying, isTrue);
-    expect(AnalytikaLink.isOpen, isFalse);
+    expect(AnalytikaLink.isInitialized.value, isFalse);
     expect(AnalytikaLink.isStarted, isFalse);
     expect(AnalytikaLink.isForeground, isTrue);
     expect(AnalytikaLink.session, isNull);

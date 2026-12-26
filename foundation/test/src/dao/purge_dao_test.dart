@@ -35,38 +35,36 @@ import '../../support/dao_harness.dart';
 void main() {
   late AnalytikaDaos daos;
 
-  setUp(() async => daos = await AnalytikaDaos.inMemory());
+  setUp(() => (daos = AnalytikaDaos()).initialize(isInMemory: true));
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   test('the sessions and runs before a time go, the current ones stay', () {
     // Arrange
-    final old = addSession(daos);
-    final current = addSession(daos);
-    final oldRun = addRun(daos);
-    final currentRun = addRun(daos);
+    final old = addSession(daos: daos);
+    final current = addSession(daos: daos);
+    final oldRun = addRun(daos: daos);
+    final currentRun = addRun(daos: daos);
 
     // Act
-    final count = daos.purge.deleteSessions(
-      keep: current,
-      keepRun: currentRun,
-      before: day.add(const Duration(days: 1)),
-    );
+    final count = daos.purge
+        .sessions(keep: current, keepRun: currentRun, before: day.add(const Duration(days: 1)))
+        .delete();
 
     // Assert
     expect(count, const PurgeCount(sessions: 1, runs: 1));
-    expect(daos.sessions.find(old), isNull);
-    expect(daos.sessions.find(current), isNotNull);
-    expect(daos.runs.find(oldRun), isNull);
-    expect(daos.runs.find(currentRun), isNotNull);
+    expect(daos.sessions.key(old).get(), isNull);
+    expect(daos.sessions.key(current).get(), isNotNull);
+    expect(daos.runs.key(oldRun).get(), isNull);
+    expect(daos.runs.key(currentRun).get(), isNotNull);
   });
 
   test('nothing to delete gives an empty count', () {
     // Arrange
-    final current = addSession(daos);
+    final current = addSession(daos: daos);
 
     // Act
-    final count = daos.purge.deleteSessions(keep: current);
+    final count = daos.purge.sessions(keep: current).delete();
 
     // Assert
     expect(count.isEmpty, isTrue);
@@ -74,17 +72,17 @@ void main() {
 
   test('the heatmaps lose the taps of the sessions deleted', () {
     // Arrange
-    final session = addSession(daos);
+    final session = addSession(daos: daos);
     daos.interactions.insert(
       sessionId: session,
-      visitId: addVisit(daos, session: session),
+      visitId: addVisit(daos: daos, session: session),
       at: day,
       draft: const InteractionDraft(kind: InteractionKind.tap, x: 0, y: 0),
     );
     daos.insights.rebuildHeatmaps();
 
     // Act
-    daos.purge.deleteSessions(keep: null);
+    daos.purge.sessions(keep: null).delete();
 
     // Assert
     expect(daos.insights.heatmapCells(const ScreenName('/')), isEmpty);
@@ -92,8 +90,8 @@ void main() {
 
   test('the uses of the features go with their sessions', () {
     // Arrange
-    final old = addSession(daos);
-    final current = addSession(daos, at: day.add(const Duration(days: 31)));
+    final old = addSession(daos: daos);
+    final current = addSession(daos: daos, at: day.add(const Duration(days: 31)));
     daos.insights
       ..countFeature(kind: FeatureKind.key, name: const FeatureName('old'), at: day, sessionId: old)
       ..countFeature(
@@ -104,7 +102,7 @@ void main() {
       );
 
     // Act
-    daos.purge.deleteSessions(keep: null, before: day.add(const Duration(days: 1)));
+    daos.purge.sessions(keep: null, before: day.add(const Duration(days: 1))).delete();
 
     // Assert
     final features = daos.insights.featureTotals();
@@ -121,10 +119,10 @@ void main() {
       ..countDay(day: 20261202, sessions: 1);
 
     // Act
-    daos.purge.deleteSessions(keep: null, before: cutoff);
+    daos.purge.sessions(keep: null, before: cutoff).delete();
 
     // Assert
-    expect([for (final row in daos.settings.days()) row.day], [20261201, 20261202]);
+    expect(daos.settings.days().map((row) => row.day).toList(), [20261201, 20261202]);
   });
 
   test('a clearing of every session keeps the days of use', () {
@@ -132,7 +130,7 @@ void main() {
     daos.settings.countDay(day: 20261130, sessions: 1);
 
     // Act
-    daos.purge.deleteSessions(keep: null);
+    daos.purge.sessions(keep: null).delete();
 
     // Assert
     expect(daos.settings.days().single.day, 20261130);
@@ -140,49 +138,49 @@ void main() {
 
   test('the sessions, runs and days after the upper bound go with the old ones', () {
     // Arrange
-    final kept = addSession(daos, at: day.add(const Duration(days: 2)));
-    final future = addSession(daos, at: day.add(const Duration(days: 400)));
-    final futureRun = addRun(daos, at: day.add(const Duration(days: 400)));
+    final kept = addSession(daos: daos, at: day.add(const Duration(days: 2)));
+    final future = addSession(daos: daos, at: day.add(const Duration(days: 400)));
+    final futureRun = addRun(daos: daos, at: day.add(const Duration(days: 400)));
     daos.settings
       ..countDay(day: 20261202, sessions: 1)
       ..countDay(day: 20280101, sessions: 1);
 
     // Act
-    final count = daos.purge.deleteSessions(
-      keep: null,
-      before: day.add(const Duration(days: 1)),
-      after: day.add(const Duration(days: 3)),
-    );
+    final count = daos.purge
+        .sessions(keep: null, before: day.add(const Duration(days: 1)), after: day.add(const Duration(days: 3)))
+        .delete();
 
     // Assert
     expect(count, const PurgeCount(sessions: 1, runs: 1));
-    expect(daos.sessions.find(kept), isNotNull);
-    expect(daos.sessions.find(future), isNull);
-    expect(daos.runs.find(futureRun), isNull);
-    expect([for (final row in daos.settings.days()) row.day], [20261202]);
+    expect(daos.sessions.key(kept).get(), isNotNull);
+    expect(daos.sessions.key(future).get(), isNull);
+    expect(daos.runs.key(futureRun).get(), isNull);
+    expect(daos.settings.days().map((row) => row.day).toList(), [20261202]);
   });
 
   test('a session started exactly at the cutoff stays', () {
     // Arrange
-    final boundary = addSession(daos, at: day);
+    final boundary = addSession(daos: daos, at: day);
 
     // Act
-    daos.purge.deleteSessions(keep: null, before: day, after: day);
+    daos.purge.sessions(keep: null, before: day, after: day).delete();
 
     // Assert
-    expect(daos.sessions.find(boundary), isNotNull);
+    expect(daos.sessions.key(boundary).get(), isNotNull);
   });
 
   test('the session kept and the run kept stay even after the upper bound', () {
     // Arrange
-    final current = addSession(daos, at: day.add(const Duration(days: 400)));
-    final currentRun = addRun(daos, at: day.add(const Duration(days: 400)));
+    final current = addSession(daos: daos, at: day.add(const Duration(days: 400)));
+    final currentRun = addRun(daos: daos, at: day.add(const Duration(days: 400)));
 
     // Act
-    daos.purge.deleteSessions(keep: current, keepRun: currentRun, before: day, after: day.add(const Duration(days: 1)));
+    daos.purge
+        .sessions(keep: current, keepRun: currentRun, before: day, after: day.add(const Duration(days: 1)))
+        .delete();
 
     // Assert
-    expect(daos.sessions.find(current), isNotNull);
-    expect(daos.runs.find(currentRun), isNotNull);
+    expect(daos.sessions.key(current).get(), isNotNull);
+    expect(daos.runs.key(currentRun).get(), isNotNull);
   });
 }

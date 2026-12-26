@@ -47,8 +47,8 @@ import 'package:fiber_analytika/src/stored/visit_id.dart';
 /// interactions, the cells of the heatmaps, the uses of the features, the
 /// steps of the replays, and the end of the session the visits belong to.
 ///
-/// The services open the database and hand one to the app through
-/// `AnalytikaLink.open`, so the app records its screens without opening
+/// The services set up the database and hand one to the app through
+/// `AnalytikaLink.initialize`, so the app records its screens without opening
 /// the database nor being able to read what was recorded. Each write tells
 /// the reads of the services that follow its table, as the services' own
 /// writes do.
@@ -116,12 +116,7 @@ abstract interface class ScreenRecords {
   void touchSession({required SessionId id, required DateTime endedAt, required Duration activeTime});
 
   /// Counts a tap of [kind] at [x], [y] in the heatmap of [screen].
-  void countInHeatmap({
-    required ScreenName screen,
-    required InteractionKind kind,
-    required double x,
-    required double y,
-  });
+  void countTap({required ScreenName screen, required InteractionKind kind, required double x, required double y});
 
   /// Counts a use of the feature [name] of [kind] at [at] in the session
   /// [sessionId].

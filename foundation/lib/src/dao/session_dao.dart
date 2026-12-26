@@ -36,6 +36,7 @@ import 'package:fiber_analytika/src/model/run/analytika_run_id.dart';
 import 'package:fiber_analytika/src/model/session_id.dart';
 import 'package:fiber_analytika/src/tables/context_row.dart';
 import 'package:fiber_analytika/src/tables/session_row.dart';
+import 'package:fiber_database/fiber_database.dart';
 
 /// The reads and writes of `analytika_sessions`: the rows of the sessions,
 /// their end and active time kept up to date, and what is learned of them
@@ -49,7 +50,7 @@ import 'package:fiber_analytika/src/tables/session_row.dart';
 ///   buildMode: AnalytikaBuildMode.release,
 ///   context: daos.contexts.rowOf(const AnalytikaContext()),
 /// );
-/// daos.sessions.find(id)?.number; // 1
+/// daos.sessions.key(id).get()?.number; // 1
 /// ```
 final class SessionDao extends AnalytikaDao {
   /// The DAO of the sessions of [tables].
@@ -90,9 +91,9 @@ final class SessionDao extends AnalytikaDao {
 
   /// Writes the last time the session [id] was in use and its active time.
   void touch({required SessionId id, required DateTime endedAt, required Duration activeTime}) => tables.sessions
-      .updateByKey(
-        key: id,
-        values: (o) => o
+      .key(id)
+      .update(
+        (o) => o
           ..endedAt(endedAt)
           ..activeTime(activeTime),
       )
@@ -100,15 +101,15 @@ final class SessionDao extends AnalytikaDao {
 
   /// Sets how the user came into the session [id].
   void setEntrySource({required SessionId id, required EntrySource source}) =>
-      tables.sessions.updateByKey(key: id, values: (o) => o.entrySource(source)).orThrow();
+      tables.sessions.key(id).update((o) => o.entrySource(source)).orThrow();
 
   /// Sets the time from the launch to the first frame of the session [id].
   void setColdStart({required SessionId id, required Duration coldStart}) =>
-      tables.sessions.updateByKey(key: id, values: (o) => o.coldStart(coldStart)).orThrow();
+      tables.sessions.key(id).update((o) => o.coldStart(coldStart)).orThrow();
 
   /// Sets the version of the app of the session [id].
   void setAppVersion({required SessionId id, required String version}) =>
-      tables.sessions.updateByKey(key: id, values: (o) => o.appVersion(version)).orThrow();
+      tables.sessions.key(id).update((o) => o.appVersion(version)).orThrow();
 
   /// The sessions started from [from] and before [to], each bound left out
   /// when `null`, the latest first, [limit] at most, every one when it is
@@ -118,9 +119,7 @@ final class SessionDao extends AnalytikaDao {
   /// join of its related row.
   List<SessionRow> latestFirst({DateTime? from, DateTime? to, int? limit}) {
     final sessions = tables.sessions;
-    if (from == null && to == null) {
-      return sessions.order(column: (s) => s.id, isDescending: true).getUpTo(limit);
-    }
+    if (from == null && to == null) return sessions.order(column: (s) => s.id, isDescending: true).getUpTo(limit);
     return sessions
         .where((s) {
           if (from != null) {
@@ -135,11 +134,19 @@ final class SessionDao extends AnalytikaDao {
         .getUpTo(limit);
   }
 
-  /// The session [id], `null` when no session has it.
-  SessionRow? find(SessionId id) => tables.sessions.find(id);
+  /// The session [id], whose `get()` is `null` when no session has it.
+  ///
+  /// ```dart
+  /// daos.sessions.key(id).get()?.number;
+  /// ```
+  KeySelection<SessionRow> key(SessionId id) => KeySelection.of(tables.sessions.key(id));
 
-  /// How many sessions are kept.
-  int count() => tables.sessions.all.count();
+  /// Every session kept, in the order they started.
+  ///
+  /// ```dart
+  /// daos.sessions.all.count();
+  /// ```
+  ListSelection<SessionRow> get all => ListSelection.of(tables.sessions.order(column: (s) => s.id));
 
   /// Whether the first session of the app is still kept, so that every
   /// row written since the first launch is too.

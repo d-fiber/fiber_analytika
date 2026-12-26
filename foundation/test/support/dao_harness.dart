@@ -36,7 +36,7 @@ final DateTime day = DateTime.utc(2026, 11, 30, 9);
 const AnalytikaContext frenchPhone = AnalytikaContext(locale: 'fr-FR');
 
 /// Adds a session started at [at] to [daos], and returns its id.
-SessionId addSession(AnalytikaDaos daos, {DateTime? at, AnalytikaRunId? run}) => daos.sessions.insert(
+SessionId addSession({required AnalytikaDaos daos, DateTime? at, AnalytikaRunId? run}) => daos.sessions.insert(
   number: 1,
   startedAt: at ?? day,
   entrySource: EntrySource.unknown,
@@ -46,8 +46,8 @@ SessionId addSession(AnalytikaDaos daos, {DateTime? at, AnalytikaRunId? run}) =>
 );
 
 /// Adds a visit of [screen] to [session] in [daos], and returns its id.
-VisitId addVisit(
-  AnalytikaDaos daos, {
+VisitId addVisit({
+  required AnalytikaDaos daos,
   required SessionId session,
   ScreenName screen = const ScreenName('/'),
   int position = 0,
@@ -65,7 +65,7 @@ VisitId addVisit(
 
 /// Adds a run started at [at] to [daos], in the foreground when
 /// [isForeground], and returns its id.
-AnalytikaRunId addRun(AnalytikaDaos daos, {DateTime? at, bool isForeground = true}) => daos.runs.insert(
+AnalytikaRunId addRun({required AnalytikaDaos daos, DateTime? at, bool isForeground = true}) => daos.runs.insert(
   startedAt: at ?? day,
   isForeground: isForeground,
   app: const RunApp(buildMode: AnalytikaBuildMode.debug),

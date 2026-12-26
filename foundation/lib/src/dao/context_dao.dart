@@ -31,18 +31,26 @@ import 'package:fiber_analytika/gen/database/tables.g.dart';
 import 'package:fiber_analytika/src/dao/analytika_dao.dart';
 import 'package:fiber_analytika/src/model/analytika_context.dart';
 import 'package:fiber_analytika/src/tables/context_row.dart';
+import 'package:fiber_database/fiber_database.dart';
 
 /// The reads and writes of the setups of the device, one row per distinct
 /// setup, which the sessions and the visits point to.
 ///
 /// ```dart
 /// final row = daos.contexts.rowOf(const AnalytikaContext(locale: 'fr-FR'));
+/// daos.contexts.unused.delete();
 /// ```
 final class ContextDao extends AnalytikaDao {
   ContextRow? _last;
 
   /// The DAO of the contexts of [tables].
   ContextDao(super.tables);
+
+  /// The contexts no session nor visit uses.
+  ///
+  /// Its `delete()` also forgets the row kept by [rowOf], which may be one
+  /// of them.
+  ListSelection<ContextRow> get unused => _UnusedContexts(this);
 
   /// The row of [context], added when no row has it yet.
   ///
@@ -52,13 +60,34 @@ final class ContextDao extends AnalytikaDao {
   ContextRow rowOf(AnalytikaContext context) {
     final last = _last;
     if (last != null && last.context == context) return last;
-    return _last = tables.contexts.upsertBy(draft: ContextRowDraft(context), onConflict: (c) => [c.context]).orThrow();
+    return _last = tables.contexts.unique((c) => [c.context]).save(ContextRowDraft(context)).orThrow();
   }
 
-  /// Deletes the contexts no session nor visit uses, and forgets the row
-  /// kept by [rowOf], which may be one of them.
-  void deleteUnused() {
-    _last = null;
-    tables.contexts.deleteEach(tables.cleanupSql.unusedContexts()).orThrow();
+  ListSelection<ContextRow> _unusedRows() => ListSelection.of(tables.contexts.keys(tables.cleanupSql.unusedContexts()));
+}
+
+final class _UnusedContexts extends ListSelection<ContextRow> {
+  final ContextDao _dao;
+
+  const _UnusedContexts(this._dao);
+
+  ListSelection<ContextRow> get _rows => _dao._unusedRows();
+
+  @override
+  List<ContextRow> get() => _rows.get();
+
+  @override
+  Stream<List<ContextRow>> stream() => _rows.stream();
+
+  @override
+  int count() => _rows.count();
+
+  @override
+  bool exists() => _rows.exists();
+
+  @override
+  void delete() {
+    _dao._last = null;
+    _rows.delete();
   }
 }

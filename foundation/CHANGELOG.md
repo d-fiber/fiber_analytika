@@ -1,3 +1,58 @@
+## 3.0.0
+
+### Breaking changes
+
+* The DAOs read and delete through selections: a selector names the rows, such as `daos.visits.session(id)` or `daos.runs.key(id)`, and its operation reads, follows or deletes them (`get()`, `stream()`, `count()`, `exists()`, `delete()`). Migration: replace each call by the line of its row below.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `AnalytikaDaos.open(database:, keys:)` | `AnalytikaDaos()` then `await daos.initialize(database:, keys:)` |
+  | `AnalytikaDaos.inMemory()` | `AnalytikaDaos()` then `await daos.initialize(isInMemory: true)` |
+  | `AnalytikaDaos(tables)` | `AnalytikaDaos(tables: tables)` then `await daos.initialize()` |
+  | `AnalytikaDaos.close()` | `await daos.dispose()` |
+  | `AnalytikaTables.open(...)`, `AnalytikaTables.inMemory()` | `AnalytikaTables()` then `await tables.initialize(...)` |
+  | `AnalytikaTables.close()` | `await tables.dispose()` |
+  | `AnalytikaDao.close()` | `dispose()` |
+  | `ContextDao.deleteUnused()` | `unused.delete()` |
+  | `EventDao.lines(filter:, limit:)` | `where(filter).get(limit:)` |
+  | `EventDao.count(filter:, limit:)` | `where(filter).count(limit:)` |
+  | `EventDao.exists(filter)` | `where(filter).exists()` |
+  | `EventDao.countsByName()` | `nameCounts()` |
+  | `InsightDao.countInHeatmap(...)` | `countTap(...)`, also on `ScreenRecords` |
+  | `InsightDao.replayOf(session)` | `replay(session).get()` |
+  | `InteractionDao.linesOf(session)` | `session(session).lines()` |
+  | `InteractionDao.ofKinds(sessionId:, kinds:)` | `kinds(session:, kinds:).get()` |
+  | `InteractionDao.countOf(kind)` | `kind(kind).count()` |
+  | `PurgeDao.deleteSessions(keep:, keepRun:, before:, after:)` | `sessions(keep:, keepRun:, before:, after:).delete()` |
+  | `RunDao.find(id)` | `key(id).get()` |
+  | `RunDao.changesOf(id)` | `key(id).changes()` |
+  | `RunDao.changesBetween(run:, kind:, from:, to:)` | `key(run).changes(kind:, from:, to:)` |
+  | `SessionDao.find(id)` | `key(id).get()` |
+  | `SessionDao.count()` | `all.count()` |
+  | `SettingDao.values()` | `all.get()` |
+  | `SettingDao.save(key:, value:)` | `key(key).save(value)` |
+  | `SettingDao.saveOnce(key:, value:)` | `key(key).insert(value)` |
+  | `VisitDao.ofSession(session)` | `session(session).get()` |
+  | `VisitDao.find(id)` | `key(id).get()` |
+  | `VisitDao.scrollsOf(ids)` | `keys(ids).scrolls()` |
+  | `VisitDao.sectionsOf(ids)` | `keys(ids).sections()` |
+  | `VisitDao.countOf(screen)` | `screen(screen).count()` |
+  | `VisitDao.writeCounters(visit, ...)` | `writeCounters(visit: visit, ...)` |
+  | `AnalytikaFeed.changedAll()` | `deleted()` |
+  | `AnalytikaLink.open(...)` | `AnalytikaLink.initialize(...)` |
+  | `AnalytikaLink.isOpen` | `AnalytikaLink.isInitialized`, an `Observable<bool>` |
+  | `AnalytikaLink.close()` | `AnalytikaLink.dispose()` |
+  | `AnalytikaLink.startSession(session, arrival:, now:)` | `startSession(session: session, arrival:, now:)` |
+  | `AnalytikaScreenPort.flush(isNotifying:)` | `flush(isNotifying)` |
+
+* `AnalytikaDaos` mixes in `Initializable` of `fiber_observable`: `isInitialized` tells when `initialize()` completed, and a transaction before it throws a `NotInitializedError`.
+* `guardWrite` no longer writes a failed write to the console: it reports a `WriteFailure` to `AnalytikaIssues.stream`, which an app listens to and logs. Migration: listen to `AnalytikaIssues.stream` to keep seeing them.
+
+### Changes
+
+* Adds `EventLineSelection`, `InteractionSelection`, `PurgeSelection`, `RunAtKey`, `SettingAtKey`, `SettingSelection` and `VisitSelection`, the selections of the DAOs, and `AnalytikaIssue`, `WriteFailure` and `AnalytikaIssues`.
+* Requires `fiber_database` 3.1.0, `fiber_observable` 4.0.0 and `fiber_parity` 3.0.0 or later, their latest versions.
+
 ## 2.1.2
 
 * A JSON column holding a text that is not JSON, as a damaged row, reads as an empty object instead of throwing a `FormatException`, as a column holding other JSON already did: one such row no longer stops every read and export that meets it.

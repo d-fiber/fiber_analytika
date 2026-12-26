@@ -28,6 +28,7 @@
 // in legal action.
 
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/dao_harness.dart';
@@ -37,11 +38,13 @@ void main() {
   late AnalytikaDaos daos;
 
   setUp(() async {
-    tables = await AnalytikaTables.inMemory();
-    daos = AnalytikaDaos(tables);
+    tables = AnalytikaTables();
+    await tables.initialize(isInMemory: true);
+    daos = AnalytikaDaos(tables: tables);
+    await daos.initialize();
   });
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   test('the same context gets the same row twice in a row', () {
     // Arrange
@@ -58,15 +61,15 @@ void main() {
   test('the first time of an event read from the events kept moves on once its session is deleted', () {
     // Arrange
     const paid = AnalytikaEventName('paid');
-    final old = addSession(daos);
-    final kept = addSession(daos, at: day.add(const Duration(days: 31)));
+    final old = addSession(daos: daos);
+    final kept = addSession(daos: daos, at: day.add(const Duration(days: 31)));
     daos.events
       ..insert(sessionId: old, visitId: null, at: day, name: paid, fields: const {})
       ..insert(sessionId: kept, visitId: null, at: day.add(const Duration(days: 31)), name: paid, fields: const {});
     final before = daos.events.firstAt(paid);
 
     // Act
-    daos.purge.deleteSessions(keep: null, before: day.add(const Duration(days: 1)));
+    daos.purge.sessions(keep: null, before: day.add(const Duration(days: 1))).delete();
 
     // Assert
     expect(before, day);
@@ -75,11 +78,11 @@ void main() {
 
   test('the first session is kept until a purge deletes it', () {
     // Arrange
-    addSession(daos);
+    addSession(daos: daos);
     final isKeptBefore = daos.sessions.isFirstKept();
 
     // Act
-    daos.purge.deleteSessions(keep: null);
+    daos.purge.sessions(keep: null).delete();
 
     // Assert
     expect(isKeptBefore, isTrue);
@@ -88,8 +91,8 @@ void main() {
 
   test('the heatmaps are counted anew from the taps kept', () {
     // Arrange
-    final session = addSession(daos);
-    final visit = addVisit(daos, session: session);
+    final session = addSession(daos: daos);
+    final visit = addVisit(daos: daos, session: session);
     for (final kind in [InteractionKind.tap, InteractionKind.deadTap]) {
       daos.interactions.insert(
         sessionId: session,
@@ -112,7 +115,7 @@ void main() {
   test('a transaction that throws keeps none of its writes', () {
     // Arrange
     void write() => daos.transaction<void>(() {
-      addSession(daos);
+      addSession(daos: daos);
       throw const FormatException('stop');
     });
 
@@ -126,17 +129,44 @@ void main() {
 
     // Assert
     expect(failure, isFormatException);
-    expect(daos.sessions.count(), 0);
+    expect(daos.sessions.all.count(), 0);
   });
 
-  test('close releases the lease of the tables', () async {
+  test('dispose releases the lease of the tables', () async {
     // Arrange
-    final other = AnalytikaDaos(await AnalytikaTables.inMemory());
+    final other = AnalytikaDaos();
+    await other.initialize(isInMemory: true);
 
     // Act
-    other.close();
+    await other.dispose();
 
     // Assert
-    expect(() => other.sessions.count(), throwsA(anything));
+    expect(() => other.sessions.all.count(), throwsA(isA<NotInitializedError>()));
+    expect(other.isInitialized.value, isFalse);
+  });
+
+  test('isInitialized turns true once initialize completes', () async {
+    // Arrange
+    final other = AnalytikaDaos();
+    final isInitializedBefore = other.isInitialized.value;
+
+    // Act
+    await other.initialize(isInMemory: true);
+
+    // Assert
+    expect(isInitializedBefore, isFalse);
+    expect(other.isInitialized.value, isTrue);
+    await other.dispose();
+  });
+
+  test('a transaction before initialize throws a NotInitializedError', () {
+    // Arrange
+    final other = AnalytikaDaos();
+
+    // Act
+    void act() => other.transaction(() => 0);
+
+    // Assert
+    expect(act, throwsA(isA<NotInitializedError>()));
   });
 }

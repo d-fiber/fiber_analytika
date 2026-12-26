@@ -37,25 +37,26 @@ void main() {
   late SessionId session;
 
   setUp(() async {
-    daos = await AnalytikaDaos.inMemory();
-    session = addSession(daos);
+    daos = AnalytikaDaos();
+    await daos.initialize(isInMemory: true);
+    session = addSession(daos: daos);
   });
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   test('the counters of a visit are written and read back', () {
     // Arrange
-    final visit = addVisit(daos, session: session);
+    final visit = addVisit(daos: daos, session: session);
     final counters = _Counters(visit)
       ..taps = 3
       ..rageTaps = 1
       ..worstFrame = const Duration(milliseconds: 40);
 
     // Act
-    daos.visits.writeCounters(counters, exit: ScreenExit.back, closedAt: day.add(const Duration(seconds: 30)));
+    daos.visits.writeCounters(visit: counters, exit: ScreenExit.back, closedAt: day.add(const Duration(seconds: 30)));
 
     // Assert
-    final row = daos.visits.find(visit);
+    final row = daos.visits.key(visit).get();
     expect(row?.taps, 3);
     expect(row?.rageTaps, 1);
     expect(row?.activeTime, const Duration(seconds: 20));
@@ -68,7 +69,7 @@ void main() {
   test('a scroll and a section are kept once per visit, the last value '
       'winning', () {
     // Arrange
-    final visit = addVisit(daos, session: session);
+    final visit = addVisit(daos: daos, session: session);
     const list = ScrollableName('list');
     daos.visits.saveScroll(visitId: visit, scrollable: list, maxPercent: 40);
 
@@ -85,30 +86,30 @@ void main() {
       );
 
     // Assert
-    expect(daos.visits.scrollsOf([visit]).single.maxPercent, 80);
-    expect(daos.visits.sectionsOf([visit]).single.order, 0);
+    expect(daos.visits.keys([visit]).scrolls().single.maxPercent, 80);
+    expect(daos.visits.keys([visit]).sections().single.order, 0);
   });
 
   test('the path of a session follows the positions of its visits', () {
     // Arrange
-    addVisit(daos, session: session, screen: const ScreenName('/b'));
-    addVisit(daos, session: session, screen: const ScreenName('/a'), position: 1);
+    addVisit(daos: daos, session: session, screen: const ScreenName('/b'));
+    addVisit(daos: daos, session: session, screen: const ScreenName('/a'), position: 1);
 
     // Act
     final paths = daos.visits.paths();
 
     // Assert
-    expect([for (final step in paths) step.second], const [ScreenName('/b'), ScreenName('/a')]);
-    expect(daos.visits.ofSession(session), hasLength(2));
+    expect(paths.map((step) => step.second).toList(), const [ScreenName('/b'), ScreenName('/a')]);
+    expect(daos.visits.session(session).get(), hasLength(2));
     expect(daos.visits.latest(1).single.screen, const ScreenName('/a'));
   });
 
   test('the visits of a screen are counted by the way they ended', () {
     // Arrange
     const cart = ScreenName('/cart');
-    final visit = addVisit(daos, session: session, screen: cart);
-    addVisit(daos, session: session, screen: cart, position: 1);
-    daos.visits.writeCounters(_Counters(visit), exit: ScreenExit.back);
+    final visit = addVisit(daos: daos, session: session, screen: cart);
+    addVisit(daos: daos, session: session, screen: cart, position: 1);
+    daos.visits.writeCounters(visit: _Counters(visit), exit: ScreenExit.back);
 
     // Act
     final exits = daos.visits.exitCounts(cart);
@@ -116,15 +117,15 @@ void main() {
     // Assert
     expect(exits.single.key, ScreenExit.back);
     expect(exits.single.value, 1);
-    expect(daos.visits.countOf(cart), 2);
+    expect(daos.visits.screen(cart).count(), 2);
     expect(daos.visits.totals(cart)?.visits, 2);
   });
 
   test('the openings of a screen give the session and the time', () {
     // Arrange
     const cart = ScreenName('/cart');
-    addVisit(daos, session: session, screen: cart);
-    addVisit(daos, session: session, position: 1);
+    addVisit(daos: daos, session: session, screen: cart);
+    addVisit(daos: daos, session: session, position: 1);
 
     // Act
     final openings = daos.visits.openings(const [cart]);
@@ -137,8 +138,8 @@ void main() {
   test('the reports of the screens read every visit', () {
     // Arrange
     const screen = ScreenName('/cart');
-    final session = addSession(daos);
-    final visit = addVisit(daos, session: session, screen: screen);
+    final session = addSession(daos: daos);
+    final visit = addVisit(daos: daos, session: session, screen: screen);
     daos.visits.saveSection(
       visitId: visit,
       name: const SectionName('total'),
@@ -168,63 +169,46 @@ void main() {
 final class _Counters implements VisitCounters {
   @override
   final VisitId id;
+  @override
+  Duration? firstFrame;
+  @override
+  int? maxScrollPercent;
+  @override
+  Duration? firstInteraction;
+  @override
+  int frames = 0;
+  @override
+  int jankyFrames = 0;
+  @override
+  int slowFrames = 0;
+  @override
+  Duration? worstFrame;
+  @override
+  int taps = 0;
+  @override
+  int deadTaps = 0;
+  @override
+  int rageTaps = 0;
+  @override
+  int fieldsFocused = 0;
+  @override
+  int keyboardShows = 0;
+  @override
+  int snackBars = 0;
+  @override
+  int fieldErrors = 0;
+  @override
+  int sectionsSeen = 0;
+  @override
+  int errorsShown = 0;
+  @override
+  Duration? stableRender;
 
   @override
   Duration get activeTime => const Duration(seconds: 20);
 
   @override
   Duration get visibleTime => const Duration(seconds: 15);
-
-  @override
-  Duration? firstFrame;
-
-  @override
-  int? maxScrollPercent;
-
-  @override
-  Duration? firstInteraction;
-
-  @override
-  int frames = 0;
-
-  @override
-  int jankyFrames = 0;
-
-  @override
-  int slowFrames = 0;
-
-  @override
-  Duration? worstFrame;
-
-  @override
-  int taps = 0;
-
-  @override
-  int deadTaps = 0;
-
-  @override
-  int rageTaps = 0;
-
-  @override
-  int fieldsFocused = 0;
-
-  @override
-  int keyboardShows = 0;
-
-  @override
-  int snackBars = 0;
-
-  @override
-  int fieldErrors = 0;
-
-  @override
-  int sectionsSeen = 0;
-
-  @override
-  int errorsShown = 0;
-
-  @override
-  Duration? stableRender;
 
   _Counters(this.id);
 }
