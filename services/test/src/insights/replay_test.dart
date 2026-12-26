@@ -42,7 +42,7 @@ import '../../support/seed_screens.dart';
 List<ReplayEvent> _replay() => Analytika.sessions.replay(currentId()).value;
 
 /// The types of the events of [events].
-List<String> _types(List<ReplayEvent> events) => [for (final event in events) event.type];
+List<String> _types(List<ReplayEvent> events) => events.map((event) => event.type).toList();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

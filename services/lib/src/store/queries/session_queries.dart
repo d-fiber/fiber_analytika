@@ -44,12 +44,11 @@ final class SessionQueries {
   SessionQueries(AnalytikaDaos daos) : _daos = daos, _dao = daos.sessions;
 
   /// The sessions [query] takes, the latest first.
-  List<AnalytikaSession> where(SessionQuery query) => [
-    for (final row in _dao.latestFirst(from: query.from, to: query.to, limit: query.limit)) _sessionOf(row),
-  ];
+  List<AnalytikaSession> where(SessionQuery query) =>
+      _dao.latestFirst(from: query.from, to: query.to, limit: query.limit).map(_sessionOf).toList();
 
   /// The session [id], `null` when no session has it.
-  AnalytikaSession? byId(SessionId id) => switch (_dao.find(id)) {
+  AnalytikaSession? byId(SessionId id) => switch (_dao.key(id).get()) {
     final row? => _sessionOf(row),
     null => null,
   };
@@ -57,11 +56,11 @@ final class SessionQueries {
   /// The runs of the sessions [ids], those without a run left out.
   Set<AnalytikaRunId> runsOf(Iterable<SessionId> ids) => {
     for (final id in ids)
-      if (_dao.find(id)?.runId case final run?) run,
+      if (_dao.key(id).get()?.runId case final run?) run,
   };
 
   /// How many sessions are kept.
-  int count() => _dao.count();
+  int count() => _dao.all.count();
 
   /// How many sessions started since the first launch, kept when the
   /// retention deletes the old sessions.

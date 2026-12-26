@@ -30,16 +30,10 @@
 import 'package:fiber_services_analytika/src/analytika_state.dart';
 
 /// Ends the current session and run, until [startSession].
-void endSession() =>
-    // The recorder offers it to the tests alone.
-    // ignore: invalid_use_of_visible_for_testing_member
-    AnalytikaState.requireRecorder().endSessionForTest();
+void endSession() => AnalytikaState.requireRecorder().endSessionForTest();
 
 /// Starts a new run and session after [endSession].
-void startSession() =>
-    // The recorder offers it to the tests alone.
-    // ignore: invalid_use_of_visible_for_testing_member
-    AnalytikaState.requireRecorder().startSessionForTest();
+void startSession() => AnalytikaState.requireRecorder().startSessionForTest();
 
 /// Ends the current session and run and starts new ones at once, as a
 /// new launch would, without leaving the test.

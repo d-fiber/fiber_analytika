@@ -84,10 +84,10 @@ final class EventQuery with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('names', names)
-    ..value('session', session)
-    ..value('from', from)
-    ..value('to', to)
-    ..value('limit', limit)
-    ..value('order', order);
+    ..value(name: 'names', value: names)
+    ..value(name: 'session', value: session)
+    ..value(name: 'from', value: from)
+    ..value(name: 'to', value: to)
+    ..value(name: 'limit', value: limit)
+    ..value(name: 'order', value: order);
 }

@@ -50,7 +50,7 @@ final class SampleSent extends AnalytikaSent {
   const SampleSent(this.fields);
 
   @override
-  void props(ParityProps props) => props.value('fields', fields);
+  void props(ParityProps props) => props.value(name: 'fields', value: fields);
 }
 
 /// A track of any name, which sends the fields it is given, as a generated
@@ -60,7 +60,7 @@ final class SampleTrack extends AnalytikaTrack<SampleSent> {
   const SampleTrack(super.name);
 
   /// Sends [fields].
-  void call(Map<String, Object?> fields) => send(SampleSent(fields), fields: fields);
+  void call(Map<String, Object?> fields) => send(sent: SampleSent(fields), fields: fields);
 }
 
 /// Sends [event] through a track of its name.

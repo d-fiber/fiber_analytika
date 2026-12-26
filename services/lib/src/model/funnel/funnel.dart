@@ -79,8 +79,8 @@ final class Funnel with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('steps', steps)
-    ..value('within', within);
+    ..value(name: 'steps', value: steps)
+    ..value(name: 'within', value: within);
 }
 
 /// One step of a [Funnel]: a screen, a custom event or a tap.
@@ -114,7 +114,7 @@ final class FunnelScreenStep extends FunnelStep {
   String get label => 'screen ${screen.value}';
 
   @override
-  void props(ParityProps props) => props.value('screen', screen);
+  void props(ParityProps props) => props.value(name: 'screen', value: screen);
 }
 
 /// A step reached by a custom event.
@@ -129,7 +129,7 @@ final class FunnelEventStep extends FunnelStep {
   String get label => 'event ${name.value}';
 
   @override
-  void props(ParityProps props) => props.value('name', name);
+  void props(ParityProps props) => props.value(name: 'name', value: name);
 }
 
 /// A step reached by a tap on a tracked widget.
@@ -144,5 +144,5 @@ final class FunnelTapStep extends FunnelStep {
   String get label => 'tap ${target.name}';
 
   @override
-  void props(ParityProps props) => props.value('target', target);
+  void props(ParityProps props) => props.value(name: 'target', value: target);
 }

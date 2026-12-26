@@ -65,12 +65,12 @@ final class AnalytikaBreadcrumbs with Parity {
 
   /// The breadcrumbs as JSON, such as the data an error log carries.
   Map<String, Object?> toJson() => {
-    'screens': [for (final screen in screens) screen.toJson()],
-    'taps': [for (final tap in taps) tap.toJson()],
+    'screens': screens.map((screen) => screen.toJson()).toList(),
+    'taps': taps.map((tap) => tap.toJson()).toList(),
   };
 
   @override
   void props(ParityProps props) => props
-    ..value('screens', screens)
-    ..value('taps', taps);
+    ..value(name: 'screens', value: screens)
+    ..value(name: 'taps', value: taps);
 }

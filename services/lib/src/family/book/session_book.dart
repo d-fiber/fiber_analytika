@@ -30,12 +30,12 @@
 import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services_analytika/src/analytika_state.dart';
-import 'package:fiber_services_analytika/src/family/write_analytika.dart';
 import 'package:fiber_services_analytika/src/model/analytika_session.dart';
 import 'package:fiber_services_analytika/src/model/replay/replay_event.dart';
 import 'package:fiber_services_analytika/src/read/analytika_observable.dart';
 import 'package:fiber_services_analytika/src/read/read_equality.dart';
 import 'package:fiber_services_analytika/src/read/session_query.dart';
+import 'package:fiber_services_analytika/src/read/session_selection.dart';
 import 'package:flutter/foundation.dart';
 
 /// The sessions, reached through `Analytika.sessions`: the current one,
@@ -45,7 +45,7 @@ import 'package:flutter/foundation.dart';
 /// final latest = Analytika.sessions.latest(5).value;
 /// Analytika.sessions.count.stream.listen((count) => print(count));
 /// Analytika.sessions.setEntrySource(EntrySource.notification);
-/// Analytika.sessions.clearBefore(DateTime.now().subtract(Duration(days: 7)));
+/// Analytika.sessions.before(DateTime.now().subtract(Duration(days: 7))).delete();
 /// ```
 ///
 /// The reads give the latest session first. Their `value` throws an
@@ -79,8 +79,12 @@ final class SessionBook {
     tables: _tables,
   );
 
-  /// Every session kept.
-  AnalytikaObservable<List<AnalytikaSession>> get all => where(const SessionQuery());
+  /// Every session kept, which `all.delete()` deletes but the current one.
+  SessionSelection get all => SessionSelection.internal();
+
+  /// The sessions started before [cutoff], excluded, which
+  /// `before(cutoff).delete()` deletes but the current one.
+  SessionSelection before(DateTime cutoff) => SessionSelection.internal(before: cutoff);
 
   /// The [count] sessions started last, all of them when fewer are kept.
   ///
@@ -108,7 +112,7 @@ final class SessionBook {
 
   /// The session [id], `null` when no session has it, as after it was
   /// deleted.
-  AnalytikaObservable<AnalytikaSession?> byId(SessionId id) =>
+  AnalytikaObservable<AnalytikaSession?> key(SessionId id) =>
       AnalytikaObservable.query(read: (queries) => queries.sessions.byId(id), same: _sameSession, tables: _tables);
 
   /// How many sessions are kept.
@@ -146,33 +150,4 @@ final class SessionBook {
   /// once it knows whether a deep link or a notification opened it. Does
   /// nothing while no session is recorded.
   void setEntrySource(EntrySource source) => AnalytikaState.recorder?.setEntrySource(source);
-
-  /// Deletes every session but the current one, with their screens,
-  /// interactions, events and uses of the features, and every run but the
-  /// current one with its changes, and returns how many sessions it
-  /// deleted.
-  ///
-  /// The count of sessions, the first launch, the retention and the days of
-  /// use are kept. The
-  /// current session stays, so what is recorded next goes on in it.
-  ///
-  /// Throws an `AnalytikaException` before `Analytika.initialize()`, and
-  /// of code `unavailable` when the sessions cannot be deleted.
-  int clear() => writeAnalytika(
-    write: (recorder) => recorder.store.deleteSessions(keep: recorder.sessionId, keepRun: recorder.runs.runId),
-    action: 'be cleared',
-  );
-
-  /// Deletes the sessions started before [cutoff], other than the current
-  /// one, with their screens, interactions, events and uses of the
-  /// features, the runs started before it but the current one, and the
-  /// days of use before its day, and returns how many sessions it deleted.
-  /// A session started exactly at [cutoff] is kept.
-  ///
-  /// Throws what [clear] throws.
-  int clearBefore(DateTime cutoff) => writeAnalytika(
-    write: (recorder) =>
-        recorder.store.deleteSessions(keep: recorder.sessionId, keepRun: recorder.runs.runId, before: cutoff),
-    action: 'be cleared',
-  );
 }

@@ -70,7 +70,7 @@ final class RunBook {
       AnalytikaObservable.query(read: (queries) => queries.runs.all(), same: _sameRuns, tables: _tables);
 
   /// The run [id], `null` when no run has it.
-  AnalytikaObservable<AnalytikaRun?> byId(AnalytikaRunId id) => AnalytikaObservable.query(
+  AnalytikaObservable<AnalytikaRun?> key(AnalytikaRunId id) => AnalytikaObservable.query(
     read: (queries) => queries.runs.byId(id),
     same: ReadEqualities.nullableBy((run) => run.toJson()),
     tables: _tables,

@@ -84,7 +84,7 @@ final class SeedScreens implements AnalytikaScreenPort {
   }
 
   @override
-  void flush({required bool isNotifying}) {
+  void flush(bool isNotifying) {
     final visit = _visit;
     final records = AnalytikaLink.records;
     if (visit == null || records == null) return;
@@ -105,7 +105,7 @@ final class SeedScreens implements AnalytikaScreenPort {
       final x = draft.x;
       final y = draft.y;
       if (visit != null && x != null && y != null) {
-        records.countInHeatmap(screen: visit.screen, kind: draft.kind, x: x, y: y);
+        records.countTap(screen: visit.screen, kind: draft.kind, x: x, y: y);
       }
       final target = draft.target;
       if (target == null || !InteractionKind.taps.contains(draft.kind)) return;
@@ -161,11 +161,11 @@ final class SeedScreens implements AnalytikaScreenPort {
     final records = AnalytikaLink.records;
     _visit = null;
     if (visit == null || session == null || records == null) return;
-    records.inTransaction(() {
-      records
+    records.inTransaction(
+      () => records
         ..writeVisit(visit: visit, exit: exit, closedAt: at)
-        ..touchSession(id: session.id, endedAt: at, activeTime: session.clock.elapsed);
-    });
+        ..touchSession(id: session.id, endedAt: at, activeTime: session.clock.elapsed),
+    );
   }
 }
 
@@ -174,59 +174,40 @@ final class SeedScreens implements AnalytikaScreenPort {
 final class _SeedVisit implements VisitCounters {
   @override
   final VisitId id;
-
   final ScreenName screen;
-
   final ActiveClock clock;
-
   @override
   Duration? firstFrame;
-
   @override
   int? maxScrollPercent;
-
   @override
   Duration? firstInteraction;
-
   @override
   int frames = 0;
-
   @override
   int jankyFrames = 0;
-
   @override
   int slowFrames = 0;
-
   @override
   Duration? worstFrame;
-
   @override
   int taps = 0;
-
   @override
   int deadTaps = 0;
-
   @override
   int rageTaps = 0;
-
   @override
   int fieldsFocused = 0;
-
   @override
   int keyboardShows = 0;
-
   @override
   int snackBars = 0;
-
   @override
   int fieldErrors = 0;
-
   @override
   int sectionsSeen = 0;
-
   @override
   int errorsShown = 0;
-
   @override
   Duration? stableRender;
 
@@ -287,9 +268,7 @@ void seedSections(List<SectionName> sections) {
   final session = AnalytikaLink.session;
   final records = AnalytikaLink.records;
   final time = AnalytikaLink.time;
-  if (visit == null || session == null || records == null || time == null) {
-    return;
-  }
+  if (visit == null || session == null || records == null || time == null) return;
   final at = time.now();
   records.inTransaction(() {
     for (final section in sections) {
@@ -319,9 +298,7 @@ void seedScroll({required ScrollableName scrollable, required int percent, List<
   final session = AnalytikaLink.session;
   final records = AnalytikaLink.records;
   final time = AnalytikaLink.time;
-  if (visit == null || session == null || records == null || time == null) {
-    return;
-  }
+  if (visit == null || session == null || records == null || time == null) return;
   final at = time.now();
   records.inTransaction(() {
     for (final step in steps) {
@@ -348,9 +325,7 @@ void seedFieldError() {
   final session = AnalytikaLink.session;
   final records = AnalytikaLink.records;
   final time = AnalytikaLink.time;
-  if (visit == null || session == null || records == null || time == null) {
-    return;
-  }
+  if (visit == null || session == null || records == null || time == null) return;
   final at = time.now();
   visit.fieldErrors++;
   records.inTransaction(() {

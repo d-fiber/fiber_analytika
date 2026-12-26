@@ -233,9 +233,7 @@ final class RunRecorder with WidgetsBindingObserver {
       _write(changes: const []);
       return;
     }
-    if (before.kind == network.kind && before.isOnline == network.isOnline) {
-      return;
-    }
+    if (before.kind == network.kind && before.isOnline == network.isOnline) return;
     run.networkChanges++;
     _keepOffline(run: run, network: network);
     _write(
@@ -399,9 +397,8 @@ final class RunRecorder with WidgetsBindingObserver {
   RunDevice _describeDevice([DeviceReadings readings = const DeviceReadings()]) =>
       readings.describe(dispatcher: WidgetsBinding.instance.platformDispatcher, locales: _locales, timeZone: _timeZone);
 
-  static List<String> _currentLocales() => [
-    for (final locale in WidgetsBinding.instance.platformDispatcher.locales) locale.toLanguageTag(),
-  ];
+  static List<String> _currentLocales() =>
+      WidgetsBinding.instance.platformDispatcher.locales.map((locale) => locale.toLanguageTag()).toList();
 
   static Future<T?> _read<T extends Object>(Future<T?> value) =>
       value.timeout(readTimeout, onTimeout: () => null).catchError((Object _) => null);

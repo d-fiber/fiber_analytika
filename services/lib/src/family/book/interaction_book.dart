@@ -43,7 +43,7 @@ import 'package:meta/meta.dart';
 /// Analytika.interactions.errorShown(AppIds.loadFailed);
 /// Analytika.interactions.retried(AppIds.reload);
 /// final taps = Analytika.interactions
-///     .ofSession(sessionId)
+///     .session(sessionId)
 ///     .value
 ///     .whereType<TapInteraction>();
 /// ```
@@ -95,7 +95,7 @@ final class InteractionBook {
 
   /// The interactions of the session [session], in their order, empty
   /// when no session has this id.
-  AnalytikaObservable<List<AnalytikaInteraction>> ofSession(SessionId session) => AnalytikaObservable.query(
+  AnalytikaObservable<List<AnalytikaInteraction>> session(SessionId session) => AnalytikaObservable.query(
     read: (queries) => queries.interactions.ofSession(session),
     same: _sameInteractions,
     tables: const [AnalytikaTable.interactions],

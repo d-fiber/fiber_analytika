@@ -47,13 +47,11 @@ final class EventQueries {
 
   /// The events [query] takes, in its order, after [after] when given, up
   /// to [limit], which replaces the limit of [query] when given.
-  List<RecordedEvent> where({required EventQuery query, EventCursor? after, int? limit}) {
-    return [
-      for (final line in _daos.events.lines(
-        filter: _filterOf(query: query, after: after),
-        limit: limit ?? query.limit,
-      ))
-        RecordedEvent(
+  List<RecordedEvent> where({required EventQuery query, EventCursor? after, int? limit}) => _daos.events
+      .where(_filterOf(query: query, after: after))
+      .get(limit: limit ?? query.limit)
+      .map(
+        (line) => RecordedEvent(
           id: line.id,
           sessionId: line.sessionId,
           name: line.name,
@@ -61,17 +59,14 @@ final class EventQueries {
           fields: EventFields.frozenObject(line.fields.values),
           screen: line.screen,
         ),
-    ];
-  }
+      )
+      .toList();
 
   /// How many events [query] takes, up to its limit.
-  int count(EventQuery query) => _daos.events.count(
-    filter: _filterOf(query: query),
-    limit: query.limit,
-  );
+  int count(EventQuery query) => _daos.events.where(_filterOf(query: query)).count(limit: query.limit);
 
   /// Whether [query] takes any event.
-  bool exists(EventQuery query) => query.limit != 0 && _daos.events.exists(_filterOf(query: query));
+  bool exists(EventQuery query) => query.limit != 0 && _daos.events.where(_filterOf(query: query)).exists();
 
   /// The time from the first launch to the first [name] event, `null`
   /// when it was not tracked, or when the first session is no longer kept.

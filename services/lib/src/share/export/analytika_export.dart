@@ -66,7 +66,7 @@ final class AnalytikaExport {
 
   /// The export as indented JSON.
   String toJson() {
-    final runs = queries.sessions.runsOf([for (final session in sessions) session.id]);
+    final runs = queries.sessions.runsOf(sessions.map((session) => session.id).toList());
     return const JsonEncoder.withIndent('  ').convert({
       'format': 'analytika',
       'version': version,
@@ -78,35 +78,35 @@ final class AnalytikaExport {
       'sessionCount': indicators.sessionCount,
       'retention': {for (final entry in indicators.retention.entries) entry.key.name: entry.value.name},
       'usage': queries.usage.retention(clock.now().toUtc()).toJson(),
-      'adoption': [for (final feature in queries.usage.adoption()) feature.toJson()],
-      'heatmaps': [
-        for (final screen in queries.insights.heatmapScreens()) _heatmapJson(queries.insights.heatmap(screen)),
-      ],
+      'adoption': queries.usage.adoption().map((feature) => feature.toJson()).toList(),
+      'heatmaps': queries.insights
+          .heatmapScreens()
+          .map((screen) => _heatmapJson(queries.insights.heatmap(screen)))
+          .toList(),
       'runs': [
         for (final run in queries.runs.all())
           if (runs.contains(run.id))
-            {
-              ...run.toJson(),
-              'timeline': [for (final change in queries.runs.timeline(run.id)) change.toJson()],
+            {...run.toJson(), 'timeline': queries.runs.timeline(run.id).map((change) => change.toJson()).toList()},
+      ],
+      'sessions': sessions
+          .map(
+            (session) => {
+              ...session.toJson(),
+              'visits': queries.visits.ofSession(session.id).map((visit) => visit.toJson()).toList(),
+              'interactions': queries.interactions
+                  .ofSession(session.id)
+                  .map((interaction) => interaction.toJson())
+                  .toList(),
+              'events': queries.events
+                  .where(
+                    query: EventQuery(session: session.id, order: EventOrder.oldestFirst),
+                  )
+                  .map((event) => event.toJson())
+                  .toList(),
+              'replay': queries.replays.replay(session.id).map((event) => event.toJson()).toList(),
             },
-      ],
-      'sessions': [
-        for (final session in sessions)
-          {
-            ...session.toJson(),
-            'visits': [for (final visit in queries.visits.ofSession(session.id)) visit.toJson()],
-            'interactions': [
-              for (final interaction in queries.interactions.ofSession(session.id)) interaction.toJson(),
-            ],
-            'events': [
-              for (final event in queries.events.where(
-                query: EventQuery(session: session.id, order: EventOrder.oldestFirst),
-              ))
-                event.toJson(),
-            ],
-            'replay': [for (final event in queries.replays.replay(session.id)) event.toJson()],
-          },
-      ],
+          )
+          .toList(),
     });
   }
 

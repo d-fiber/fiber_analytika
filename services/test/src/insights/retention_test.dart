@@ -277,7 +277,7 @@ void main() {
       final before = _retention();
 
       // Act
-      Analytika.sessions.clear();
+      Analytika.sessions.all.delete();
 
       // Assert
       expect(_retention(), before);

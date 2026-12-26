@@ -84,7 +84,7 @@ import 'package:sqlite3/common.dart';
 /// result now, and its `stream` gives it again as it changes.
 ///
 /// ```dart
-/// final paid = Analytika.events.named(const AnalytikaEventName('cart_paid')).count.value;
+/// final paid = Analytika.events.name(const AnalytikaEventName('cart_paid')).count.value;
 /// final indicators = Analytika.reports.indicators.value;
 /// ```
 ///
@@ -101,8 +101,6 @@ import 'package:sqlite3/common.dart';
 /// console, so that the analytics never break the app. Every other call
 /// throws only an [AnalytikaException].
 final class Analytika {
-  const Analytika._();
-
   /// How many interactions and events written before [initialize] are
   /// kept, the oldest dropped past it.
   static const int pendingLimit = AnalytikaState.pendingLimit;
@@ -125,6 +123,15 @@ final class Analytika {
   /// await Analytika.dispose();
   /// ```
   static final Observable<bool> isInitialized = _isInitialized.observable();
+
+  /// The device [initialize] reads when it is given none.
+  ///
+  /// Whoever starts the analytics sets the real device here, or the device
+  /// of a test, so that [initialize] needs no argument.
+  @internal
+  static AnalytikaDeviceSource defaultDevice = const AnalytikaDeviceSource.none();
+
+  const Analytika._();
 
   /// Starts the analytics and records from now on: the storage, which
   /// deletes everything dated older than [retentionDays], 30 at most, at
@@ -180,13 +187,6 @@ final class Analytika {
     keys: const DatabaseKeyStore.secure(),
   );
 
-  /// The device [initialize] reads when it is given none.
-  ///
-  /// Whoever starts the analytics sets the real device here, or the device
-  /// of a test, so that [initialize] needs no argument.
-  @internal
-  static AnalytikaDeviceSource defaultDevice = const AnalytikaDeviceSource.none();
-
   /// [initialize] with [options] on the given [database], [device] and
   /// [keys], for `startAnalytikaForTest`. [database] and [keys] are ignored
   /// when another package opened the database first.
@@ -199,19 +199,22 @@ final class Analytika {
     required DatabaseKeyStore keys,
   }) {
     if (_initializing case final running?) return running;
-    final launchWatch = ActiveClock(true);
+    final launchClock = ActiveClock(true);
     WidgetsFlutterBinding.ensureInitialized();
     final closing = _closing;
     late final Future<void> initializing;
-    initializing = _initializeAfter(
-      closing: closing,
-      options: options,
-      sender: sender,
-      database: database,
-      device: device,
-      keys: keys,
-      launchWatch: launchWatch,
-    ).onError<Object>((error, stackTrace) => _forgetFailedInitialize(initializing, error, stackTrace));
+    initializing =
+        _initializeAfter(
+          closing: closing,
+          options: options,
+          sender: sender,
+          database: database,
+          device: device,
+          keys: keys,
+          launchClock: launchClock,
+        ).onError<Object>(
+          (error, stackTrace) => _forgetFailedInitialize(failed: initializing, error: error, stackTrace: stackTrace),
+        );
     return _initializing = initializing;
   }
 
@@ -291,7 +294,7 @@ final class Analytika {
   }) async {
     await previous;
     await initializing?.catchError((Object _) {});
-    final recorder = AnalytikaState.close();
+    final recorder = AnalytikaState.dispose();
     _isInitialized.set(false);
     if (recorder != null) {
       await close(recorder);
@@ -307,7 +310,7 @@ final class Analytika {
     required CommonDatabase? database,
     required AnalytikaDeviceSource device,
     required DatabaseKeyStore keys,
-    required ActiveClock launchWatch,
+    required ActiveClock launchClock,
   }) async {
     if (closing != null) {
       await closing.catchError((Object _) {});
@@ -318,7 +321,7 @@ final class Analytika {
       database: database,
       device: device,
       keys: keys,
-      launchWatch: launchWatch,
+      launchClock: launchClock,
     );
   }
 
@@ -328,27 +331,27 @@ final class Analytika {
     required CommonDatabase? database,
     required AnalytikaDeviceSource device,
     required DatabaseKeyStore keys,
-    required ActiveClock launchWatch,
+    required ActiveClock launchClock,
   }) async {
     options.check();
-    final AnalytikaDaos daos;
+    final daos = AnalytikaDaos();
     try {
-      daos = await AnalytikaDaos.open(database: database, keys: keys);
+      await daos.initialize(database: database, keys: keys);
     } on Object catch (failure, failureStack) {
       throwAsAnalytikaException(error: failure, stackTrace: failureStack, action: 'be opened');
     }
     try {
       final store = AnalytikaStore(daos)..purge(now: clock.now().toUtc(), retention: options.retention);
-      final recorder = AnalytikaRecorder(store: store, options: options, device: device, launchWatch: launchWatch);
-      AnalytikaState.open(recorder: recorder, queries: AnalytikaQueries(daos), sender: sender);
+      final recorder = AnalytikaRecorder(store: store, options: options, device: device, launchClock: launchClock);
+      AnalytikaState.initialize(recorder: recorder, queries: AnalytikaQueries(daos), sender: sender);
       recorder.start();
       AnalytikaState.replayPending();
       AnalytikaLink.start();
       _isInitialized.set(true);
     } on Object catch (failure, failureStack) {
       AnalytikaState.forgetOpening();
-      AnalytikaLink.close();
-      daos.close();
+      AnalytikaLink.dispose();
+      await daos.dispose();
       throwAsAnalytikaException(error: failure, stackTrace: failureStack, action: 'be opened');
     }
   }
@@ -356,7 +359,11 @@ final class Analytika {
   /// Forgets [failed], an [initialize] that failed, unless a later call
   /// replaced it, so that a later call tries again, and throws its [error]
   /// again.
-  static Never _forgetFailedInitialize(Future<void> failed, Object error, StackTrace stackTrace) {
+  static Never _forgetFailedInitialize({
+    required Future<void> failed,
+    required Object error,
+    required StackTrace stackTrace,
+  }) {
     if (identical(_initializing, failed)) {
       _initializing = null;
     }

@@ -36,9 +36,8 @@ import '../support/read_harness.dart';
 import '../support/sample_events.dart';
 
 /// The steps of the plan SQLite chooses for [sql].
-List<String> _planOf(String sql) => [
-  for (final row in readDatabase.select('EXPLAIN QUERY PLAN $sql')) row['detail'] as String,
-];
+List<String> _planOf(String sql) =>
+    readDatabase.select('EXPLAIN QUERY PLAN $sql').map((row) => row['detail'] as String).toList();
 
 /// Tracks [count] events, one cart in ten, the rest products.
 void _track(int count) {
@@ -58,10 +57,10 @@ void main() {
     await startRecording();
 
     // Act
-    final names = [
-      for (final row in readDatabase.select("SELECT name FROM sqlite_master WHERE name LIKE 'analytika_%'"))
-        row['name'] as String,
-    ];
+    final names = readDatabase
+        .select("SELECT name FROM sqlite_master WHERE name LIKE 'analytika_%'")
+        .map((row) => row['name'] as String)
+        .toList();
 
     // Assert
     expect(Database.versionOf(AnalytikaTables.module.name), 4);
@@ -167,7 +166,7 @@ void main() {
     // Arrange
     await startRecording();
     _track(20000);
-    final watch = Stopwatch()..start();
+    final stopwatch = Stopwatch()..start();
 
     // Act
     var request = const EventPageRequest(size: 500);
@@ -179,14 +178,14 @@ void main() {
       if (next == null) break;
       request = next;
     }
-    final carts = Analytika.events.named(CartPaid.eventName).count.value;
+    final carts = Analytika.events.name(CartPaid.eventName).count.value;
     final indicators = Analytika.reports.indicators.value;
 
     // Assert
     expect(read, 20000);
     expect(carts, 2000);
     expect(indicators.eventCounts[CartPaid.eventName], 2000);
-    expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
+    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 5)));
   });
 
   test('a stream of the events is not read again after other writes', () async {
@@ -194,7 +193,7 @@ void main() {
     await startRecording();
     final heard = Heard(Analytika.events.count.stream);
     await settle();
-    final watch = Stopwatch()..start();
+    final stopwatch = Stopwatch()..start();
 
     // Act
     for (var burst = 0; burst < 200; burst++) {
@@ -206,7 +205,7 @@ void main() {
 
     // Assert
     expect(heard.values, [0]);
-    expect(watch.elapsed, lessThan(const Duration(seconds: 2)));
+    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 2)));
     await heard.cancel();
   });
 

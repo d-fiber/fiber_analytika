@@ -45,7 +45,7 @@ void main() {
 
   testScenario(
     description: 'a track writes one field per parameter, as any event of the same name and fields',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       trackEvent(const CartPaid(items: 2, method: PaymentMethod.card));
 
@@ -53,7 +53,7 @@ void main() {
       analytika.cart.paid(items: 2, method: PaymentMethod.card);
 
       // Assert
-      final events = Analytika.events.named(_cartPaid).value;
+      final events = Analytika.events.name(_cartPaid).value;
       expect(events, hasLength(2));
       expect(events.first.fields, events.last.fields);
       expect(events.first.fields, {'items': 2, 'method': 'card'});
@@ -62,7 +62,7 @@ void main() {
 
   testScenario(
     description: 'the reports and the export of the facade read the tracked events',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       analytika.cart.checkoutStarted();
 
@@ -86,7 +86,7 @@ void main() {
 
   testScenario(
     description: 'the reads of a track count every event of its name',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       trackEvent(const CartPaid(items: 2, method: PaymentMethod.card));
 
@@ -136,7 +136,7 @@ void main() {
 
   testScenario(
     description: 'a funnel of tracks gives the conversion of its last step as its rate',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final checkout = analytika.funnel(steps: [analytika.cart.checkoutStarted, analytika.cart.paid]);
       analytika.cart.checkoutStarted();
@@ -154,7 +154,7 @@ void main() {
 
   testScenario(
     description: 'a funnel without a first step reached has a rate of 0',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final checkout = analytika.funnel(steps: [analytika.cart.checkoutStarted, analytika.cart.paid]);
 
@@ -168,7 +168,7 @@ void main() {
 
   testScenario(
     description: 'the session reads give the session now and how many started',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final session = analytika.session;
 
@@ -183,7 +183,7 @@ void main() {
 
   testScenario(
     description: 'sent gives the values of each call, oldest first, and nothing of another event',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       analytika.cart.paid(items: 1, method: PaymentMethod.card);
 
@@ -199,7 +199,7 @@ void main() {
     },
   );
 
-  testWidgets('sent works without the analytics, which then keep the event for their start', (tester) async {
+  testWidgets('sent works without the analytics, which then keep the event for their start', (_) async {
     // Arrange
     captureTracksForTest();
     addTearDown(stopCapturingTracksForTest);
@@ -212,7 +212,7 @@ void main() {
     expect(() => analytika.cart.paid.count.value, throwsA(isA<AnalytikaException>()));
   });
 
-  testWidgets('sent tells how to start the capture when nothing keeps the values', (tester) async {
+  testWidgets('sent tells how to start the capture when nothing keeps the values', (_) async {
     // Arrange
     stopCapturingTracksForTest();
 
@@ -226,7 +226,7 @@ void main() {
     );
   });
 
-  testWidgets('a new capture forgets what the one before kept', (tester) async {
+  testWidgets('a new capture forgets what the one before kept', (_) async {
     // Arrange
     captureTracksForTest();
     addTearDown(stopCapturingTracksForTest);

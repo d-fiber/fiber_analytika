@@ -206,7 +206,7 @@ void main() {
       expect(frustration.visits, 2);
       expect(frustration.total.points, 4);
       expect(frustration.pointsPerVisit, 2);
-      expect(Analytika.screens.of(const ScreenName('/form')).value.frustration, frustration.total);
+      expect(Analytika.screens.key(const ScreenName('/form')).value.frustration, frustration.total);
     },
   );
 

@@ -52,27 +52,25 @@ void testScenario({
   required String description,
   required Future<void> Function(WidgetTester tester) body,
   AnalytikaOptions options = const AnalytikaOptions(),
-}) {
-  testWidgets(description, (tester) async {
-    scenarioDatabase = sqlite3.openInMemory();
-    await startAnalytikaForTest(options: options, database: scenarioDatabase);
-    try {
-      await body(tester);
-    } finally {
-      await Analytika.dispose();
-    }
-  });
-}
+}) => testWidgets(description, (tester) async {
+  scenarioDatabase = sqlite3.openInMemory();
+  await startAnalytikaForTest(options: options, database: scenarioDatabase);
+  try {
+    await body(tester);
+  } finally {
+    await Analytika.dispose();
+  }
+});
 
 /// The rows of [table] as they are in the database, without a flush.
-List<Map<String, Object?>> rawRows(String table) => [
-  for (final row in scenarioDatabase.select('SELECT * FROM $table'))
-    {for (final column in row.keys) column: row[column]},
-];
+List<Map<String, Object?>> rawRows(String table) => scenarioDatabase
+    .select('SELECT * FROM $table')
+    .map((row) => {for (final column in row.keys) column: row[column]})
+    .toList();
 
 /// The interactions of the latest session.
 List<AnalytikaInteraction> latestInteractions() =>
-    Analytika.interactions.ofSession(Analytika.sessions.all.value.first.id).value;
+    Analytika.interactions.session(Analytika.sessions.all.value.first.id).value;
 
 /// The taps of the latest session.
 List<TapInteraction> latestTaps() => latestInteractions().whereType<TapInteraction>().toList();

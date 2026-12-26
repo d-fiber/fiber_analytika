@@ -83,11 +83,11 @@ final class FeatureAdoption with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('kind', kind)
-    ..value('name', name)
-    ..value('uses', uses)
-    ..value('sessions', sessions)
-    ..value('share', share)
-    ..value('firstUsedAt', firstUsedAt)
-    ..value('lastUsedAt', lastUsedAt);
+    ..value(name: 'kind', value: kind)
+    ..value(name: 'name', value: name)
+    ..value(name: 'uses', value: uses)
+    ..value(name: 'sessions', value: sessions)
+    ..value(name: 'share', value: share)
+    ..value(name: 'firstUsedAt', value: firstUsedAt)
+    ..value(name: 'lastUsedAt', value: lastUsedAt);
 }

@@ -39,7 +39,7 @@ import 'package:meta/meta.dart';
 ///
 /// ```dart
 /// try {
-///   Analytika.sessions.clear();
+///   Analytika.sessions.all.delete();
 /// } on AnalytikaException catch (failure) {
 ///   debugPrint(failure.message);
 /// }
@@ -89,7 +89,7 @@ final class AnalytikaException implements Exception {
   /// The exception of the event of type [event], too large to be kept
   /// because of [problem].
   @internal
-  AnalytikaException.eventTooLarge(Type event, String problem)
+  AnalytikaException.eventTooLarge({required Type event, required String problem})
     : this._(code: AnalytikaErrorCode.eventTooLarge, message: 'The event $event is too large to be kept: $problem.');
 
   /// The exception of a read whose query cannot run, because of [problem].

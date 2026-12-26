@@ -50,7 +50,7 @@ final class AnalytikaSettings {
 
   /// Every value of the table of the settings of [daos], read in one
   /// query, the keys this version does not know left out.
-  factory AnalytikaSettings.read(AnalytikaDaos daos) => AnalytikaSettings(daos.settings.values());
+  factory AnalytikaSettings.read(AnalytikaDaos daos) => AnalytikaSettings(daos.settings.all.get());
 
   /// How many sessions started since the first launch, 0 before the first
   /// one.

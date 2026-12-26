@@ -74,12 +74,12 @@ final class ScreenPerformance with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('visits', visits)
-    ..value('frames', frames)
-    ..value('jankyFrames', jankyFrames)
-    ..value('averageFirstFrame', averageFirstFrame)
-    ..value('worstFrame', worstFrame)
-    ..value('errors', errors)
-    ..value('retries', retries);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'visits', value: visits)
+    ..value(name: 'frames', value: frames)
+    ..value(name: 'jankyFrames', value: jankyFrames)
+    ..value(name: 'averageFirstFrame', value: averageFirstFrame)
+    ..value(name: 'worstFrame', value: worstFrame)
+    ..value(name: 'errors', value: errors)
+    ..value(name: 'retries', value: retries);
 }

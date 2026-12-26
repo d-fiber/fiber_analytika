@@ -60,7 +60,7 @@ final class AnalytikaFunnel extends AnalytikaObservable<FunnelReport> {
   /// [within] of the first when given.
   @internal
   AnalytikaFunnel({required List<AnalytikaTrack> steps, Duration? within})
-    : this._(Funnel(steps: [for (final step in steps) FunnelStep.event(step.name)], within: within));
+    : this._(Funnel(steps: steps.map((step) => FunnelStep.event(step.name)).toList(), within: within));
 
   AnalytikaFunnel._(this.funnel)
     : super.query(read: (queries) => queries.funnels.report(funnel), same: ReadEqualities.values(), tables: _tables);

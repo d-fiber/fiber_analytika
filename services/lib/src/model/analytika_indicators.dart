@@ -101,17 +101,17 @@ final class AnalytikaIndicators with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('sessionCount', sessionCount)
-    ..value('activeDays', activeDays)
-    ..value('firstLaunchAt', firstLaunchAt)
-    ..value('firstVersion', firstVersion)
-    ..value('currentVersion', currentVersion)
-    ..value('retention', retention)
-    ..value('averageActiveTime', averageActiveTime)
-    ..value('eventCounts', eventCounts)
-    ..value('tapCounts', tapCounts)
-    ..value('topExitScreens', topExitScreens)
-    ..value('topScreens', topScreens)
-    ..value('rageTaps', rageTaps)
-    ..value('deadTaps', deadTaps);
+    ..value(name: 'sessionCount', value: sessionCount)
+    ..value(name: 'activeDays', value: activeDays)
+    ..value(name: 'firstLaunchAt', value: firstLaunchAt)
+    ..value(name: 'firstVersion', value: firstVersion)
+    ..value(name: 'currentVersion', value: currentVersion)
+    ..value(name: 'retention', value: retention)
+    ..value(name: 'averageActiveTime', value: averageActiveTime)
+    ..value(name: 'eventCounts', value: eventCounts)
+    ..value(name: 'tapCounts', value: tapCounts)
+    ..value(name: 'topExitScreens', value: topExitScreens)
+    ..value(name: 'topScreens', value: topScreens)
+    ..value(name: 'rageTaps', value: rageTaps)
+    ..value(name: 'deadTaps', value: deadTaps);
 }

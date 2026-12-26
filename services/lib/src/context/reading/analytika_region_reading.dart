@@ -34,7 +34,7 @@ import 'package:flutter/foundation.dart';
 /// time set by hand.
 ///
 /// ```dart
-/// const AnalytikaRegionReading(timeZoneId: 'Europe/Paris');
+/// const AnalytikaRegionReading('Europe/Paris');
 /// ```
 @immutable
 final class AnalytikaRegionReading {
@@ -43,5 +43,5 @@ final class AnalytikaRegionReading {
   final String timeZoneId;
 
   /// A device in the time zone [timeZoneId].
-  const AnalytikaRegionReading({required this.timeZoneId});
+  const AnalytikaRegionReading(this.timeZoneId);
 }

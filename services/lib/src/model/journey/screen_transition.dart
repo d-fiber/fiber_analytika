@@ -51,7 +51,7 @@ final class ScreenTransition with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('count', count)
-    ..value('share', share);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'count', value: count)
+    ..value(name: 'share', value: share);
 }

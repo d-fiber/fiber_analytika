@@ -48,6 +48,6 @@ final class ScrollDepth with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('scrollable', scrollable)
-    ..value('percent', percent);
+    ..value(name: 'scrollable', value: scrollable)
+    ..value(name: 'percent', value: percent);
 }

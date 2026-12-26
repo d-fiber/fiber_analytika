@@ -36,10 +36,32 @@ import 'package:meta/meta.dart';
 @internal
 final class SessionWriter {
   final SessionDao _dao;
+  final PurgeDao _purge;
   final AnalytikaFeed _feed;
 
   /// The writes of the sessions of [daos], telling [_feed].
-  SessionWriter({required AnalytikaDaos daos, required this._feed}) : _dao = daos.sessions;
+  SessionWriter({required AnalytikaDaos daos, required this._feed}) : _dao = daos.sessions, _purge = daos.purge;
+
+  /// The sessions started before [before], every session when it is
+  /// `null`, other than [keep], and the runs started before it other than
+  /// [keepRun], as `PurgeDao.sessions` selects them; [after] takes the rows
+  /// dated after it too.
+  ///
+  /// Its `delete()` deletes them with their visits, interactions, events
+  /// and changes, and the contexts no row uses any more, then tells every
+  /// stream to read again when something went:
+  ///
+  /// ```dart
+  /// store.sessions.except(keep: current, before: cutoff).delete().sessions;
+  /// ```
+  PurgeSelection except({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before, DateTime? after}) =>
+      PurgeSelection(() {
+        final purged = _purge.sessions(keep: keep, keepRun: keepRun, before: before, after: after).delete();
+        if (!purged.isEmpty) {
+          _feed.deleted();
+        }
+        return purged;
+      });
 
   /// The end of the latest session, `null` when there is none.
   DateTime? lastEnd() => _dao.lastEnd();

@@ -88,7 +88,7 @@ void main() {
     ];
 
     // Act
-    final kinds = [for (final interaction in interactions) interaction.toJson()['kind']];
+    final kinds = interactions.map((interaction) => interaction.toJson()['kind']).toList();
 
     // Assert
     expect(kinds, [
@@ -124,7 +124,7 @@ void main() {
     ];
 
     // Act
-    final types = [for (final build in builds) build().type];
+    final types = builds.map((build) => build().type).toList();
 
     // Assert
     expect(types, [
@@ -158,14 +158,14 @@ void main() {
     };
 
     // Act
-    final changes = [
-      for (final entry in stored.entries) RunChange.fromStored(kind: entry.key, value: entry.value, at: _at)!,
-    ];
+    final changes = stored.entries
+        .map((entry) => RunChange.fromStored(kind: entry.key, value: entry.value, at: _at)!)
+        .toList();
 
     // Assert
-    expect([for (final change in changes) change.storedKind], stored.keys);
-    expect([for (final change in changes) change.storedValue], stored.values);
-    expect([for (final change in changes) change.toJson()['kind']], stored.keys);
+    expect(changes.map((change) => change.storedKind).toList(), stored.keys);
+    expect(changes.map((change) => change.storedValue).toList(), stored.values);
+    expect(changes.map((change) => change.toJson()['kind']).toList(), stored.keys);
     expect(RunChange.fromStored(kind: 'unknown', value: '', at: _at), isNull);
     expect(RunChange.fromStored(kind: 'batteryLevel', value: 'full', at: _at), isNull);
   });
@@ -252,20 +252,17 @@ void main() {
     ];
 
     // Act
-    final values = [for (final build in builds) build()];
+    final values = builds.map((build) => build()).toList();
 
     // Assert
     expect(values, hasLength(builds.length));
     builds.forEach(_expectEqual);
     expect(
-      [
-        for (final step in const [
-          FunnelStep.screen(_cart),
-          FunnelStep.event(AnalytikaEventName('paid')),
-          FunnelStep.tap(AnalytikaId('pay')),
-        ])
-          step.label,
-      ],
+      (const [
+        FunnelStep.screen(_cart),
+        FunnelStep.event(AnalytikaEventName('paid')),
+        FunnelStep.tap(AnalytikaId('pay')),
+      ]).map((step) => step.label).toList(),
       ['screen /cart', 'event paid', 'tap pay'],
     );
   });

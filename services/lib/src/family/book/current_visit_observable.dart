@@ -82,7 +82,7 @@ final class CurrentVisitObservable extends AnalytikaObservable<ScreenVisit?> {
 
   static ScreenVisit? _read() => readAnalytika(
     read: (queries) {
-      final id = AnalytikaState.isOpen ? AnalytikaLink.visitId : null;
+      final id = AnalytikaState.isInitialized.value ? AnalytikaLink.visitId : null;
       return id == null ? null : queries.visits.byId(id);
     },
   );

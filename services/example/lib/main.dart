@@ -31,10 +31,10 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 import 'package:fiber_services_analytika_example/fiber_services_analytika_example.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The exports the app would post to its backend, kept here in its place.
+final List<String> posted = [];
+
 Future<void> main() async {
-  await Analytika.initialize(
-    retentionDays: 14,
-    sender: BackendSender((body) async => debugPrint('Would post ${body.length} characters')).send,
-  );
+  await Analytika.initialize(retentionDays: 14, sender: BackendSender((body) async => posted.add(body)).send);
   runApp(const MaterialApp(home: AnalyticsPage(analytics: ShopAnalytics())));
 }
