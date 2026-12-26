@@ -75,15 +75,17 @@ final class JourneyQueries {
     }
     countPath();
     final ranked = counts.values.toList()..sort(_JourneyCount.compare);
-    return [
-      for (final count in ranked.take(query.limit))
-        Journey(
-          steps: List.unmodifiable(count.steps),
-          sessions: count.sessions,
-          occurrences: count.occurrences,
-          share: count.sessions / sessions,
-        ),
-    ];
+    return ranked
+        .take(query.limit)
+        .map(
+          (count) => Journey(
+            steps: List.unmodifiable(count.steps),
+            sessions: count.sessions,
+            occurrences: count.occurrences,
+            share: count.sessions / sessions,
+          ),
+        )
+        .toList();
   }
 
   /// The screens visited right after [screen], the most frequent first.
@@ -97,10 +99,9 @@ final class JourneyQueries {
   List<ScreenTransition> _transitions({required ScreenName screen, required int offset}) {
     final counts = _daos.insights.transitions(screen: screen, offset: offset);
     final total = counts.fold(0, (sum, count) => sum + count.count);
-    return [
-      for (final count in counts)
-        ScreenTransition(screen: count.screen, count: count.count, share: count.count / total),
-    ];
+    return counts
+        .map((count) => ScreenTransition(screen: count.screen, count: count.count, share: count.count / total))
+        .toList();
   }
 
   /// Counts in [counts] each window of [path], the path of [session], that

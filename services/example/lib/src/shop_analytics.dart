@@ -38,14 +38,12 @@ final class ShopAnalytics {
       FunnelStep.event(AnalytikaEventName('cart_paid')),
     ],
   );
-
   static const CartPaidTrack paid = CartPaidTrack();
-
   final AnalytikaWriter _writer;
 
   const ShopAnalytics({this._writer = const AnalytikaWriter()});
 
-  void cartPaid({required int items}) => paid(items: items);
+  void cartPaid(int items) => paid(items);
 
   void searched({required String query, required int results}) =>
       _writer.searched(queryLength: query.length, resultCount: results);

@@ -59,8 +59,8 @@ final class Journey with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('steps', steps)
-    ..value('sessions', sessions)
-    ..value('occurrences', occurrences)
-    ..value('share', share);
+    ..value(name: 'steps', value: steps)
+    ..value(name: 'sessions', value: sessions)
+    ..value(name: 'occurrences', value: occurrences)
+    ..value(name: 'share', value: share);
 }

@@ -57,19 +57,17 @@ late Database insightDatabase;
 /// Runs [body] as a test whose analytics record to a file, on a clock the
 /// test moves, the whole test inside that clock.
 @isTest
-void testInsight({required String description, required Future<void> Function() body}) {
-  test(description, () async {
-    final folder = Directory.systemTemp.createTempSync('analytika_insight');
-    insightPath = p.join(folder.path, 'app.sqlite');
-    insightTime = FakeClock(DateTime(2026, 11, 2, 10));
-    try {
-      await withClock(insightTime.clock, body);
-    } finally {
-      await withClock(insightTime.clock, Analytika.dispose);
-      folder.deleteSync(recursive: true);
-    }
-  });
-}
+void testInsight({required String description, required Future<void> Function() body}) => test(description, () async {
+  final folder = Directory.systemTemp.createTempSync('analytika_insight');
+  insightPath = p.join(folder.path, 'app.sqlite');
+  insightTime = FakeClock(DateTime(2026, 11, 2, 10));
+  try {
+    await withClock(insightTime.clock, body);
+  } finally {
+    await withClock(insightTime.clock, Analytika.dispose);
+    folder.deleteSync(recursive: true);
+  }
+});
 
 /// Starts the analytics on the database of the test, with [options].
 Future<void> launch({AnalytikaOptions options = const AnalytikaOptions()}) async {
@@ -151,4 +149,4 @@ SessionId currentId() => Analytika.sessions.currentId ?? (throw StateError('No s
 
 /// The steps of the plan SQLite chooses for [sql], joined.
 String planOf(String sql) =>
-    [for (final row in insightDatabase.select('EXPLAIN QUERY PLAN $sql')) row['detail'] as String].join(' | ');
+    insightDatabase.select('EXPLAIN QUERY PLAN $sql').map((row) => row['detail'] as String).toList().join(' | ');

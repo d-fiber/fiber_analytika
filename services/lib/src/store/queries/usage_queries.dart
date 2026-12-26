@@ -106,19 +106,21 @@ final class UsageQueries {
 
   /// The named features used, the one used by the most sessions first.
   List<FeatureAdoption> adoption() {
-    final sessions = _daos.sessions.count();
-    return [
-      for (final row in _daos.insights.featureTotals())
-        FeatureAdoption(
-          kind: row.kind,
-          name: row.name,
-          uses: row.uses,
-          sessions: row.sessions,
-          share: sessions == 0 ? 0 : (row.sessions / sessions).clamp(0, 1).toDouble(),
-          firstUsedAt: row.firstAt,
-          lastUsedAt: row.lastAt,
-        ),
-    ];
+    final sessions = _daos.sessions.all.count();
+    return _daos.insights
+        .featureTotals()
+        .map(
+          (row) => FeatureAdoption(
+            kind: row.kind,
+            name: row.name,
+            uses: row.uses,
+            sessions: row.sessions,
+            share: sessions == 0 ? 0 : (row.sessions / sessions).clamp(0, 1).toDouble(),
+            firstUsedAt: row.firstAt,
+            lastUsedAt: row.lastAt,
+          ),
+        )
+        .toList();
   }
 
   /// The date of [day], a calendar day such as 20261128, at midnight in

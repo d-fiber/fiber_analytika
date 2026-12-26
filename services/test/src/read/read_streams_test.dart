@@ -78,7 +78,7 @@ void main() {
     test('gives nothing after a write that leaves it unchanged', () async {
       // Arrange
       await startRecording();
-      final heard = Heard(Analytika.events.named(CartPaid.eventName).count.stream);
+      final heard = Heard(Analytika.events.name(CartPaid.eventName).count.stream);
       await settle();
 
       // Act
@@ -282,7 +282,7 @@ void main() {
       await settle();
 
       // Assert
-      expect([for (final session in heard.values) session?.number], [1, null, 2]);
+      expect(heard.values.map((session) => session?.number).toList(), [1, null, 2]);
       await heard.cancel();
     });
   });

@@ -77,11 +77,11 @@ final class SectionStats with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('section', section)
-    ..value('visits', visits)
-    ..value('shownVisits', shownVisits)
-    ..value('seenVisits', seenVisits)
-    ..value('visibleTime', visibleTime)
-    ..value('averageTimeToSeen', averageTimeToSeen)
-    ..value('averageOrder', averageOrder);
+    ..value(name: 'section', value: section)
+    ..value(name: 'visits', value: visits)
+    ..value(name: 'shownVisits', value: shownVisits)
+    ..value(name: 'seenVisits', value: seenVisits)
+    ..value(name: 'visibleTime', value: visibleTime)
+    ..value(name: 'averageTimeToSeen', value: averageTimeToSeen)
+    ..value(name: 'averageOrder', value: averageOrder);
 }

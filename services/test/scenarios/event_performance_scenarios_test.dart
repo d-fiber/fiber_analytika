@@ -54,7 +54,7 @@ void main() {
     description:
         'a hundred thousand events are stored, read and exported '
         'within a generous budget',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final store = Stopwatch()..start();
       for (var i = 0; i < 100000; i++) {

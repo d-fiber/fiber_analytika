@@ -41,45 +41,43 @@ import 'support/app_screens.dart';
 void testShop({
   required String description,
   required Future<void> Function(WidgetTester tester, List<String> sent) body,
-}) {
-  testWidgets(description, (tester) async {
-    final sent = <String>[];
-    await startAnalytikaForTest(
-      database: sqlite3.openInMemory(),
-      sender: BackendSender((body) async => sent.add(body)).send,
-    );
-    try {
-      await body(tester, sent);
-    } finally {
-      await Analytika.dispose();
-    }
-  });
-}
+}) => testWidgets(description, (tester) async {
+  final sent = <String>[];
+  await startAnalytikaForTest(
+    database: sqlite3.openInMemory(),
+    sender: BackendSender((body) async => sent.add(body)).send,
+  );
+  try {
+    await body(tester, sent);
+  } finally {
+    await Analytika.dispose();
+  }
+});
 
 void main() {
   const analytics = ShopAnalytics();
 
   testShop(
     description: 'each paid cart is counted from the start',
-    body: (tester, sent) async {
+    body: (_, _) async {
       analytics
-        ..cartPaid(items: 2)
-        ..cartPaid(items: 5);
+        ..cartPaid(2)
+        ..cartPaid(5);
 
       expect(analytics.paidCarts.value, 2);
       expect(Analytika.reports.indicators.value.eventCounts[ShopAnalytics.paid.name], 2);
-      expect(ShopAnalytics.paid.sent, [const CartPaidSent(items: 2), const CartPaidSent(items: 5)]);
+      expect(ShopAnalytics.paid.sent, [const CartPaidSent(2), const CartPaidSent(5)]);
     },
   );
 
   testShop(
     description: 'the funnel follows the screens of the app to the payment',
-    body: (tester, sent) async {
+    body: (_, _) async {
       final session = Analytika.sessions.currentId;
       if (session == null) fail('A session starts with the analytics.');
       await visitScreens(session: session, screens: const [ScreenName('/catalog'), ScreenName('/cart')]);
 
-      analytics.cartPaid(items: 1);
+      analytics.cartPaid(1);
 
       final report = analytics.checkoutFunnel();
       expect(report.steps.map((step) => step.reached), [1, 1, 1]);
@@ -88,7 +86,7 @@ void main() {
 
   testShop(
     description: 'a search keeps the length of the query, never the query',
-    body: (tester, sent) async {
+    body: (_, _) async {
       analytics.searched(query: 'blue cheese', results: 3);
 
       expect(Analytika.share.toJson(), allOf(contains('11'), isNot(contains('blue cheese'))));
@@ -97,8 +95,8 @@ void main() {
 
   testShop(
     description: 'sending hands the export to the back end',
-    body: (tester, sent) async {
-      analytics.cartPaid(items: 3);
+    body: (_, sent) async {
+      analytics.cartPaid(3);
 
       final result = await analytics.send();
 

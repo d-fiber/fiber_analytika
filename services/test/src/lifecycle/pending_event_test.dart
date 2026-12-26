@@ -49,7 +49,7 @@ void main() {
     await startAnalytikaForTest(database: sqlite3.openInMemory());
 
     // Assert
-    final event = Analytika.events.named(CartPaid.eventName).value.single;
+    final event = Analytika.events.name(CartPaid.eventName).value.single;
     expect(event.fields, {'items': 1, 'ratio': null});
   });
 

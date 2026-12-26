@@ -178,9 +178,8 @@ void main() {
     late FakeClock time;
     late Directory folder;
 
-    Future<void> launch() => withClock(time.clock, () {
-      return startAnalytikaForTest(database: sqlite3.open(p.join(folder.path, 'app.sqlite')));
-    });
+    Future<void> launch() =>
+        withClock(time.clock, () => startAnalytikaForTest(database: sqlite3.open(p.join(folder.path, 'app.sqlite'))));
 
     void at(void Function() body) => withClock(time.clock, body);
 
@@ -198,9 +197,7 @@ void main() {
     test('a clock moved back never makes a time negative nor go back', () async {
       // Arrange
       await launch();
-      at(() {
-        seedScreen(screen: const ScreenName('/home'));
-      });
+      at(() => seedScreen(screen: const ScreenName('/home')));
       time.advance(const Duration(minutes: 5));
       at(() => Analytika.sessions.all.value);
 

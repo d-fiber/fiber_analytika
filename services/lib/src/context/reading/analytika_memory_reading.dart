@@ -32,7 +32,7 @@ import 'package:flutter/foundation.dart';
 /// The memory of the device, read once per run for its `RunDevice`.
 ///
 /// ```dart
-/// const AnalytikaMemoryReading(totalBytes: 8 * 1024 * 1024 * 1024);
+/// const AnalytikaMemoryReading(8 * 1024 * 1024 * 1024);
 /// ```
 @immutable
 final class AnalytikaMemoryReading {
@@ -40,5 +40,5 @@ final class AnalytikaMemoryReading {
   final int totalBytes;
 
   /// A memory of [totalBytes] bytes.
-  const AnalytikaMemoryReading({required this.totalBytes});
+  const AnalytikaMemoryReading(this.totalBytes);
 }

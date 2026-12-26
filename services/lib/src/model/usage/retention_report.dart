@@ -147,15 +147,15 @@ final class RetentionReport with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('firstUsedAt', firstUsedAt)
-    ..value('dayNumber', dayNumber)
-    ..value('milestones', milestones)
-    ..value('daysUsedLast7Days', daysUsedLast7Days)
-    ..value('daysUsedLast30Days', daysUsedLast30Days)
-    ..value('launchesToday', launchesToday)
-    ..value('launchesLast7Days', launchesLast7Days)
-    ..value('launchesLast30Days', launchesLast30Days)
-    ..value('launchesPerDay', launchesPerDay)
-    ..value('currentStreak', currentStreak)
-    ..value('longestStreak', longestStreak);
+    ..value(name: 'firstUsedAt', value: firstUsedAt)
+    ..value(name: 'dayNumber', value: dayNumber)
+    ..value(name: 'milestones', value: milestones)
+    ..value(name: 'daysUsedLast7Days', value: daysUsedLast7Days)
+    ..value(name: 'daysUsedLast30Days', value: daysUsedLast30Days)
+    ..value(name: 'launchesToday', value: launchesToday)
+    ..value(name: 'launchesLast7Days', value: launchesLast7Days)
+    ..value(name: 'launchesLast30Days', value: launchesLast30Days)
+    ..value(name: 'launchesPerDay', value: launchesPerDay)
+    ..value(name: 'currentStreak', value: currentStreak)
+    ..value(name: 'longestStreak', value: longestStreak);
 }

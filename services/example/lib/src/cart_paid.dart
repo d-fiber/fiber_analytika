@@ -32,14 +32,14 @@ import 'package:fiber_services_analytika/fiber_services_analytika.dart';
 final class CartPaidSent extends AnalytikaSent {
   final int items;
 
-  const CartPaidSent({required this.items});
+  const CartPaidSent(this.items);
 
   @override
-  void props(ParityProps props) => props.value('items', items);
+  void props(ParityProps props) => props.value(name: 'items', value: items);
 }
 
 final class CartPaidTrack extends AnalytikaTrack<CartPaidSent> {
   const CartPaidTrack() : super(const AnalytikaEventName('cart_paid'));
 
-  void call({required int items}) => send(CartPaidSent(items: items), fields: {'items': items});
+  void call(int items) => send(sent: CartPaidSent(items), fields: {'items': items});
 }

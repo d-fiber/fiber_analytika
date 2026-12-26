@@ -95,10 +95,11 @@ final class RunWriter {
       at: at,
       isForeground: isForeground,
       totals: totals,
-      changes: [
-        for (final change in changes)
-          RunChangeRowDraft(runId: id, at: change.at, kind: change.storedKind, value: change.storedValue),
-      ],
+      changes: changes
+          .map(
+            (change) => RunChangeRowDraft(runId: id, at: change.at, kind: change.storedKind, value: change.storedValue),
+          )
+          .toList(),
     );
     if (isNotifying) {
       _feed.changed(AnalytikaTable.runs);

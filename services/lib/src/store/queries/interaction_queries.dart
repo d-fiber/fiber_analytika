@@ -41,9 +41,8 @@ final class InteractionQueries {
   InteractionQueries(AnalytikaDaos daos) : _dao = daos.interactions;
 
   /// The interactions of the session [sessionId], in their order.
-  List<AnalytikaInteraction> ofSession(SessionId sessionId) => [
-    for (final line in _dao.linesOf(sessionId)) _interactionOf(line),
-  ];
+  List<AnalytikaInteraction> ofSession(SessionId sessionId) =>
+      _dao.session(sessionId).lines().map(_interactionOf).toList();
 
   /// The interaction [line] holds, with the screen of its visit.
   ///

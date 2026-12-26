@@ -180,7 +180,7 @@ void main() {
       newSession();
 
       // Act
-      Analytika.sessions.clear();
+      Analytika.sessions.all.delete();
 
       // Assert
       expect(_adoption(), isEmpty);

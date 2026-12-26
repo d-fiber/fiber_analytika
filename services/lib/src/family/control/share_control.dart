@@ -116,7 +116,7 @@ final class ShareControl {
   Future<AnalytikaSendResult> send([SessionQuery query = const SessionQuery()]) async {
     query.check();
     final sender = AnalytikaState.sender;
-    if (!AnalytikaState.isOpen) return AnalytikaSendResult.notInitialized;
+    if (!AnalytikaState.isInitialized.value) return AnalytikaSendResult.notInitialized;
     if (sender == null) return AnalytikaSendResult.noSender;
     final json = toJson(query);
     try {

@@ -44,8 +44,8 @@ final class CartPaidSent extends AnalytikaSent {
 
   @override
   void props(ParityProps props) => props
-    ..value('items', items)
-    ..value('method', method);
+    ..value(name: 'items', value: items)
+    ..value(name: 'method', value: method);
 }
 
 /// The payment of a cart, as the build writes the `@Track` of
@@ -57,7 +57,7 @@ final class CartPaidTrack extends AnalytikaTrack<CartPaidSent> {
 
   /// Sends a cart of [items] paid with [method].
   void call({required int items, required PaymentMethod method}) => send(
-    CartPaidSent(items: items, method: method),
+    sent: CartPaidSent(items: items, method: method),
     fields: <String, Object?>{'items': items, 'method': method.name},
   );
 }
@@ -77,7 +77,7 @@ final class CheckoutStartedTrack extends AnalytikaTrack<CheckoutStartedSent> {
   const CheckoutStartedTrack() : super(const AnalytikaEventName('cart_checkout_started'));
 
   /// Sends a checkout started.
-  void call() => send(const CheckoutStartedSent(), fields: const <String, Object?>{});
+  void call() => send(sent: const CheckoutStartedSent(), fields: const <String, Object?>{});
 }
 
 /// The cart group, as the build writes it for `@Analytics(tag: 'cart')`.

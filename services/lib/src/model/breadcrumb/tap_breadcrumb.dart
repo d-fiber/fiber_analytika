@@ -61,8 +61,8 @@ final class TapBreadcrumb with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('at', at)
-    ..value('kind', kind)
-    ..value('target', target)
-    ..value('screen', screen);
+    ..value(name: 'at', value: at)
+    ..value(name: 'kind', value: kind)
+    ..value(name: 'target', value: target)
+    ..value(name: 'screen', value: screen);
 }

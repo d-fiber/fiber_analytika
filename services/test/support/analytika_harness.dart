@@ -46,26 +46,24 @@ void testAnalytika({
   required String description,
   required Future<void> Function(WidgetTester tester) body,
   AnalytikaOptions options = const AnalytikaOptions(),
-}) {
-  testWidgets(description, (tester) async {
-    await startAnalytikaForTest(options: options, database: sqlite3.openInMemory());
-    try {
-      await body(tester);
-    } finally {
-      await Analytika.dispose();
-    }
-  });
-}
+}) => testWidgets(description, (tester) async {
+  await startAnalytikaForTest(options: options, database: sqlite3.openInMemory());
+  try {
+    await body(tester);
+  } finally {
+    await Analytika.dispose();
+  }
+});
 
 /// The current session.
 SessionId currentSession() => Analytika.sessions.currentId ?? (throw StateError('No session.'));
 
 /// The interactions of the current session.
-List<AnalytikaInteraction> currentInteractions() => Analytika.interactions.ofSession(currentSession()).value;
+List<AnalytikaInteraction> currentInteractions() => Analytika.interactions.session(currentSession()).value;
 
 /// The visits of the current session.
 List<ScreenVisit> currentVisits() => Analytika.screens.visits(currentSession()).value;
 
 /// [home] in an app whose home screen `/` is shown to the analytics as
 /// the observer of the capture would show it.
-Widget trackedApp({required Widget home}) => shownApp(home);
+Widget trackedApp(Widget home) => shownApp(home);

@@ -38,9 +38,8 @@ import '../../support/insight_harness.dart';
 import '../../support/read_harness.dart' show Heard, settle;
 
 /// The names of the screens of [breadcrumbs].
-List<String> _screens(AnalytikaBreadcrumbs breadcrumbs) => [
-  for (final screen in breadcrumbs.screens) screen.screen.value,
-];
+List<String> _screens(AnalytikaBreadcrumbs breadcrumbs) =>
+    breadcrumbs.screens.map((screen) => screen.screen.value).toList();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

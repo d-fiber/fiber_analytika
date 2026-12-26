@@ -62,30 +62,33 @@ final class EventFields {
     }
     if (name.value.length > maxNameLength) {
       throw AnalytikaException.eventTooLarge(
-        type,
-        'its name has ${name.value.length} characters, $maxNameLength at most',
+        event: type,
+        problem: 'its name has ${name.value.length} characters, $maxNameLength at most',
       );
     }
     final Map<String, Object?> copy;
     try {
-      copy = _frozenObject(fields, inside: HashSet.identity());
+      copy = _frozenObject(object: fields, inside: HashSet.identity());
     } on _HoldsItself {
       return null;
     }
     final bytes = utf8.encode(jsonEncode(copy, toEncodable: encodable)).length;
     if (bytes > maxBytes) {
-      throw AnalytikaException.eventTooLarge(type, 'its fields take $bytes bytes of JSON, $maxBytes at most');
+      throw AnalytikaException.eventTooLarge(
+        event: type,
+        problem: 'its fields take $bytes bytes of JSON, $maxBytes at most',
+      );
     }
     return copy;
   }
 
   /// An unmodifiable copy of [object] at every depth, as it is read back.
   static Map<String, Object?> frozenObject(Map<String, Object?> object) =>
-      _frozenObject(object, inside: HashSet.identity());
+      _frozenObject(object: object, inside: HashSet.identity());
 
   /// An unmodifiable copy of [object], its values copied as [_frozen]
   /// does, [inside] holding the maps and lists it is inside of.
-  static Map<String, Object?> _frozenObject(Map<String, Object?> object, {required Set<Object> inside}) {
+  static Map<String, Object?> _frozenObject({required Map<String, Object?> object, required Set<Object> inside}) {
     if (!inside.add(object)) throw const _HoldsItself();
     final copy = Map<String, Object?>.unmodifiable({
       for (final MapEntry(:key, :value) in object.entries) key: _frozen(value, inside: inside),
@@ -102,10 +105,10 @@ final class EventFields {
       case final double number when !number.isFinite:
         return null;
       case final Map<String, Object?> object:
-        return _frozenObject(object, inside: inside);
+        return _frozenObject(object: object, inside: inside);
       case final Iterable<Object?> values:
         if (!inside.add(values)) throw const _HoldsItself();
-        final copy = List<Object?>.unmodifiable([for (final item in values) _frozen(item, inside: inside)]);
+        final copy = List<Object?>.unmodifiable(values.map((item) => _frozen(item, inside: inside)).toList());
         inside.remove(values);
         return copy;
       case _:

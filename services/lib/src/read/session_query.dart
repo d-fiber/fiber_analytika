@@ -73,7 +73,7 @@ final class SessionQuery with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('from', from)
-    ..value('to', to)
-    ..value('limit', limit);
+    ..value(name: 'from', value: from)
+    ..value(name: 'to', value: to)
+    ..value(name: 'limit', value: limit);
 }

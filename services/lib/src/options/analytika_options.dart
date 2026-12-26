@@ -27,9 +27,9 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:developer' as developer;
-
+import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_services_analytika/src/error/analytika_exception.dart';
+import 'package:fiber_services_analytika/src/error/capped_retention.dart';
 import 'package:flutter/foundation.dart';
 
 /// How Analytika keeps the analytics, 30 days at most, as `startAnalytikaForTest` takes
@@ -93,8 +93,8 @@ final class AnalytikaOptions {
 
   /// Throws an [AnalytikaException] of code `invalidOptions` when
   /// [retentionDays] is below 1 or [sessionTimeout] is not positive, and
-  /// logs a warning when [retentionDays] is cut down to
-  /// [maxRetentionDays].
+  /// reports a `CappedRetention` to `AnalytikaIssues` when [retentionDays]
+  /// is cut down to [maxRetentionDays].
   @internal
   void check() {
     if (retentionDays < 1) {
@@ -111,12 +111,7 @@ final class AnalytikaOptions {
       );
     }
     if (isRetentionCapped) {
-      developer.log(
-        'retentionDays is $retentionDays, more than the $maxRetentionDays days the analytics may be kept: '
-        'they are kept for $maxRetentionDays days.',
-        name: 'analytika',
-        level: 900,
-      );
+      AnalytikaIssues.report(CappedRetention(retentionDays: retentionDays, maxRetentionDays: maxRetentionDays));
     }
   }
 }

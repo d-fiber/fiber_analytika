@@ -57,13 +57,13 @@ final class _AnalyticsPageState extends State<AnalyticsPage> {
         children: [
           StreamBuilder<int>(
             stream: analytics.paidCarts.stream,
-            builder: (context, paid) => ListTile(title: Text('${paid.data ?? 0} carts paid')),
+            builder: (_, paid) => ListTile(title: Text('${paid.data ?? 0} carts paid')),
           ),
           if (_lastSend case final result?) ListTile(title: Text('Last send: ${result.name}')),
           OverflowBar(
             alignment: MainAxisAlignment.center,
             children: [
-              OutlinedButton(onPressed: () => analytics.cartPaid(items: 2), child: const Text('Pay a cart')),
+              OutlinedButton(onPressed: () => analytics.cartPaid(2), child: const Text('Pay a cart')),
               FilledButton(onPressed: _send, child: const Text('Send')),
             ],
           ),

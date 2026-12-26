@@ -41,11 +41,9 @@ const CartPaid _cart = CartPaid(items: 1, method: PaymentMethod.card);
 
 /// Tracks [count] events, alternating carts and products, one second
 /// apart on [time].
-void _trackMany({required FakeClock time, required int count}) {
+void _track({required FakeClock time, required int count}) {
   for (var i = 0; i < count; i++) {
-    withClock(time.clock, () {
-      trackEvent(i.isEven ? _cart : const ProductAdded());
-    });
+    withClock(time.clock, () => trackEvent(i.isEven ? _cart : const ProductAdded()));
     time.advance(const Duration(seconds: 1));
   }
 }
@@ -75,24 +73,24 @@ void main() {
     test('are read the newest first, up to a limit', () async {
       // Arrange
       await startRecording();
-      _trackMany(time: time, count: 5);
+      _track(time: time, count: 5);
 
       // Act
       final latest = Analytika.events.latest(2).value;
 
       // Assert
-      expect([for (final event in latest) event.name], [CartPaid.eventName, ProductAdded.eventName]);
+      expect(latest.map((event) => event.name).toList(), [CartPaid.eventName, ProductAdded.eventName]);
       expect(latest.first.id, greaterThan(latest.last.id));
     });
 
     test('of a session come in the order it tracked them', () async {
       // Arrange
       await startRecording();
-      _trackMany(time: time, count: 3);
+      _track(time: time, count: 3);
       final session = Analytika.sessions.currentId!;
 
       // Act
-      final events = Analytika.events.ofSession(session).value;
+      final events = Analytika.events.session(session).value;
 
       // Assert
       expect(events.first.id, lessThan(events.last.id));
@@ -102,19 +100,19 @@ void main() {
     test('are filtered by name, time and session', () async {
       // Arrange
       await withClock(time.clock, startRecording);
-      _trackMany(time: time, count: 6);
+      _track(time: time, count: 6);
       final start = DateTime.utc(2026, 11, 2, 10, 0, 1);
       final end = DateTime.utc(2026, 11, 2, 10, 0, 4);
 
       // Act
-      final named = Analytika.events.named(CartPaid.eventName).value;
+      final named = Analytika.events.name(CartPaid.eventName).value;
       final between = Analytika.events.between(start: start, end: end).value;
       final none = Analytika.events.where(const EventQuery(names: {})).value;
       final other = Analytika.events.where(const EventQuery(session: SessionId(999))).value;
 
       // Assert
       expect(named, hasLength(3));
-      expect([for (final event in between) event.at.second], [3, 2, 1]);
+      expect(between.map((event) => event.at.second).toList(), [3, 2, 1]);
       expect(none, isEmpty);
       expect(other, isEmpty);
     });
@@ -122,14 +120,14 @@ void main() {
     test('are counted up to the limit, and their existence read', () async {
       // Arrange
       await startRecording();
-      _trackMany(time: time, count: 4);
+      _track(time: time, count: 4);
 
       // Act
       final count = Analytika.events.count.value;
       final limited = Analytika.events.latest(3).count.value;
-      final isExisting = Analytika.events.named(CartPaid.eventName).isExisting.value;
+      final isExisting = Analytika.events.name(CartPaid.eventName).isExisting.value;
       final isFoundWithEmptyLimit = Analytika.events.latest(0).isExisting.value;
-      final isMissingFound = Analytika.events.named(const AnalytikaEventName('missing')).isExisting.value;
+      final isMissingFound = Analytika.events.name(const AnalytikaEventName('missing')).isExisting.value;
 
       // Assert
       expect(count, 4);
@@ -164,13 +162,13 @@ void main() {
     test('cover every event once, the last one with no next', () async {
       // Arrange
       await startRecording();
-      _trackMany(time: time, count: 7);
+      _track(time: time, count: 7);
 
       // Act
       final pages = _allPages(const EventPageRequest(size: 3));
 
       // Assert
-      expect([for (final page in pages) page.events.length], [3, 3, 1]);
+      expect(pages.map((page) => page.events.length).toList(), [3, 3, 1]);
       final ids = [
         for (final page in pages)
           for (final event in page.events) event.id,
@@ -182,23 +180,23 @@ void main() {
     test('a full last page has no next', () async {
       // Arrange
       await startRecording();
-      _trackMany(time: time, count: 4);
+      _track(time: time, count: 4);
 
       // Act
       final pages = _allPages(const EventPageRequest(size: 2));
 
       // Assert
-      expect([for (final page in pages) page.events.length], [2, 2]);
+      expect(pages.map((page) => page.events.length).toList(), [2, 2]);
     });
 
     test('stay stable, the newest first, while events are tracked', () async {
       // Arrange
       await startRecording();
-      _trackMany(time: time, count: 6);
+      _track(time: time, count: 6);
       final first = Analytika.events.page(const EventPageRequest(size: 2)).value;
 
       // Act
-      _trackMany(time: time, count: 3);
+      _track(time: time, count: 3);
       final rest = _allPages(first.next!);
 
       // Assert
@@ -214,12 +212,12 @@ void main() {
     test('give the events tracked meanwhile at the end, the oldest first', () async {
       // Arrange
       await startRecording();
-      _trackMany(time: time, count: 4);
+      _track(time: time, count: 4);
       const request = EventPageRequest(query: EventQuery(order: EventOrder.oldestFirst), size: 3);
       final first = Analytika.events.page(request).value;
 
       // Act
-      _trackMany(time: time, count: 2);
+      _track(time: time, count: 2);
       final rest = _allPages(first.next!);
 
       // Assert
@@ -235,12 +233,12 @@ void main() {
     test('a stream of the first page gives the new events', () async {
       // Arrange
       await startRecording();
-      _trackMany(time: time, count: 2);
+      _track(time: time, count: 2);
       final heard = Heard(Analytika.events.page(const EventPageRequest(size: 2)).stream);
       await settle();
 
       // Act
-      _trackMany(time: time, count: 1);
+      _track(time: time, count: 1);
       await settle();
 
       // Assert
@@ -261,14 +259,14 @@ void main() {
       // Act
       final all = Analytika.sessions.all.value;
       final latest = Analytika.sessions.latest(2).value;
-      final byId = Analytika.sessions.byId(current).value;
-      final missing = Analytika.sessions.byId(const SessionId(999)).value;
+      final byId = Analytika.sessions.key(current).value;
+      final missing = Analytika.sessions.key(const SessionId(999)).value;
       final count = Analytika.sessions.count.value;
       final none = Analytika.sessions.between(start: DateTime.utc(2000), end: DateTime.utc(2001)).value;
 
       // Assert
-      expect([for (final session in all) session.number], [3, 2, 1]);
-      expect([for (final session in latest) session.number], [3, 2]);
+      expect(all.map((session) => session.number).toList(), [3, 2, 1]);
+      expect(latest.map((session) => session.number).toList(), [3, 2]);
       expect(byId!.id, current);
       expect(Analytika.sessions.current.value!.id, current);
       expect(missing, isNull);
@@ -276,7 +274,7 @@ void main() {
       expect(none, isEmpty);
     });
 
-    test('clear deletes every session but the current one', () async {
+    test('all.delete() deletes every session but the current one', () async {
       // Arrange
       await startRecording();
       restartSession();
@@ -284,16 +282,16 @@ void main() {
       final current = Analytika.sessions.currentId!;
 
       // Act
-      final deleted = Analytika.sessions.clear();
+      final deleted = Analytika.sessions.all.delete();
 
       // Assert
       expect(deleted, 1);
-      expect([for (final s in Analytika.sessions.all.value) s.id], [current]);
+      expect(Analytika.sessions.all.value.map((s) => s.id).toList(), [current]);
       expect(Analytika.events.count.value, 1);
       expect(Analytika.reports.indicators.value.sessionCount, 2);
     });
 
-    test('clearBefore keeps the sessions from the cutoff', () async {
+    test('before(cutoff).delete() keeps the sessions from the cutoff', () async {
       // Arrange
       await withClock(time.clock, startRecording);
       withClock(time.clock, endSession);
@@ -302,22 +300,22 @@ void main() {
       final cutoff = time.clock.now();
 
       // Act
-      final deleted = withClock(time.clock, () => Analytika.sessions.clearBefore(cutoff));
+      final deleted = withClock(time.clock, () => Analytika.sessions.before(cutoff).delete());
 
       // Assert
       expect(deleted, 1);
       expect(Analytika.sessions.count.value, 1);
     });
 
-    test('clear before initialize is refused', () {
+    test('all.delete() before initialize is refused', () {
       // Arrange
       final sessions = Analytika.sessions;
 
       // Act
-      void clear() => sessions.clear();
+      void delete() => sessions.all.delete();
 
       // Assert
-      expect(clear, throwsAnalytika(AnalytikaErrorCode.notInitialized));
+      expect(delete, throwsAnalytika(AnalytikaErrorCode.notInitialized));
     });
   });
 

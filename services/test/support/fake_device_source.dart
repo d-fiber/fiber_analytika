@@ -81,14 +81,14 @@ final class FakeDeviceSource implements AnalytikaDeviceSource {
   Future<AnalytikaCpuReading?> cpu() async => null;
 
   @override
-  Future<AnalytikaMemoryReading?> memory() async => const AnalytikaMemoryReading(totalBytes: 8589934592);
+  Future<AnalytikaMemoryReading?> memory() async => const AnalytikaMemoryReading(8589934592);
 
   @override
   Future<AnalytikaStorageReading?> storage() async =>
       const AnalytikaStorageReading(totalBytes: 137438953472, freeBytes: 68719476736);
 
   @override
-  Future<AnalytikaRegionReading?> region() async => AnalytikaRegionReading(timeZoneId: timeZone);
+  Future<AnalytikaRegionReading?> region() async => AnalytikaRegionReading(timeZone);
 
   @override
   Stream<AnalytikaNetworkReading> get network => networks.stream;

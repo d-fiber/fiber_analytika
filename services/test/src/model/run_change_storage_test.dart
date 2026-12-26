@@ -63,9 +63,7 @@ void main() {
     const thermal = 'critical';
 
     // Act
-    // ignore: invalid_use_of_internal_member
     final networkChange = RunChange.fromStored(kind: 'network', value: network, at: _at);
-    // ignore: invalid_use_of_internal_member
     final thermalChange = RunChange.fromStored(kind: 'thermal', value: thermal, at: _at);
 
     // Assert

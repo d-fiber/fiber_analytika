@@ -77,9 +77,9 @@ final class SectionVisit with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('section', section)
-    ..value('firstVisibleAt', firstVisibleAt)
-    ..value('seenAt', seenAt)
-    ..value('visibleTime', visibleTime)
-    ..value('order', order);
+    ..value(name: 'section', value: section)
+    ..value(name: 'firstVisibleAt', value: firstVisibleAt)
+    ..value(name: 'seenAt', value: seenAt)
+    ..value(name: 'visibleTime', value: visibleTime)
+    ..value(name: 'order', value: order);
 }

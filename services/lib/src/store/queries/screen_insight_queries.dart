@@ -76,9 +76,7 @@ final class ScreenInsightQueries {
   /// The frustration of the visits of [screen].
   ScreenFrustration frustration(ScreenName screen) {
     final totals = _dao.frustration(screen: screen, back: ScreenExit.back, quickBack: FrustrationScore.quickBackLimit);
-    if (totals == null || totals.visits == 0) {
-      return ScreenFrustration.none(screen);
-    }
+    if (totals == null || totals.visits == 0) return ScreenFrustration.none(screen);
     return ScreenFrustration(screen: screen, visits: totals.visits, total: totals.score);
   }
 

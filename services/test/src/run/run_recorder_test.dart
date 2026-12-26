@@ -43,7 +43,7 @@ import '../../support/scenario_harness.dart';
 void main() {
   testRun(
     description: 'a run starts with the app and the device',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       await waitForAnalytikaDescription();
 
@@ -75,7 +75,7 @@ void main() {
 
   testRun(
     description: 'the first reports fill the start of the run',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final before = currentRun().start;
 
@@ -241,7 +241,7 @@ void main() {
 
   testRun(
     description: 'each session points to its run',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final run = currentRun();
 
@@ -318,10 +318,10 @@ void main() {
     final stopped = currentRun().id;
     await abandonAnalytikaForTest();
     final raw = sqlite3.open(path);
-    final kept = [
-      for (final row in raw.select('SELECT battery_consumed, ending FROM analytika_runs'))
-        '${row['battery_consumed']} ${row['ending']}',
-    ];
+    final kept = raw
+        .select('SELECT battery_consumed, ending FROM analytika_runs')
+        .map((row) => '${row['battery_consumed']} ${row['ending']}')
+        .toList();
     raw.close();
     comeBack(tester);
 
@@ -329,7 +329,7 @@ void main() {
     await startAnalytikaForTest(database: sqlite3.open(path), device: device);
 
     // Assert
-    final run = Analytika.runs.byId(stopped).value;
+    final run = Analytika.runs.key(stopped).value;
     expect(kept, ['2 running']);
     expect(run?.ending, AnalytikaRunEnding.stoppedInBackground);
     expect(run?.totals.batteryConsumed, 2);
@@ -344,7 +344,7 @@ void main() {
     await device.close();
   });
 
-  testWidgets('a run ends as closed when the analytics are disposed', (tester) async {
+  testWidgets('a run ends as closed when the analytics are disposed', (_) async {
     // Arrange
     final folder = Directory.systemTemp.createTempSync('analytika');
     addTearDown(() => folder.deleteSync(recursive: true));
@@ -365,7 +365,7 @@ void main() {
 
   testRun(
     description: 'clearing the sessions keeps the current run only',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final database = runDatabase;
       final current = currentRun().id;
@@ -376,7 +376,7 @@ void main() {
       );
 
       // Act
-      Analytika.sessions.clear();
+      Analytika.sessions.all.delete();
 
       // Assert
       expect(Analytika.runs.all.value.single.id, current);

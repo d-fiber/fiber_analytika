@@ -49,16 +49,16 @@ final class VisitQueries {
 
   /// The visits of the session [sessionId], in their order: its path.
   List<ScreenVisit> ofSession(SessionId sessionId) {
-    final rows = _daos.visits.ofSession(sessionId);
+    final rows = _daos.visits.session(sessionId).get();
     if (rows.isEmpty) return const [];
-    final ids = [for (final row in rows) row.id];
+    final ids = rows.map((row) => row.id).toList();
     final scrolls = _scrollsOf(ids);
     final sections = _sectionsOf(ids);
-    return [for (final row in rows) _visitOf(row: row, scrolls: scrolls, sections: sections)];
+    return rows.map((row) => _visitOf(row: row, scrolls: scrolls, sections: sections)).toList();
   }
 
   /// The visit [id], `null` when no visit has it.
-  ScreenVisit? byId(VisitId id) => switch (_daos.visits.find(id)) {
+  ScreenVisit? byId(VisitId id) => switch (_daos.visits.key(id).get()) {
     final row? => _visitOf(row: row, scrolls: _scrollsOf([id]), sections: _sectionsOf([id])),
     null => null,
   };
@@ -88,19 +88,21 @@ final class VisitQueries {
 
   /// How often each section of [screen] was seen, the most seen first.
   List<SectionStats> sectionStatsOf(ScreenName screen) {
-    final visits = _daos.visits.countOf(screen);
-    return [
-      for (final section in _daos.visits.sectionTotals(screen))
-        SectionStats(
-          section: section.name,
-          visits: visits,
-          shownVisits: section.shown,
-          seenVisits: section.seen,
-          visibleTime: section.visibleTime,
-          averageTimeToSeen: section.averageSeenAt,
-          averageOrder: section.averageOrder,
-        ),
-    ];
+    final visits = _daos.visits.screen(screen).count();
+    return _daos.visits
+        .sectionTotals(screen)
+        .map(
+          (section) => SectionStats(
+            section: section.name,
+            visits: visits,
+            shownVisits: section.shown,
+            seenVisits: section.seen,
+            visibleTime: section.visibleTime,
+            averageTimeToSeen: section.averageSeenAt,
+            averageOrder: section.averageOrder,
+          ),
+        )
+        .toList();
   }
 
   /// The performance of each screen visited, the screen with the most
@@ -112,19 +114,21 @@ final class VisitQueries {
       final counts = failure.kind == InteractionKind.errorShown ? errors : retries;
       counts[failure.screen] = failure.count;
     }
-    return [
-      for (final screen in _daos.visits.frames())
-        ScreenPerformance(
-          screen: screen.screen,
-          visits: screen.visits,
-          frames: screen.frames,
-          jankyFrames: screen.jankyFrames,
-          averageFirstFrame: screen.averageFirstFrame,
-          worstFrame: screen.worstFrame,
-          errors: errors[screen.screen] ?? 0,
-          retries: retries[screen.screen] ?? 0,
-        ),
-    ];
+    return _daos.visits
+        .frames()
+        .map(
+          (screen) => ScreenPerformance(
+            screen: screen.screen,
+            visits: screen.visits,
+            frames: screen.frames,
+            jankyFrames: screen.jankyFrames,
+            averageFirstFrame: screen.averageFirstFrame,
+            worstFrame: screen.worstFrame,
+            errors: errors[screen.screen] ?? 0,
+            retries: retries[screen.screen] ?? 0,
+          ),
+        )
+        .toList();
   }
 
   Map<ScreenExit, int> _exitsOf(ScreenName screen) => {
@@ -134,7 +138,7 @@ final class VisitQueries {
 
   Map<VisitId, List<ScrollDepth>> _scrollsOf(List<VisitId> ids) {
     final byVisit = <VisitId, List<ScrollDepth>>{};
-    for (final row in _daos.visits.scrollsOf(ids)) {
+    for (final row in _daos.visits.keys(ids).scrolls()) {
       (byVisit[row.visitId] ??= []).add(ScrollDepth(scrollable: row.scrollable, percent: row.maxPercent));
     }
     return byVisit;
@@ -142,7 +146,7 @@ final class VisitQueries {
 
   Map<VisitId, List<SectionVisit>> _sectionsOf(List<VisitId> ids) {
     final byVisit = <VisitId, List<SectionVisit>>{};
-    for (final row in _daos.visits.sectionsOf(ids)) {
+    for (final row in _daos.visits.keys(ids).sections()) {
       (byVisit[row.visitId] ??= []).add(
         SectionVisit(
           section: row.name,

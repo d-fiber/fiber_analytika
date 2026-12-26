@@ -43,19 +43,20 @@ final class _KeptSender {
 
 Future<void> _initialize([AnalytikaSender? sender]) => startAnalytikaForTest(sender: sender);
 
-/// Opens a database in memory that outlives `Analytika.dispose()`, so that
-/// what a first launch kept is read by the next one.
+/// Sets up a database in memory that outlives `Analytika.dispose()`, so
+/// that what a first launch kept is read by the next one.
 Future<AnalytikaTables> _launchedBefore() async {
-  final tables = await AnalytikaTables.open(database: sqlite3.openInMemory());
+  final tables = AnalytikaTables();
+  await tables.initialize(database: sqlite3.openInMemory());
   await _initialize();
   await Analytika.dispose();
   return tables;
 }
 
-List<AnalytikaInteraction> _interactions() => Analytika.interactions.ofSession(Analytika.sessions.currentId!).value;
+List<AnalytikaInteraction> _interactions() => Analytika.interactions.session(Analytika.sessions.currentId!).value;
 
 void main() {
-  testWidgets('an event tracked before the database opens is written', (tester) async {
+  testWidgets('an event tracked before the database opens is written', (_) async {
     // Arrange
     final tables = await _launchedBefore();
     trackEvent(const ProductAdded());
@@ -64,13 +65,13 @@ void main() {
     await _initialize();
 
     // Assert
-    final events = Analytika.events.ofSession(Analytika.sessions.currentId!).value;
+    final events = Analytika.events.session(Analytika.sessions.currentId!).value;
     expect(events.single.name, ProductAdded.eventName);
     await Analytika.dispose();
-    tables.close();
+    await tables.dispose();
   });
 
-  testWidgets('at most pendingLimit captures wait for the database', (tester) async {
+  testWidgets('at most pendingLimit captures wait for the database', (_) async {
     // Arrange
     final tables = await _launchedBefore();
     for (var i = 0; i < Analytika.pendingLimit + 10; i++) {
@@ -85,10 +86,10 @@ void main() {
     expect(searches, hasLength(Analytika.pendingLimit));
     expect(searches.first.queryLength, 10);
     await Analytika.dispose();
-    tables.close();
+    await tables.dispose();
   });
 
-  testWidgets('dispose drops what was captured and not written', (tester) async {
+  testWidgets('dispose drops what was captured and not written', (_) async {
     // Arrange
     final tables = await _launchedBefore();
     Analytika.interactions.searched(queryLength: 3, resultCount: 1);
@@ -100,10 +101,10 @@ void main() {
     // Assert
     expect(_interactions(), isEmpty);
     await Analytika.dispose();
-    tables.close();
+    await tables.dispose();
   });
 
-  testWidgets('send gives the export to the sender', (tester) async {
+  testWidgets('send gives the export to the sender', (_) async {
     // Arrange
     final sender = _KeptSender();
     await startAnalytikaForTest(sender: sender.send, database: sqlite3.openInMemory());
@@ -117,7 +118,7 @@ void main() {
     await Analytika.dispose();
   });
 
-  testWidgets('send says why it sends nothing', (tester) async {
+  testWidgets('send says why it sends nothing', (_) async {
     // Arrange
     final before = await Analytika.share.send();
     await startAnalytikaForTest(database: sqlite3.openInMemory());

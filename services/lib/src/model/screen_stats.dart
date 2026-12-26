@@ -116,17 +116,17 @@ final class ScreenStats with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('visits', visits)
-    ..value('visibleTime', visibleTime)
-    ..value('taps', taps)
-    ..value('deadTaps', deadTaps)
-    ..value('rageTaps', rageTaps)
-    ..value('snackBars', snackBars)
-    ..value('fieldErrors', fieldErrors)
-    ..value('sectionsSeen', sectionsSeen)
-    ..value('exits', exits)
-    ..value('frustration', frustration)
-    ..value('averageScrollDepth', averageScrollDepth)
-    ..value('averageTimeToFirstInteraction', averageTimeToFirstInteraction);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'visits', value: visits)
+    ..value(name: 'visibleTime', value: visibleTime)
+    ..value(name: 'taps', value: taps)
+    ..value(name: 'deadTaps', value: deadTaps)
+    ..value(name: 'rageTaps', value: rageTaps)
+    ..value(name: 'snackBars', value: snackBars)
+    ..value(name: 'fieldErrors', value: fieldErrors)
+    ..value(name: 'sectionsSeen', value: sectionsSeen)
+    ..value(name: 'exits', value: exits)
+    ..value(name: 'frustration', value: frustration)
+    ..value(name: 'averageScrollDepth', value: averageScrollDepth)
+    ..value(name: 'averageTimeToFirstInteraction', value: averageTimeToFirstInteraction);
 }

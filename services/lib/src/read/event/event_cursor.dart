@@ -47,5 +47,5 @@ final class EventCursor with Parity {
   const EventCursor(this.eventId);
 
   @override
-  void props(ParityProps props) => props.value('eventId', eventId);
+  void props(ParityProps props) => props.value(name: 'eventId', value: eventId);
 }

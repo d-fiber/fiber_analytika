@@ -54,8 +54,8 @@ final class ExitScreen with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('sessions', sessions)
-    ..value('share', share)
-    ..value('endings', endings);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'sessions', value: sessions)
+    ..value(name: 'share', value: share)
+    ..value(name: 'endings', value: endings);
 }

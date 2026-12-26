@@ -134,9 +134,9 @@ final class FrustrationScore with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('rageTaps', rageTaps)
-    ..value('deadTaps', deadTaps)
-    ..value('errors', errors)
-    ..value('quickBacks', quickBacks)
-    ..value('pingPongs', pingPongs);
+    ..value(name: 'rageTaps', value: rageTaps)
+    ..value(name: 'deadTaps', value: deadTaps)
+    ..value(name: 'errors', value: errors)
+    ..value(name: 'quickBacks', value: quickBacks)
+    ..value(name: 'pingPongs', value: pingPongs);
 }

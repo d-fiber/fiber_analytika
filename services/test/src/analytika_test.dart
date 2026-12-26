@@ -85,7 +85,7 @@ void main() {
     expect(session.number, 1);
     expect(session.entrySource, EntrySource.unknown);
     expect(Analytika.screens.visits(session.id).value.single.screen, const ScreenName('/home'));
-    expect(Analytika.events.ofSession(session.id).value.single.name, CartPaid.eventName);
+    expect(Analytika.events.session(session.id).value.single.name, CartPaid.eventName);
   });
 
   test('each launch records a session of its own', () async {
@@ -217,15 +217,13 @@ void main() {
   test('a custom event keeps its typed fields and its screen', () async {
     // Arrange
     await at(initialize);
-    await at(() async {
-      show('/cart');
-    });
+    await at(() async => show('/cart'));
 
     // Act
     await at(() async => trackEvent(const CartPaid(items: 3, method: PaymentMethod.card)));
 
     // Assert
-    final event = Analytika.events.ofSession(Analytika.sessions.currentId!).value.single;
+    final event = Analytika.events.session(Analytika.sessions.currentId!).value.single;
     expect(event.name, CartPaid.eventName);
     expect(event.fields, {'items': 3, 'method': 'card'});
     expect(event.screen, const ScreenName('/cart'));
@@ -234,9 +232,7 @@ void main() {
   test('the errors, retries and searches reported by the app are kept', () async {
     // Arrange
     await at(initialize);
-    await at(() async {
-      show('/search');
-    });
+    await at(() async => show('/search'));
 
     // Act
     await at(() async {
@@ -246,7 +242,7 @@ void main() {
     });
 
     // Assert
-    final interactions = Analytika.interactions.ofSession(Analytika.sessions.currentId!).value;
+    final interactions = Analytika.interactions.session(Analytika.sessions.currentId!).value;
     expect(interactions[0], isA<ErrorShownInteraction>());
     expect((interactions[1] as RetryInteraction).action, const AnalytikaId('reload'));
     final search = interactions[2] as SearchInteraction;

@@ -44,21 +44,20 @@ late Database runDatabase;
 /// Runs [body] as a widget test with the analytics on a database in
 /// memory and a device the test pushes.
 @isTest
-void testRun({required String description, required Future<void> Function(WidgetTester tester) body}) {
-  testWidgets(description, (tester) async {
-    runDevice = FakeDeviceSource();
-    runDatabase = sqlite3.openInMemory();
-    await startAnalytikaForTest(database: runDatabase, device: runDevice);
-    try {
-      await body(tester);
-    } finally {
-      if (Analytika.isInitialized.value) {
-        await Analytika.dispose();
+void testRun({required String description, required Future<void> Function(WidgetTester tester) body}) =>
+    testWidgets(description, (tester) async {
+      runDevice = FakeDeviceSource();
+      runDatabase = sqlite3.openInMemory();
+      await startAnalytikaForTest(database: runDatabase, device: runDevice);
+      try {
+        await body(tester);
+      } finally {
+        if (Analytika.isInitialized.value) {
+          await Analytika.dispose();
+        }
+        runDevice.close().ignore();
       }
-      runDevice.close().ignore();
-    }
-  });
-}
+    });
 
 /// A battery at [level], discharging unless [isCharging], low at 20 % or
 /// less on battery.

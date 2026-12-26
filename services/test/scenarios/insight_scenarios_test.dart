@@ -42,7 +42,7 @@ import '../support/seed_screens.dart';
 
 /// The steps of the plan SQLite chooses for [sql], joined.
 String _planOf(String sql) =>
-    [for (final row in readDatabase.select('EXPLAIN QUERY PLAN $sql')) row['detail'] as String].join(' | ');
+    readDatabase.select('EXPLAIN QUERY PLAN $sql').map((row) => row['detail'] as String).toList().join(' | ');
 
 /// Writes [sessions] sessions of [visits] visits each straight to the
 /// database, their screens taken in turn from five, as a year of use
@@ -204,14 +204,14 @@ void main() {
       // Arrange
       await startRecording();
       _seedPaths(sessions: 10000, visits: 10);
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       final journeys = Analytika.reports.journeys(const JourneyQuery()).value;
-      final read = watch.elapsed;
+      final read = stopwatch.elapsed;
       final next = Analytika.reports.nextScreens(const ScreenName('/screen0')).value;
       final exits = Analytika.reports.exits.value;
-      final all = watch.elapsed;
+      final all = stopwatch.elapsed;
 
       // Assert
       debugPrint(
@@ -230,7 +230,7 @@ void main() {
       // Arrange
       await startRecording();
       _show('/');
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       for (var i = 0; i < 100000; i++) {
@@ -243,14 +243,14 @@ void main() {
           },
         );
       }
-      final written = watch.elapsed;
-      watch.reset();
+      final written = stopwatch.elapsed;
+      stopwatch.reset();
       final heatmap = Analytika.screens.heatmap(const ScreenName('/')).value;
-      final read = watch.elapsed;
-      watch.reset();
-      Analytika.sessions.clearBefore(DateTime.utc(2000));
+      final read = stopwatch.elapsed;
+      stopwatch.reset();
+      Analytika.sessions.before(DateTime.utc(2000)).delete();
       AnalytikaState.requireRecorder().store.insights.rebuildHeatmaps();
-      final rebuilt = watch.elapsed;
+      final rebuilt = stopwatch.elapsed;
 
       // Assert
       debugPrint(
@@ -279,11 +279,11 @@ void main() {
           time.advance(const Duration(seconds: 1));
         }
       });
-      final watch = Stopwatch()..start();
+      final stopwatch = Stopwatch()..start();
 
       // Act
       final replay = Analytika.sessions.replay(Analytika.sessions.currentId!).value;
-      final read = watch.elapsed;
+      final read = stopwatch.elapsed;
 
       // Assert
       debugPrint(
@@ -414,10 +414,10 @@ void main() {
     // Act
     final kept = {
       for (final table in columns.keys)
-        table: {
-          for (final row in readDatabase.select('SELECT name FROM pragma_table_info(?)', [table]))
-            row['name'] as String,
-        },
+        table: readDatabase
+            .select('SELECT name FROM pragma_table_info(?)', [table])
+            .map((row) => row['name'] as String)
+            .toSet(),
     };
 
     // Assert
