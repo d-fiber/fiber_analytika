@@ -160,9 +160,7 @@ final class _Walk {
 
   void visit({required Element element, required Rect clip, required bool isInContainer}) {
     final widget = element.widget;
-    if (widget is AnalytikaIgnore || (widget is Offstage && widget.offstage)) {
-      return;
-    }
+    if (widget is AnalytikaIgnore || (widget is Offstage && widget.offstage)) return;
     if (widget is SnackBar) {
       snackBars.add(element);
       if (!seenSnackBars.contains(element)) {

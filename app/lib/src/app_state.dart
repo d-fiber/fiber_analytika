@@ -45,8 +45,6 @@ import 'package:meta/meta.dart';
 /// see goes to `AnalytikaRecording`, which writes it.
 @internal
 final class AnalytikaAppState {
-  const AnalytikaAppState._();
-
   /// When a section counts as seen, and how often the `AnalytikaRoot`
   /// measures the screen.
   static const SectionOptions sections = SectionOptions();
@@ -65,6 +63,8 @@ final class AnalytikaAppState {
 
   /// What asks the `AnalytikaRoot` in the tree for a new measure.
   static final ScanRequests scans = ScanRequests();
+
+  const AnalytikaAppState._();
 
   /// Ends the visit on top as [exit] and starts the visit of [screen], as
   /// an `AnalytikaNavigatorObserver` saw it, and asks for a measure of the

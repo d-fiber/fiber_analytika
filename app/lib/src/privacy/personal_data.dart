@@ -43,8 +43,6 @@ const String redactedText = '<redacted>';
 /// imports `AnalytikaApp` back.
 @internal
 final class PersonalData {
-  const PersonalData._();
-
   /// Whether the names of the screens, their parameters and the labels of
   /// the taps and sections are redacted: `true` unless the app turned it
   /// off.
@@ -53,8 +51,9 @@ final class PersonalData {
   /// How many labels [label] remembers, so that a screen measured at each
   /// frame redacts each of its names once.
   static const int _cacheLimit = 512;
-
   static final Map<String, String> _labels = {};
+
+  const PersonalData._();
 
   /// [text], a label the app side records, redacted when [isRedacting].
   static String label(String text) {
@@ -140,7 +139,7 @@ String _percentDecoded(String text) {
   final bytes = <int>[];
   var i = 0;
   while (i < text.length) {
-    final byte = _hexByteAt(text, i);
+    final byte = _hexByteAt(text: text, start: i);
     if (byte != null) {
       bytes.add(byte);
       i += 3;
@@ -156,7 +155,7 @@ String _percentDecoded(String text) {
 
 /// The byte `%XX` encodes at [start] of [text], `null` when [text] holds
 /// no such sequence there.
-int? _hexByteAt(String text, int start) {
+int? _hexByteAt({required String text, required int start}) {
   if (text.codeUnitAt(start) != 0x25 || start + 2 >= text.length) return null;
   final digits = text.substring(start + 1, start + 3);
   return _hexPair.hasMatch(digits) ? int.parse(digits, radix: 16) : null;

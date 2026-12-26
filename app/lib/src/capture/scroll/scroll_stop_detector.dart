@@ -36,10 +36,10 @@ import 'package:flutter/widgets.dart';
 /// it, which never sees it.
 @internal
 final class ScrollStopDetector {
-  final Map<ValueListenable<bool>, VoidCallback> _watched = Map.identity();
+  final Map<ValueListenable<bool>, VoidCallback> _followed = Map.identity();
   bool _isStopped = false;
 
-  /// Whether a list watched was stopped since the last call, which forgets
+  /// Whether a list followed was stopped since the last call, which forgets
   /// it.
   bool takeStop() {
     final isStopped = _isStopped;
@@ -47,36 +47,36 @@ final class ScrollStopDetector {
     return isStopped;
   }
 
-  /// Watches the lists of [path], the elements from the top of the app
-  /// down to the widget touched, in place of the lists watched so far.
-  void watch(List<Element> path) {
+  /// Follows the lists of [path], the elements from the top of the app
+  /// down to the widget touched, in place of the lists followed so far.
+  void follow(List<Element> path) {
     stop();
     for (final element in path) {
       if (element is! StatefulElement) continue;
       final state = element.state;
       if (state is ScrollableState) {
-        _watchList(state.position.isScrollingNotifier);
+        _followList(state.position.isScrollingNotifier);
       }
     }
   }
 
-  /// Stops watching the lists, which may already be disposed.
+  /// Stops following the lists, which may already be disposed.
   void stop() {
-    for (final MapEntry(key: isScrolling, value: onChange) in _watched.entries) {
+    for (final MapEntry(key: isScrolling, value: onChange) in _followed.entries) {
       isScrolling.removeListener(onChange);
     }
-    _watched.clear();
+    _followed.clear();
     _isStopped = false;
   }
 
-  void _watchList(ValueListenable<bool> isScrolling) {
+  void _followList(ValueListenable<bool> isScrolling) {
     void onChange() {
       if (!isScrolling.value && SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
         _isStopped = true;
       }
     }
 
-    _watched[isScrolling] = onChange;
+    _followed[isScrolling] = onChange;
     isScrolling.addListener(onChange);
   }
 }

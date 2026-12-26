@@ -59,7 +59,7 @@ Widget _app() => trackedApp(
   ),
 );
 
-List<String> _screens() => [for (final visit in currentVisits()) visit.screen.value];
+List<String> _screens() => currentVisits().map((visit) => visit.screen.value).toList();
 
 void main() {
   testAnalytika(

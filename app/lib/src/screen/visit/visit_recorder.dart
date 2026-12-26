@@ -107,36 +107,34 @@ final class VisitRecorder {
     required ScreenArrival arrival,
     required DateTime now,
     required bool isForeground,
-  }) {
-    guardWrite(
-      action: 'open the visit of ${screen.name.value}',
-      write: () {
-        session.visits++;
-        final isPingPong = session.visitClosesPingPong(screen.name);
-        final visit = LiveVisit(
-          id: _visits.insert(
-            sessionId: session.id,
-            screen: screen.name,
-            position: session.visits,
-            depth: screen.depth,
-            arrival: arrival,
-            openedAt: now,
-            arguments: screen.arguments,
-            parameters: screen.parameters,
-            isPingPong: isPingPong,
-          ),
-          screen: screen,
-          isForeground: isForeground,
-          arrivedAt: clock.now().toUtc(),
-        );
-        _session = session;
-        _visit = visit;
-        if (arrival == ScreenArrival.push) {
-          _measureFirstFrame(visit);
-        }
-      },
-    );
-  }
+  }) => guardWrite(
+    action: 'open the visit of ${screen.name.value}',
+    write: () {
+      session.visits++;
+      final isPingPong = session.visitClosesPingPong(screen.name);
+      final visit = LiveVisit(
+        id: _visits.insert(
+          sessionId: session.id,
+          screen: screen.name,
+          position: session.visits,
+          depth: screen.depth,
+          arrival: arrival,
+          openedAt: now,
+          arguments: screen.arguments,
+          parameters: screen.parameters,
+          isPingPong: isPingPong,
+        ),
+        screen: screen,
+        isForeground: isForeground,
+        arrivedAt: clock.now().toUtc(),
+      );
+      _session = session;
+      _visit = visit;
+      if (arrival == ScreenArrival.push) {
+        _measureFirstFrame(visit);
+      }
+    },
+  );
 
   /// Ends the visit on top as [exit] at [at], with the time of its session
   /// up to then, in one transaction.
@@ -220,11 +218,11 @@ final class VisitRecorder {
   }
 
   /// Counts a text field focused on the visit on top.
-  void fieldFocused() => _change((visit) {
-    visit
+  void fieldFocused() => _change(
+    (visit) => visit
       ..fieldsFocused += 1
-      ..interacted();
-  });
+      ..interacted(),
+  );
 
   /// Counts the keyboard of the system coming up on the visit on top.
   void keyboardShown() => _change((visit) => visit.keyboardShows++);
@@ -373,8 +371,6 @@ final class VisitRecorder {
 
   void _measureFirstFrame(LiveVisit visit) {
     final pushedAt = _clock.elapsed;
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      visit.firstFrame = _clock.elapsed - pushedAt;
-    });
+    SchedulerBinding.instance.addPostFrameCallback((_) => visit.firstFrame = _clock.elapsed - pushedAt);
   }
 }

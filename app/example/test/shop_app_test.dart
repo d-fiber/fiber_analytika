@@ -38,20 +38,18 @@ import 'support/services_stand_in.dart';
 void testShop({
   required String description,
   required Future<void> Function(WidgetTester tester, ServicesStandIn services) body,
-}) {
-  testWidgets(description, (tester) async {
-    final services = await ServicesStandIn.start();
-    AnalytikaApp.start();
-    try {
-      await tester.pumpWidget(ShopApp());
-      await tester.pumpAndSettle();
-      await body(tester, services);
-    } finally {
-      AnalytikaApp.stop();
-      services.stop();
-    }
-  });
-}
+}) => testWidgets(description, (tester) async {
+  final services = await ServicesStandIn.start();
+  AnalytikaApp.start();
+  try {
+    await tester.pumpWidget(ShopApp());
+    await tester.pumpAndSettle();
+    await body(tester, services);
+  } finally {
+    AnalytikaApp.stop();
+    await services.stop();
+  }
+});
 
 Future<void> _openCart(WidgetTester tester) async {
   await tester.tap(find.byTooltip('Add Apples'));
@@ -115,7 +113,7 @@ void main() {
       await tester.enterText(find.widgetWithText(TextField, 'Email'), 'ana@example.com');
       await tester.pumpAndSettle();
 
-      final recorded = [for (final line in services.interactions()) '${line.target} ${line.detail}'].join();
+      final recorded = services.interactions().map((line) => '${line.target} ${line.detail}').toList().join();
       expect(recorded, isNot(contains('ana@example.com')));
     },
   );

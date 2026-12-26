@@ -76,9 +76,9 @@ import 'package:fiber_observable/fiber_observable.dart';
 ///
 /// It only observes the pointers, so the app behaves the same.
 final class AnalytikaApp {
-  const AnalytikaApp._();
-
   static final Observable<bool> _isRunning = AnalytikaAppState.isRunning.observable();
+
+  const AnalytikaApp._();
 
   /// Whether the app records what the user does, `true` from [start] on.
   ///

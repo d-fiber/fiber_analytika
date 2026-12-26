@@ -44,22 +44,20 @@ late FakeClock insightTime;
 
 /// Runs [body] as a test on [insightTime], recording stopped at its end.
 @isTest
-void testInsight({required String description, required Future<void> Function() body}) {
-  test(description, () async {
-    insightTime = FakeClock(DateTime(2026, 11, 2, 10));
-    try {
-      await withClock(insightTime.clock, body);
-    } finally {
-      await withClock(insightTime.clock, stopRecordingForTest);
-    }
-  });
-}
+void testInsight({required String description, required Future<void> Function() body}) => test(description, () async {
+  insightTime = FakeClock(DateTime(2026, 11, 2, 10));
+  try {
+    await withClock(insightTime.clock, body);
+  } finally {
+    await withClock(insightTime.clock, stopRecordingForTest);
+  }
+});
 
 /// Starts recording in a session, as `Analytika.initialize()` does.
 Future<void> launch() => startRecordingForTest();
 
 /// Shows [screen] on top, closing the visit before it.
-void show({required String screen}) => AnalytikaRecording.showScreen(
+void show(String screen) => AnalytikaRecording.showScreen(
   screen: ShownScreen(name: ScreenName(screen), depth: 1),
   exit: ScreenExit.covered,
   arrival: ScreenArrival.push,

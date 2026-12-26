@@ -35,7 +35,6 @@ import 'package:material_ui/material_ui.dart';
 
 final class CatalogScreen extends StatefulWidget {
   static const String routeName = '/';
-
   static const List<String> products = ['Apples', 'Bread', 'Cheese'];
 
   const CatalogScreen({super.key});

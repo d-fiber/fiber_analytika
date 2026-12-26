@@ -280,7 +280,7 @@ final class LiveVisit implements VisitCounters {
     if (isVisible) {
       visible.resume();
     } else {
-      sections.hideAll(visible.elapsed);
+      sections.hide(visible.elapsed);
       visible.pause();
     }
   }

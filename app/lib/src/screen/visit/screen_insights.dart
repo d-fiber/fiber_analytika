@@ -57,7 +57,7 @@ final class ScreenInsights {
     final x = draft.x;
     final y = draft.y;
     if (visit != null && x != null && y != null) {
-      records.countInHeatmap(screen: visit.screen.name, kind: draft.kind, x: x, y: y);
+      records.countTap(screen: visit.screen.name, kind: draft.kind, x: x, y: y);
     }
     final target = draft.target;
     if (target == null || !InteractionKind.taps.contains(draft.kind)) return;

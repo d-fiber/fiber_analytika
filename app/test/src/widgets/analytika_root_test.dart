@@ -51,7 +51,7 @@ void main() {
     body: (tester) async {
       // Arrange
       await tester.pumpWidget(
-        rootApp(routes: {'/': (context) => const Text('Home'), '/settings': (context) => const Text('Settings')}),
+        rootApp(routes: {'/': (_) => const Text('Home'), '/settings': (_) => const Text('Settings')}),
       );
 
       // Act
@@ -75,12 +75,12 @@ void main() {
       // Act
       await tester.pumpWidget(
         rootApp(
-          onGenerateRoute: (settings) => MaterialPageRoute<void>(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
             settings: const RouteSettings(
               name: '/store/42?tab=2',
               arguments: FakeRouteState(pattern: '/store/:storeId', path: {'storeId': '42'}, query: {'tab': '2'}),
             ),
-            builder: (context) => const Text('Store'),
+            builder: (_) => const Text('Store'),
           ),
         ),
       );
@@ -106,7 +106,7 @@ void main() {
       // Act
       await tester.pumpWidget(
         rootApp(
-          onGenerateRoute: (settings) => MaterialPageRoute<void>(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
             settings: const RouteSettings(
               arguments: FakeRouteState(
                 pattern: '/profile/:userId',
@@ -114,7 +114,7 @@ void main() {
                 query: {'invite': 'ana@example.com', 'tab': 'posts'},
               ),
             ),
-            builder: (context) => const Text('Profile'),
+            builder: (_) => const Text('Profile'),
           ),
         ),
       );
@@ -137,7 +137,7 @@ void main() {
         ),
       );
       final heard = <int?>[];
-      final subscription = watchRecorded(() => currentVisitOrNull()?.taps).listen(heard.add);
+      final subscription = streamRecorded(() => currentVisitOrNull()?.taps).listen(heard.add);
       await tester.pump();
 
       // Act
@@ -208,7 +208,7 @@ void main() {
             builder: (context) => ElevatedButton(
               onPressed: () => showDialog<void>(
                 context: context,
-                builder: (context) => const AlertDialog(content: Text('Hi')),
+                builder: (_) => const AlertDialog(content: Text('Hi')),
               ),
               child: const Text('Open'),
             ),
@@ -284,7 +284,7 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(rootApp(home: keyedSections(controller: controller)));
       final heard = <int?>[];
-      final subscription = watchRecorded(() => currentVisitOrNull()?.sectionsSeen).listen(heard.add);
+      final subscription = streamRecorded(() => currentVisitOrNull()?.sectionsSeen).listen(heard.add);
       await tester.pump();
 
       // Act
@@ -484,7 +484,7 @@ void main() {
               key: form,
               child: Column(
                 children: [
-                  TextFormField(validator: (value) => 'Required'),
+                  TextFormField(validator: (_) => 'Required'),
                   ElevatedButton(onPressed: () => form.currentState?.validate(), child: const Text('Send')),
                 ],
               ),
@@ -536,7 +536,7 @@ void main() {
         rootApp(
           home: Builder(
             builder: (context) => ElevatedButton(
-              onPressed: () => showDialog<void>(context: context, builder: (context) => const Text('Hi')),
+              onPressed: () => showDialog<void>(context: context, builder: (_) => const Text('Hi')),
               child: const Text('Open'),
             ),
           ),
@@ -564,7 +564,7 @@ void main() {
       addTearDown(controller.dispose);
       await tester.pumpWidget(rootApp(home: keyedSections(controller: controller)));
       final heard = <int?>[];
-      final subscription = watchRecorded(() => currentVisitOrNull()?.maxScrollPercent).listen(heard.add);
+      final subscription = streamRecorded(() => currentVisitOrNull()?.maxScrollPercent).listen(heard.add);
       await tester.pump();
 
       // Act
@@ -586,13 +586,7 @@ void main() {
     body: (tester) async {
       // Arrange
       await tester.pumpWidget(
-        rootApp(
-          routes: {
-            '/': (context) => const Text('Home'),
-            '/a': (context) => const Text('A'),
-            '/b': (context) => const Text('B'),
-          },
-        ),
+        rootApp(routes: {'/': (_) => const Text('Home'), '/a': (_) => const Text('A'), '/b': (_) => const Text('B')}),
       );
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
 
@@ -628,8 +622,8 @@ void main() {
       await tester.pumpWidget(
         rootApp(
           routes: {
-            '/': (context) => keyedSections(controller: controller),
-            '/other': (context) => const Text('Other'),
+            '/': (_) => keyedSections(controller: controller),
+            '/other': (_) => const Text('Other'),
           },
         ),
       );

@@ -119,7 +119,7 @@ void main() {
       const names = ['/store/42', '/store/:storeId'];
 
       // Act
-      final redacted = [for (final name in names) redactRouteName(name)];
+      final redacted = names.map(redactRouteName).toList();
 
       // Assert
       expect(redacted, names);
@@ -160,8 +160,8 @@ void main() {
       final labels = [for (var i = 0; i < 600; i++) 'label $i'];
 
       // Act
-      final first = [for (final label in labels) PersonalData.label(label)];
-      final again = [for (final label in labels) PersonalData.label(label)];
+      final first = labels.map(PersonalData.label).toList();
+      final again = labels.map(PersonalData.label).toList();
 
       // Assert
       expect(again, first);
