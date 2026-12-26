@@ -1,3 +1,7 @@
+## 6.1.0
+
+* `Analytika.defaultDevice` is public: the code that starts the analytics, such as `fiber_services`, sets the device that `Analytika.initialize()` reads when it is given none.
+
 ## 6.0.0
 
 ### Breaking changes

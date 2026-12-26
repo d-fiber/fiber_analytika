@@ -126,9 +126,15 @@ final class Analytika {
 
   /// The device [initialize] reads when it is given none.
   ///
-  /// Whoever starts the analytics sets the real device here, or the device
-  /// of a test, so that [initialize] needs no argument.
-  @internal
+  /// It is set by the code that starts the analytics, such as
+  /// `fiber_services`, so that [initialize] needs no argument; tests reset
+  /// it.
+  ///
+  /// ```dart
+  /// Analytika.defaultDevice = DaemonAnalytikaDevice();
+  /// await Analytika.initialize();
+  /// Analytika.defaultDevice = const AnalytikaDeviceSource.none();
+  /// ```
   static AnalytikaDeviceSource defaultDevice = const AnalytikaDeviceSource.none();
 
   const Analytika._();
