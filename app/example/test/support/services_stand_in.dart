@@ -38,10 +38,11 @@ final class ServicesStandIn {
   ServicesStandIn._({required this._daos, required this._feed, required this._time, required this._session});
 
   static Future<ServicesStandIn> start() async {
-    final daos = await AnalytikaDaos.inMemory();
+    final daos = AnalytikaDaos();
+    await daos.initialize(isInMemory: true);
     final feed = AnalytikaFeed();
     final time = MonotonicClock();
-    AnalytikaLink.open(
+    AnalytikaLink.initialize(
       records: DaoScreenRecords(daos: daos, feed: feed, context: () => const AnalytikaContext()),
       time: time,
       isForeground: true,
@@ -55,7 +56,7 @@ final class ServicesStandIn {
       context: daos.contexts.rowOf(const AnalytikaContext()),
     );
     AnalytikaLink.startSession(
-      LiveSession(id: session, startedAt: now, isLaunch: true, isForeground: true),
+      session: LiveSession(id: session, startedAt: now, isLaunch: true, isForeground: true),
       arrival: ScreenArrival.push,
       now: now,
     );
@@ -65,23 +66,23 @@ final class ServicesStandIn {
 
   List<VisitRow> visits() {
     AnalytikaLink.flush();
-    return _daos.visits.ofSession(_session);
+    return _daos.visits.session(_session).get();
   }
 
-  List<String> screens() => [for (final visit in visits()) visit.screen.value];
+  List<String> screens() => visits().map((visit) => visit.screen.value).toList();
 
-  List<InteractionLine> interactions() => _daos.interactions.linesOf(_session);
+  List<InteractionLine> interactions() => _daos.interactions.session(_session).lines();
 
   List<String> labelsOf(InteractionKind kind) => [
     for (final line in interactions())
       if (line.kind == kind) line.fullTarget.label,
   ];
 
-  void stop() {
+  Future<void> stop() async {
     AnalytikaLink.stop();
     AnalytikaLink.endSession(exit: ScreenExit.sessionEnd, at: _time.now());
-    AnalytikaLink.close();
+    AnalytikaLink.dispose();
     _feed.close();
-    _daos.close();
+    await _daos.dispose();
   }
 }

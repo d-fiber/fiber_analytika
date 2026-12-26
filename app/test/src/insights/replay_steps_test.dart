@@ -42,7 +42,7 @@ void _drawFrame() {
 
 /// The depths of the scroll steps written to the replay of the session.
 List<int?> _scrollSteps() => [
-  for (final row in recordingDaos.insights.replayOf(currentSession()))
+  for (final row in recordingDaos.insights.replay(currentSession()).get())
     if (row.kind == ReplayKind.scroll) row.amount,
 ];
 
@@ -54,7 +54,7 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/');
+      show('/');
 
       // Act
       for (final depth in [5, 12, 18, 40, 20, 100]) {

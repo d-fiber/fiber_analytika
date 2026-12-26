@@ -59,7 +59,7 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/');
+      show('/');
 
       // Act
       addFrameTimingsForTest(_smooth(count: SlowScreen.stableFrames, first: const Duration(milliseconds: 50)));
@@ -74,7 +74,7 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/');
+      show('/');
 
       // Act
       addFrameTimingsForTest(_smooth(count: SlowScreen.stableFrames - 1));
@@ -89,7 +89,7 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/');
+      show('/');
 
       // Act
       addFrameTimingsForTest([
@@ -108,7 +108,7 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/');
+      show('/');
 
       // Act
       addFrameTimingsForTest([
@@ -129,14 +129,14 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/still');
+      show('/still');
       addFrameTimingsForTest([
         _janky(const Duration(milliseconds: 20)),
         ..._smooth(count: 3, first: const Duration(milliseconds: 120)),
       ]);
 
       // Act
-      show(screen: '/next');
+      show('/next');
 
       // Assert
       final still = recordingDaos.insights.slowScreens().firstWhere(
@@ -151,11 +151,11 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/heavy');
+      show('/heavy');
       addFrameTimingsForTest([_janky(const Duration(milliseconds: 10))]);
 
       // Act
-      show(screen: '/next');
+      show('/next');
 
       // Assert
       final heavy = recordingDaos.insights.slowScreens().firstWhere(
@@ -172,15 +172,15 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/fast');
+      show('/fast');
       addFrameTimingsForTest(_smooth(count: SlowScreen.stableFrames));
-      show(screen: '/slow');
+      show('/slow');
       addFrameTimingsForTest(_smooth(count: SlowScreen.stableFrames, first: const Duration(milliseconds: 900)));
-      show(screen: '/fast');
+      show('/fast');
       addFrameTimingsForTest(_smooth(count: SlowScreen.stableFrames, first: const Duration(milliseconds: 100)));
 
       // Act
-      show(screen: '/none');
+      show('/none');
 
       // Assert
       final screens = recordingDaos.insights.slowScreens();
@@ -210,7 +210,7 @@ void main() {
     body: () async {
       // Arrange
       await launch();
-      show(screen: '/');
+      show('/');
       AnalytikaRecording.isRecordingFrames = false;
 
       // Act

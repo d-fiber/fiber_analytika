@@ -78,9 +78,7 @@ final class LiveSections {
     final seen = <LiveSection>[];
     for (final section in _sections.values) {
       final since = section.visibleSince;
-      if (section.seenAt != null || since == null || now - since < seenAfter) {
-        continue;
-      }
+      if (section.seenAt != null || since == null || now - since < seenAfter) continue;
       section
         ..seenAt = since + seenAfter
         ..order = ++_seenCount;
@@ -105,7 +103,7 @@ final class LiveSections {
   }
 
   /// Hides every section at [now], as when the screen stops being visible.
-  void hideAll(Duration now) {
+  void hide(Duration now) {
     for (final section in _sections.values) {
       section.hide(now);
     }

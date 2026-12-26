@@ -38,9 +38,9 @@ import 'package:meta/meta.dart';
 /// runs.
 @internal
 final class CaptureRunner {
-  const CaptureRunner._();
-
   static PointerCapture? _capture;
+
+  const CaptureRunner._();
 
   /// Starts recording everything. Does nothing while it runs.
   static void start() {

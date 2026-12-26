@@ -184,9 +184,7 @@ int _formFieldAbove({required List<Element> path, required int from}) {
 AnalytikaTarget? _trackedIn(List<Element> path) {
   for (var i = path.length - 1; i >= 0; i--) {
     final widget = path[i].widget;
-    if (widget is Tracked) {
-      return AnalytikaTarget(label: widget.id.name, source: TargetSource.id);
-    }
+    if (widget is Tracked) return AnalytikaTarget(label: widget.id.name, source: TargetSource.id);
   }
   return null;
 }
@@ -229,9 +227,7 @@ AnalytikaTarget? _semanticsIn({required List<Element> path, required int top}) {
 }
 
 _PressReaction _reactionOf(Widget widget) {
-  if (widget is Slider || widget is RangeSlider || widget is CupertinoSlider) {
-    return _PressReaction.tap;
-  }
+  if (widget is Slider || widget is RangeSlider || widget is CupertinoSlider) return _PressReaction.tap;
   if (widget is! RawGestureDetector) return _PressReaction.none;
   var reaction = _PressReaction.none;
   for (final type in widget.gestures.keys) {

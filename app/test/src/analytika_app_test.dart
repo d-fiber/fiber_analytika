@@ -90,7 +90,7 @@ void main() {
           routes: {
             '/': (context) =>
                 ElevatedButton(onPressed: () => Navigator.of(context).pushNamed('/cart'), child: const Text('Cart')),
-            '/cart': (context) =>
+            '/cart': (_) =>
                 ListView(children: [for (var i = 0; i < 30; i++) SizedBox(height: 80, child: Text('Item $i'))]),
           },
         ),
@@ -110,7 +110,7 @@ void main() {
     // Assert
     expect(tester.takeException(), isNull);
     expect(AnalytikaApp.isRunning.value, isTrue);
-    expect(AnalytikaLink.isOpen, isFalse);
+    expect(AnalytikaLink.isInitialized.value, isFalse);
     expect(AnalytikaLink.session, isNull);
     expect(AnalytikaLink.visitId, isNull);
   });

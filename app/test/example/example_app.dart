@@ -49,9 +49,6 @@ final class ExampleApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'analytika example',
     navigatorObservers: [_observer],
-    routes: {
-      HomeScreen.routeName: (context) => const HomeScreen(),
-      DetailsScreen.routeName: (context) => const DetailsScreen(),
-    },
+    routes: {HomeScreen.routeName: (_) => const HomeScreen(), DetailsScreen.routeName: (_) => const DetailsScreen()},
   );
 }

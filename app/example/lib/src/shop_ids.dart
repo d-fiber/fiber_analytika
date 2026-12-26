@@ -31,12 +31,8 @@ import 'package:fiber_app_analytika/fiber_app_analytika.dart';
 
 abstract final class ShopIds {
   static const AnalytikaId addToCart = AnalytikaId('add_to_cart');
-
   static const AnalytikaId openCart = AnalytikaId('open_cart');
-
   static const AnalytikaId checkout = AnalytikaId('checkout');
-
   static const AnalytikaId email = AnalytikaId('email');
-
   static const AnalytikaId pay = AnalytikaId('pay');
 }

@@ -667,7 +667,7 @@ void main() {
   group('start and stop', () {
     testScenario(
       description: 'stopping before starting, and twice, does nothing',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         AnalytikaApp.stop();
 
