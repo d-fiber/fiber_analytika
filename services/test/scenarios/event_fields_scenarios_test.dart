@@ -36,13 +36,13 @@ import '../support/scenario_harness.dart';
 
 const AnalytikaEventName _measured = AnalytikaEventName('measured');
 
-RecordedEvent _single() => Analytika.events.named(_measured).value.single;
+RecordedEvent _single() => Analytika.events.name(_measured).value.single;
 
 void main() {
   group('fields', () {
     testScenario(
       description: 'a NaN or infinite field is recorded as null, not as text',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         const track = SampleTrack(_measured);
 
@@ -61,7 +61,7 @@ void main() {
 
     testScenario(
       description: 'a NaN inside a list or an object of a field is recorded as null',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         const track = SampleTrack(_measured);
 
@@ -81,7 +81,7 @@ void main() {
 
     testScenario(
       description: 'a map changed after its event was sent leaves the event as sent',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         final fields = <String, Object?>{'items': 1};
 
@@ -96,7 +96,7 @@ void main() {
 
     testScenario(
       description: 'the fields of an event read back cannot be changed',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         const SampleTrack(_measured)(const <String, Object?>{
           'items': 1,
@@ -122,7 +122,7 @@ void main() {
   group('names and sizes', () {
     testScenario(
       description: 'a blank event name is refused as an empty one is',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         const track = SampleTrack(AnalytikaEventName(' \t '));
 
@@ -136,7 +136,7 @@ void main() {
 
     testScenario(
       description: 'an event name of the longest length is kept, one character more is refused',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         final longest = AnalytikaEventName('n' * AnalytikaTrack.maxNameLength);
         final tooLong = AnalytikaEventName('n' * (AnalytikaTrack.maxNameLength + 1));
@@ -147,13 +147,13 @@ void main() {
 
         // Assert
         expect(sendTooLong, throwsAnalytika(AnalytikaErrorCode.eventTooLarge));
-        expect(Analytika.events.named(longest).count.value, 1);
+        expect(Analytika.events.name(longest).count.value, 1);
       },
     );
 
     testScenario(
       description: 'fields over the size limit are refused, and nothing is written',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         final fields = <String, Object?>{'text': 'x' * AnalytikaTrack.maxFieldsBytes};
 
@@ -162,13 +162,13 @@ void main() {
 
         // Assert
         expect(send, throwsAnalytika(AnalytikaErrorCode.eventTooLarge));
-        expect(Analytika.events.named(_measured).count.value, 0);
+        expect(Analytika.events.name(_measured).count.value, 0);
       },
     );
 
     testScenario(
       description: 'fields just under the size limit are kept',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         final fields = <String, Object?>{'text': 'x' * (AnalytikaTrack.maxFieldsBytes - 20)};
 
@@ -176,7 +176,7 @@ void main() {
         const SampleTrack(_measured)(fields);
 
         // Assert
-        expect(Analytika.events.named(_measured).count.value, 1);
+        expect(Analytika.events.name(_measured).count.value, 1);
       },
     );
   });

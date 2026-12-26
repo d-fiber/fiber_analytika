@@ -83,7 +83,7 @@ void main() {
     for (final within in const [Duration.zero, Duration(minutes: -1)]) {
       testScenario(
         description: 'a funnel with a window of $within is refused',
-        body: (tester) async {
+        body: (_) async {
           // Arrange
           final funnel = _checkout(within);
 

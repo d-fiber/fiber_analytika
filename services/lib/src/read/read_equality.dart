@@ -49,9 +49,7 @@ final class ReadEqualities {
     if (identical(previous, next)) return true;
     if (previous.length != next.length) return false;
     for (var i = 0; i < previous.length; i++) {
-      if (!jsonEquals(a: toJson(previous[i]), b: toJson(next[i]))) {
-        return false;
-      }
+      if (!jsonEquals(a: toJson(previous[i]), b: toJson(next[i]))) return false;
     }
     return true;
   };
@@ -68,9 +66,7 @@ final class ReadEqualities {
     if (a is Map<String, Object?> && b is Map<String, Object?>) {
       if (a.length != b.length) return false;
       for (final entry in a.entries) {
-        if (!b.containsKey(entry.key) || !jsonEquals(a: entry.value, b: b[entry.key])) {
-          return false;
-        }
+        if (!b.containsKey(entry.key) || !jsonEquals(a: entry.value, b: b[entry.key])) return false;
       }
       return true;
     }

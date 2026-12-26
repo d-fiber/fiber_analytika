@@ -85,8 +85,8 @@ final class TapHeatmap with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('taps', taps)
-    ..value('deadTaps', deadTaps)
-    ..value('rageTaps', rageTaps);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'taps', value: taps)
+    ..value(name: 'deadTaps', value: deadTaps)
+    ..value(name: 'rageTaps', value: rageTaps);
 }

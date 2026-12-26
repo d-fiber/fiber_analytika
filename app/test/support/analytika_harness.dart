@@ -52,20 +52,18 @@ void testAnalytika({
   required Future<void> Function(WidgetTester tester) body,
   bool isSessionStarted = true,
   RageTapOptions? rageTaps,
-}) {
-  testWidgets(description, (tester) async {
-    await startRecordingForTest(isSessionStarted: isSessionStarted);
-    AnalytikaAppState.rageTaps = rageTaps ?? const RageTapOptions();
-    AnalytikaApp.start();
-    try {
-      await body(tester);
-    } finally {
-      AnalytikaApp.stop();
-      AnalytikaAppState.rageTaps = const RageTapOptions();
-      await stopRecordingForTest();
-    }
-  });
-}
+}) => testWidgets(description, (tester) async {
+  await startRecordingForTest(isSessionStarted: isSessionStarted);
+  AnalytikaAppState.rageTaps = rageTaps ?? const RageTapOptions();
+  AnalytikaApp.start();
+  try {
+    await body(tester);
+  } finally {
+    AnalytikaApp.stop();
+    AnalytikaAppState.rageTaps = const RageTapOptions();
+    await stopRecordingForTest();
+  }
+});
 
 /// The interactions of the session being recorded, in their order.
 List<AnalytikaInteraction> currentInteractions() => recordedInteractions();

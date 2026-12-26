@@ -73,9 +73,7 @@ final class ScrollFollower {
       final element = path[i];
       if (element is! StatefulElement) continue;
       final state = element.state;
-      if (state is ScrollableState && state.position.axis == Axis.vertical) {
-        return state.position;
-      }
+      if (state is ScrollableState && state.position.axis == Axis.vertical) return state.position;
     }
     return null;
   }

@@ -57,7 +57,7 @@ void stopCapturingTracksForTest() => TrackCapture.instance.stop();
 ///   const PaymentSucceededSent(amountCents: 1200, method: PaymentMethod.card),
 /// ]);
 /// ```
-extension AnalytikaTrackTesting<T extends AnalytikaSent> on AnalytikaTrack<T> {
+extension AnalytikaTrackTestingExtension<T extends AnalytikaSent> on AnalytikaTrack<T> {
   /// The values the event was sent with since `captureTracksForTest`, oldest
   /// first, without reading the database.
   ///

@@ -57,7 +57,7 @@ final class FunnelQueries {
     }
     return FunnelReport(
       funnel: funnel,
-      sessions: _daos.sessions.count(),
+      sessions: _daos.sessions.all.count(),
       steps: [
         for (var i = 0; i < steps.length; i++)
           FunnelStepReport(

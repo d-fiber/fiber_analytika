@@ -1,3 +1,31 @@
+## 6.0.0
+
+### Breaking changes
+
+* The books name their selections after what they take, as the other Fiber packages do. Migration: replace each call by the line of its row below.
+
+  | Removed | Replacement |
+  | --- | --- |
+  | `Analytika.events.named(name)` | `Analytika.events.name(name)` |
+  | `Analytika.events.ofSession(session)` | `Analytika.events.session(session)` |
+  | `Analytika.interactions.ofSession(session)` | `Analytika.interactions.session(session)` |
+  | `Analytika.runs.byId(id)` | `Analytika.runs.key(id)` |
+  | `Analytika.screens.of(screen)` | `Analytika.screens.key(screen)` |
+  | `Analytika.sessions.byId(id)` | `Analytika.sessions.key(id)` |
+  | `Analytika.sessions.clear()` | `Analytika.sessions.all.delete()` |
+  | `Analytika.sessions.clearBefore(cutoff)` | `Analytika.sessions.before(cutoff).delete()` |
+  | `AnalytikaTrack.send(sent, fields:)` | `send(sent: sent, fields:)` |
+  | `AnalytikaMemoryReading(totalBytes:)` | `AnalytikaMemoryReading(totalBytes)` |
+  | `AnalytikaRegionReading(timeZoneId:)` | `AnalytikaRegionReading(timeZoneId)` |
+  | extension `AnalytikaTrackTesting` | `AnalytikaTrackTestingExtension` |
+
+* `Analytika.sessions.all` and `Analytika.sessions.before(cutoff)` give a `SessionSelection`, a read of the sessions whose `delete()` deletes them but the current one.
+* The analytics no longer write to the console: an event dropped because its fields hold themselves is reported as a `DroppedEvent`, a retention cut down to `AnalytikaOptions.maxRetentionDays` as a `CappedRetention`, and a failed write as a `WriteFailure`, all to `AnalytikaIssues.stream`. Migration: listen to `AnalytikaIssues.stream` to keep seeing them.
+
+### Changes
+
+* Requires `fiber_analytika` 3.0.0, `fiber_database` 3.1.0, `fiber_observable` 4.0.0 and `fiber_parity` 3.0.0 or later, their latest versions.
+
 ## 5.0.0
 
 ### Breaking changes

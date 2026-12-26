@@ -45,10 +45,10 @@ import '../support/sample_events.dart';
 List<DateTime> sessionStartsOn(Directory folder) {
   final database = sqlite3.open(p.join(folder.path, 'app.sqlite'));
   try {
-    return [
-      for (final row in database.select('SELECT started_at FROM analytika_sessions'))
-        DateTime.fromMicrosecondsSinceEpoch(row['started_at'] as int, isUtc: true),
-    ];
+    return database
+        .select('SELECT started_at FROM analytika_sessions')
+        .map((row) => DateTime.fromMicrosecondsSinceEpoch(row['started_at'] as int, isUtc: true))
+        .toList();
   } finally {
     database.close();
   }
@@ -58,15 +58,14 @@ void main() {
   late FakeClock time;
   late Directory folder;
 
-  Future<void> launch() => withClock(time.clock, () {
-    return startAnalytikaForTest(database: sqlite3.open(p.join(folder.path, 'app.sqlite')));
-  });
+  Future<void> launch() =>
+      withClock(time.clock, () => startAnalytikaForTest(database: sqlite3.open(p.join(folder.path, 'app.sqlite'))));
 
   Future<void> stop() => withClock(time.clock, Analytika.dispose);
 
   T at<T>(T Function() body) => withClock(time.clock, body);
 
-  List<DateTime> sessionStarts() => at(() => [for (final session in Analytika.sessions.all.value) session.startedAt]);
+  List<DateTime> sessionStarts() => at(() => Analytika.sessions.all.value.map((session) => session.startedAt).toList());
 
   void lifecycle(List<AppLifecycleState> states) =>
       at(() => states.forEach(TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged));
@@ -156,7 +155,7 @@ void main() {
       lifecycle([AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]);
 
       // Assert
-      expect(at(() => Analytika.events.named(ProductAdded.eventName).count.value), 1);
+      expect(at(() => Analytika.events.name(ProductAdded.eventName).count.value), 1);
     });
 
     test('the times written after it follow the clock again', () async {
@@ -170,7 +169,7 @@ void main() {
       at(() => trackEvent(const ProductAdded()));
 
       // Assert
-      final tracked = at(() => Analytika.events.named(ProductAdded.eventName).value.single.at);
+      final tracked = at(() => Analytika.events.name(ProductAdded.eventName).value.single.at);
       expect(tracked, DateTime.utc(2026, 3, 1, 10, 5));
     });
 

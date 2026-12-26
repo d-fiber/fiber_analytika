@@ -79,7 +79,7 @@ final class JourneyQuery with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('length', length)
-    ..value('from', from)
-    ..value('limit', limit);
+    ..value(name: 'length', value: length)
+    ..value(name: 'from', value: from)
+    ..value(name: 'limit', value: limit);
 }

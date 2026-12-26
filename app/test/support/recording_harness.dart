@@ -63,11 +63,12 @@ AnalytikaDaos get recordingDaos => _daos ?? (throw StateError('Not recording.'))
 /// await stopRecordingForTest();
 /// ```
 ///
-/// It opens [database], a new one in memory by default, and starts a
+/// It sets up [database], a new one in memory by default, and starts a
 /// session unless [isSessionStarted] is `false`.
 Future<void> startRecordingForTest({Database? database, bool isSessionStarted = true}) async {
   final opened = database ?? sqlite3.openInMemory();
-  final daos = await AnalytikaDaos.open(database: opened);
+  final daos = AnalytikaDaos();
+  await daos.initialize(database: opened);
   final feed = AnalytikaFeed();
   final time = MonotonicClock();
   _database = opened;
@@ -76,7 +77,7 @@ Future<void> startRecordingForTest({Database? database, bool isSessionStarted = 
   _time = time;
   _sessions = 0;
   _lifecycle = _Lifecycle()..start();
-  AnalytikaLink.open(
+  AnalytikaLink.initialize(
     records: DaoScreenRecords(daos: daos, feed: feed, context: () => const AnalytikaContext()),
     time: time,
     isForeground: true,
@@ -101,7 +102,7 @@ void startTestSession({ScreenArrival arrival = ScreenArrival.resume}) {
     context: daos.contexts.rowOf(const AnalytikaContext()),
   );
   AnalytikaLink.startSession(
-    LiveSession(id: id, startedAt: now, isLaunch: number == 1, isForeground: AnalytikaLink.isForeground),
+    session: LiveSession(id: id, startedAt: now, isLaunch: number == 1, isForeground: AnalytikaLink.isForeground),
     arrival: arrival,
     now: now,
   );
@@ -120,22 +121,22 @@ void endTestSession({ScreenExit exit = ScreenExit.sessionEnd}) {
 
 /// Ends the session, as `Analytika.dispose()` does, and closes the
 /// database.
-Future<void> stopRecordingForTest() async => _close(isEnding: true);
+Future<void> stopRecordingForTest() => _close(true);
 
 /// Closes the database without ending anything, as the system does when it
 /// kills the app.
-Future<void> abandonRecordingForTest() async => _close(isEnding: false);
+Future<void> abandonRecordingForTest() => _close(false);
 
-Future<void> _close({required bool isEnding}) async {
+Future<void> _close(bool isEnding) async {
   if (_daos == null) return;
   AnalytikaLink.stop();
   if (isEnding) {
     endTestSession();
   }
-  AnalytikaLink.close();
+  AnalytikaLink.dispose();
   _lifecycle?.stop();
   _feed?.close();
-  _daos?.close();
+  await _daos?.dispose();
   _daos = null;
   _feed = null;
   _time = null;
@@ -149,13 +150,13 @@ SessionId currentSession() => AnalytikaLink.session?.id ?? (throw StateError('No
 SessionId latestSession() => recordingDaos.sessions.latestFirst(limit: 1).first.id;
 
 /// How many sessions were written.
-int recordedSessionCount() => recordingDaos.sessions.count();
+int recordedSessionCount() => recordingDaos.sessions.all.count();
 
 /// The rows of [table], each a map of its columns.
-List<Map<String, Object?>> rawRows(String table) => [
-  for (final row in recordingDatabase.select('SELECT * FROM $table'))
-    {for (final column in row.keys) column: row[column]},
-];
+List<Map<String, Object?>> rawRows(String table) => recordingDatabase
+    .select('SELECT * FROM $table')
+    .map((row) => {for (final column in row.keys) column: row[column]})
+    .toList();
 
 /// Follows the state of the app as the services do: the visit on top
 /// stops counting in the background, and is written as the app leaves.
@@ -198,13 +199,13 @@ String everythingRecorded() {
     "SELECT name FROM sqlite_master WHERE type = 'table' "
     "AND name LIKE 'analytika_%'",
   );
-  return [for (final table in tables) rawRows(table['name'] as String).toString()].join('\n');
+  return tables.map((table) => rawRows(table['name'] as String).toString()).toList().join('\n');
 }
 
 /// [read] of the rows now, then again each time the screens write to the
 /// visits, without repeating a value, as the reads of the services follow
 /// what the app writes.
-Stream<T> watchRecorded<T>(T Function() read) {
+Stream<T> streamRecorded<T>(T Function() read) {
   final feed = _feed ?? (throw StateError('Not recording.'));
   late final StreamController<T> controller;
   var isSet = false;

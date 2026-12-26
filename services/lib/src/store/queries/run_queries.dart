@@ -46,17 +46,17 @@ final class RunQueries {
   RunQueries(AnalytikaDaos daos) : _dao = daos.runs;
 
   /// The runs kept, the latest first.
-  List<AnalytikaRun> all() => [for (final row in _dao.latestFirst()) _runOf(row)];
+  List<AnalytikaRun> all() => _dao.latestFirst().map(_runOf).toList();
 
   /// The run [id], `null` when no run has it.
-  AnalytikaRun? byId(AnalytikaRunId id) => switch (_dao.find(id)) {
+  AnalytikaRun? byId(AnalytikaRunId id) => switch (_dao.key(id).get()) {
     final row? => _runOf(row),
     null => null,
   };
 
   /// The changes of the run [id], in their order.
   List<RunChange> timeline(AnalytikaRunId id) => [
-    for (final row in _dao.changesOf(id))
+    for (final row in _dao.key(id).changes())
       if (RunChange.fromStored(kind: row.kind, value: row.value, at: row.at) case final change?) change,
   ];
 

@@ -38,7 +38,7 @@ void main() {
   group('interactions with a count', () {
     testScenario(
       description: 'a search with a negative length or count is not recorded',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         final before = latestInteractions().length;
 
@@ -53,7 +53,7 @@ void main() {
 
     testScenario(
       description: 'an empty search with no result is recorded',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         final before = latestInteractions().length;
 
@@ -67,7 +67,7 @@ void main() {
 
     testScenario(
       description: 'a tab change to a negative index is not recorded, to the first tab it is',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         final before = latestInteractions().length;
 

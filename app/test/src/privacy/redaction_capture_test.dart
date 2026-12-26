@@ -46,7 +46,7 @@ Widget _routes() => trackedApp(
   ),
 );
 
-Widget _button({required Key key}) => trackedApp(
+Widget _button(Key key) => trackedApp(
   home: Scaffold(
     body: Center(
       child: ElevatedButton(key: key, onPressed: () {}, child: const Text('Open')),
@@ -54,7 +54,7 @@ Widget _button({required Key key}) => trackedApp(
   ),
 );
 
-List<String> _tapLabels() => [for (final tap in currentInteractions().whereType<TapInteraction>()) tap.target.label];
+List<String> _tapLabels() => currentInteractions().whereType<TapInteraction>().map((tap) => tap.target.label).toList();
 
 void main() {
   tearDown(() {
@@ -81,7 +81,7 @@ void main() {
     description: 'a parameter holding a percent-encoded email address is left out',
     body: (tester) async {
       // Arrange
-      AnalytikaApp.describer = (settings) => const ScreenDescription(
+      AnalytikaApp.describer = (_) => const ScreenDescription(
         name: ScreenName('/users/:email'),
         parameters: [
           ScreenParameter(
@@ -100,7 +100,7 @@ void main() {
 
       // Assert
       final parameters = currentVisits().last.parameters;
-      expect([for (final parameter in parameters) parameter.name.value], ['tab']);
+      expect(parameters.map((parameter) => parameter.name.value).toList(), ['tab']);
     },
   );
 
@@ -108,7 +108,7 @@ void main() {
     description: 'a tap on a widget keyed by an email address is named without it',
     body: (tester) async {
       // Arrange
-      await tester.pumpWidget(_button(key: const ValueKey<String>('jane.doe@example.com')));
+      await tester.pumpWidget(_button(const ValueKey<String>('jane.doe@example.com')));
 
       // Act
       await tester.tap(find.text('Open'));
@@ -148,7 +148,7 @@ void main() {
     body: (tester) async {
       // Arrange
       AnalytikaApp.isRedactingPersonalData = false;
-      await tester.pumpWidget(_button(key: const ValueKey<String>('jane.doe@example.com')));
+      await tester.pumpWidget(_button(const ValueKey<String>('jane.doe@example.com')));
 
       // Act
       await tester.tap(find.text('Open'));

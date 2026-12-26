@@ -41,7 +41,7 @@ const ScreenName homeScreen = ScreenName('/');
 /// [home] in a plain app whose screen is shown to the analytics through
 /// `AnalytikaRecording`, as the observer of the capture shows it, so that
 /// a test of the services records visits without the app package.
-Widget shownApp(Widget home) => _ShownApp(home: home);
+Widget shownApp(Widget home) => _ShownApp(home);
 
 /// Shows [screen] on top, the screen before it ending as [exit].
 void showScreen({
@@ -63,7 +63,7 @@ void recordTap(String label) => AnalytikaState.record(
 final class _ShownApp extends StatefulWidget {
   final Widget home;
 
-  const _ShownApp({required this.home});
+  const _ShownApp(this.home);
 
   @override
   State<_ShownApp> createState() => _ShownAppState();

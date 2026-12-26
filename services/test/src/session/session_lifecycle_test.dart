@@ -34,25 +34,21 @@ import 'package:material_ui/material_ui.dart';
 import '../../support/analytika_harness.dart';
 
 void main() {
-  Future<void> goToBackground(WidgetTester tester) async {
-    tester.binding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
-  }
+  Future<void> goToBackground(WidgetTester tester) async => tester.binding
+    ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+    ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+    ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
 
-  Future<void> comeBack(WidgetTester tester) async {
-    tester.binding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-  }
+  Future<void> comeBack(WidgetTester tester) async => tester.binding
+    ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+    ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+    ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
   testAnalytika(
     description: 'the time in the background is not active time',
     body: (tester) async {
       // Arrange
-      await tester.pumpWidget(trackedApp(home: const Text('Home')));
+      await tester.pumpWidget(trackedApp(const Text('Home')));
       await tester.pump(const Duration(seconds: 10));
       await goToBackground(tester);
       await tester.pump(const Duration(minutes: 5));
@@ -72,7 +68,7 @@ void main() {
     description: 'a return after the session timeout starts a new session',
     body: (tester) async {
       // Arrange
-      await tester.pumpWidget(trackedApp(home: const Text('Home')));
+      await tester.pumpWidget(trackedApp(const Text('Home')));
       await tester.pump(const Duration(seconds: 3));
       await goToBackground(tester);
       await tester.pump(const Duration(minutes: 2));
@@ -99,7 +95,7 @@ void main() {
     description: 'a session started a day after the launch deletes the sessions older than the retention',
     body: (tester) async {
       // Arrange
-      await tester.pumpWidget(trackedApp(home: const Text('Home')));
+      await tester.pumpWidget(trackedApp(const Text('Home')));
       await goToBackground(tester);
       await tester.pump(const Duration(days: 8));
 
@@ -117,7 +113,7 @@ void main() {
     description: 'the launch session gets the time to the first frame',
     body: (tester) async {
       // Arrange
-      final app = trackedApp(home: const Text('Home'));
+      final app = trackedApp(const Text('Home'));
 
       // Act
       await tester.pumpWidget(app);
@@ -136,7 +132,7 @@ void main() {
         ..devicePixelRatio = 2;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(trackedApp(home: const Text('Home')));
+      await tester.pumpWidget(trackedApp(const Text('Home')));
 
       // Act
 

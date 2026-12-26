@@ -70,7 +70,6 @@ abstract base class AnalytikaTrack<T extends AnalytikaSent> {
   /// The most bytes the fields of one event take as UTF-8 JSON: larger
   /// fields are refused with `AnalytikaErrorCode.eventTooLarge`.
   static const int maxFieldsBytes = EventFields.maxBytes;
-
   static const List<AnalytikaTable> _events = [AnalytikaTable.events];
 
   /// The name the event is recorded with, such as `payment_succeeded`.
@@ -125,7 +124,7 @@ abstract base class AnalytikaTrack<T extends AnalytikaSent> {
   /// otherwise it never throws once the analytics run: a write that fails
   /// is dropped.
   @protected
-  void send(T sent, {required Map<String, Object?> fields}) {
+  void send({required T sent, required Map<String, Object?> fields}) {
     TrackCapture.instance.add(name: name, sent: sent);
     AnalytikaState.track(name: name, fields: fields, type: runtimeType);
   }

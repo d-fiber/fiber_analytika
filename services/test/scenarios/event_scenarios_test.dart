@@ -73,7 +73,7 @@ final class _Opaque {
   String toString() => 'opaque';
 }
 
-List<RecordedEvent> _events() => Analytika.events.ofSession(Analytika.sessions.currentId!).value;
+List<RecordedEvent> _events() => Analytika.events.session(Analytika.sessions.currentId!).value;
 
 /// Opens a database file, launches the analytics on it, and returns its
 /// path, so that a later `Analytika.initialize()` replays what was kept.
@@ -89,7 +89,7 @@ Future<void> _launch(String path) => startAnalytikaForTest(database: sqlite3.ope
 void main() {
   testScenario(
     description: 'an event with an empty name is refused with a typed error',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       const event = _FreeEvent(name: AnalytikaEventName(''), fields: {});
 
@@ -104,7 +104,7 @@ void main() {
 
   testScenario(
     description: 'a payload of one megabyte is refused, and nothing is written',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final text = 'x' * (1024 * 1024);
 
@@ -119,7 +119,7 @@ void main() {
 
   testScenario(
     description: 'unicode names and fields come back as they were',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       const name = AnalytikaEventName('panier_payé_🛒_付款');
       const fields = {'note': 'naïve "quoted" \\ \n עברית 😀', 'zero': '\u0000'};
@@ -142,7 +142,7 @@ void main() {
     description:
         'values that are not JSON are written by name, time, '
         'microseconds or text, and a NaN or infinite number as null',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final fields = <String, Object?>{
         'method': PaymentMethod.cash,
@@ -178,7 +178,7 @@ void main() {
 
   testScenario(
     description: 'an event whose fields hold themselves is dropped',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final loop = <Object?>[];
       loop.add(loop);
@@ -195,7 +195,7 @@ void main() {
     description:
         'a thousand events tracked from microtasks are each kept '
         'once, in order',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       final tracks = [for (var i = 0; i < 1000; i++) Future<void>.microtask(() => trackEvent(_Numbered(i)))];
 
@@ -211,7 +211,7 @@ void main() {
 
   testScenario(
     description: 'events tracked in the same microsecond keep their order',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       const events = [_Numbered(0), _Numbered(1), _Numbered(2)];
 
@@ -226,7 +226,7 @@ void main() {
 
   testScenario(
     description: 'an event with no screen on top has no screen',
-    body: (tester) async {
+    body: (_) async {
       // Arrange
       const event = ProductAdded();
 
@@ -264,7 +264,7 @@ void main() {
   });
 
   testWidgets('an event tracked after dispose is written by the next '
-      'initialize', (tester) async {
+      'initialize', (_) async {
     // Arrange
     final folder = Directory.systemTemp.createTempSync('analytika');
     addTearDown(() => folder.deleteSync(recursive: true));
@@ -279,7 +279,7 @@ void main() {
     await Analytika.dispose();
   });
 
-  testWidgets('an event with an empty name is refused before initialize too', (tester) async {
+  testWidgets('an event with an empty name is refused before initialize too', (_) async {
     // Arrange
     const event = _FreeEvent(name: AnalytikaEventName(''), fields: {});
 

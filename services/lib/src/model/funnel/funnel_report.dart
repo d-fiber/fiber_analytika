@@ -48,9 +48,9 @@ final class FunnelReport with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('funnel', funnel)
-    ..value('sessions', sessions)
-    ..value('steps', steps);
+    ..value(name: 'funnel', value: funnel)
+    ..value(name: 'sessions', value: sessions)
+    ..value(name: 'steps', value: steps);
 }
 
 /// How many sessions reached one step of a funnel, and how long they took
@@ -92,10 +92,10 @@ final class FunnelStepReport with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('step', step)
-    ..value('reached', reached)
-    ..value('dropOff', dropOff)
-    ..value('conversion', conversion)
-    ..value('averageTime', averageTime)
-    ..value('medianTime', medianTime);
+    ..value(name: 'step', value: step)
+    ..value(name: 'reached', value: reached)
+    ..value(name: 'dropOff', value: dropOff)
+    ..value(name: 'conversion', value: conversion)
+    ..value(name: 'averageTime', value: averageTime)
+    ..value(name: 'medianTime', value: medianTime);
 }

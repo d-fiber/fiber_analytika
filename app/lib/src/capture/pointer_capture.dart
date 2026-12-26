@@ -92,9 +92,7 @@ final class PointerCapture {
   /// the user.
   OverlayDismissal dismissal() {
     final last = _lastGesture;
-    if (last == null || _clock.elapsed - last.at > gestureWindow) {
-      return OverlayDismissal.other;
-    }
+    if (last == null || _clock.elapsed - last.at > gestureWindow) return OverlayDismissal.other;
     return switch (last.kind) {
       GestureKind.barrierTap => OverlayDismissal.barrierTap,
       GestureKind.drag => OverlayDismissal.swipe,
@@ -123,9 +121,7 @@ final class PointerCapture {
   }
 
   void _onPointerDown({required PointerDownEvent event, required bool isScrollStopped}) {
-    if (event.kind == PointerDeviceKind.mouse && event.buttons != kPrimaryMouseButton) {
-      return;
-    }
+    if (event.kind == PointerDeviceKind.mouse && event.buttons != kPrimaryMouseButton) return;
     _presses[event.pointer] = _Press(
       position: event.position,
       downAt: _clock.elapsed,
@@ -136,7 +132,7 @@ final class PointerCapture {
       if (!isIgnoredPath(hit.path)) {
         _scroll.follow(hit.path);
       }
-      _stops.watch(hit.path);
+      _stops.follow(hit.path);
     }
   }
 
@@ -184,9 +180,7 @@ final class PointerCapture {
   /// [isDouble] is read before, even for a long press, so that the
   /// classifier always sees the previous tap.
   static InteractionKind _kindOf({required TapTarget target, required bool isLong, required bool isDouble}) {
-    if (isLong) {
-      return target.isReactingToLongPress ? InteractionKind.longPress : InteractionKind.deadTap;
-    }
+    if (isLong) return target.isReactingToLongPress ? InteractionKind.longPress : InteractionKind.deadTap;
     if (!target.isInteractive) return InteractionKind.deadTap;
     return isDouble ? InteractionKind.doubleTap : InteractionKind.tap;
   }

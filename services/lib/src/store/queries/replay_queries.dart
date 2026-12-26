@@ -62,7 +62,7 @@ final class ReplayQueries {
   /// most [ReplayEvent.limit] of them followed by a [ReplayTruncated];
   /// empty when no session has this id.
   List<ReplayEvent> replay(SessionId id) {
-    final session = _daos.sessions.find(id);
+    final session = _daos.sessions.key(id).get();
     if (session == null) return const [];
     final steps = <_Step>[
       ..._visitSteps(id),
@@ -74,19 +74,20 @@ final class ReplayQueries {
       steps[i].order = i;
     }
     steps.sort(_Step.compare);
-    if (steps.length <= ReplayEvent.limit) {
-      return List.unmodifiable(steps.map((step) => step.event));
-    }
+    if (steps.length <= ReplayEvent.limit) return List.unmodifiable(steps.map((step) => step.event));
     final kept = steps.take(ReplayEvent.limit).map((step) => step.event);
     return List.unmodifiable([...kept, ReplayTruncated(at: kept.last.at, dropped: steps.length - ReplayEvent.limit)]);
   }
 
   /// The [count] last screens and taps, the oldest first.
   AnalytikaBreadcrumbs breadcrumbs(int count) => AnalytikaBreadcrumbs(
-    screens: [
-      for (final row in _daos.visits.latest(count).reversed)
-        ScreenBreadcrumb(screen: row.screen, openedAt: row.openedAt, closedAt: row.closedAt, exit: row.exit),
-    ],
+    screens: _daos.visits
+        .latest(count)
+        .reversed
+        .map(
+          (row) => ScreenBreadcrumb(screen: row.screen, openedAt: row.openedAt, closedAt: row.closedAt, exit: row.exit),
+        )
+        .toList(),
     taps: [
       for (final line in _daos.interactions.latestTaps(count).reversed)
         if (line.kind.tapKind case final kind?)
@@ -95,7 +96,7 @@ final class ReplayQueries {
   );
 
   Iterable<_Step> _visitSteps(SessionId id) sync* {
-    for (final row in _daos.visits.ofSession(id)) {
+    for (final row in _daos.visits.session(id).get()) {
       yield _Step(
         event: ReplayScreenEntered(at: row.openedAt, screen: row.screen, arrival: row.arrival),
         rank: _Step.enterRank,
@@ -112,7 +113,7 @@ final class ReplayQueries {
   }
 
   Iterable<_Step> _interactionSteps(SessionId id) sync* {
-    for (final row in _daos.interactions.ofKinds(sessionId: id, kinds: _replayedKinds)) {
+    for (final row in _daos.interactions.kinds(session: id, kinds: _replayedKinds).get()) {
       final at = row.at;
       final x = row.x ?? 0;
       final y = row.y ?? 0;
@@ -137,7 +138,7 @@ final class ReplayQueries {
   }
 
   Iterable<_Step> _replaySteps(SessionId id) sync* {
-    for (final row in _daos.insights.replayOf(id)) {
+    for (final row in _daos.insights.replay(id).get()) {
       final name = row.name ?? '';
       final amount = row.amount ?? 0;
       yield _Step(
@@ -152,7 +153,7 @@ final class ReplayQueries {
   }
 
   Iterable<_Step> _lifecycleSteps({required AnalytikaRunId run, required DateTime from, required DateTime? to}) sync* {
-    for (final row in _daos.runs.changesBetween(run: run, kind: _lifecycleKind, from: from, to: to)) {
+    for (final row in _daos.runs.key(run).changes(kind: _lifecycleKind, from: from, to: to)) {
       if (RunChange.fromStored(kind: row.kind, value: row.value, at: row.at) case LifecycleChanged(
         :final isForeground,
       )) {

@@ -62,8 +62,8 @@ final class ScreenBreadcrumb with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('openedAt', openedAt)
-    ..value('closedAt', closedAt)
-    ..value('exit', exit);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'openedAt', value: openedAt)
+    ..value(name: 'closedAt', value: closedAt)
+    ..value(name: 'exit', value: exit);
 }

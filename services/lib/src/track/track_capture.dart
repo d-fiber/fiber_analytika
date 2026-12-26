@@ -40,10 +40,10 @@ final class TrackCapture {
   final Map<AnalytikaEventName, List<AnalytikaSent>> _sent = {};
   bool _isOn = false;
 
-  TrackCapture._();
-
   /// The capture of the app.
   static final TrackCapture instance = TrackCapture._();
+
+  TrackCapture._();
 
   /// Whether what is sent is kept.
   bool get isOn => _isOn;

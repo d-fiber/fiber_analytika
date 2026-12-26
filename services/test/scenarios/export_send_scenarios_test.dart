@@ -69,9 +69,8 @@ List<Object?> _sessionsOf(String json) => _decoded(json)['sessions']! as List<Ob
 
 Object? _idOf(Object? json) => (json! as Map<String, Object?>)['id'];
 
-Future<void> _initialize(AnalytikaSender? sender) async {
-  await startAnalytikaForTest(sender: sender, database: sqlite3.openInMemory());
-}
+Future<void> _initialize(AnalytikaSender? sender) =>
+    startAnalytikaForTest(sender: sender, database: sqlite3.openInMemory());
 
 /// Starts [count] sessions by sending the app to the background past the
 /// session timeout.
@@ -87,7 +86,7 @@ void main() {
   group('export', () {
     testScenario(
       description: 'an export of no session holds no run',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         restartSession();
 
@@ -101,7 +100,7 @@ void main() {
 
     testScenario(
       description: 'an export of the latest session holds only the run of that session',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         restartSession();
         final runs = _decoded(Analytika.share.toJson())['runs']! as List<Object?>;
@@ -118,7 +117,7 @@ void main() {
 
     testScenario(
       description: 'one event whose fields are not JSON does not stop the export',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         trackEvent(const CartPaid(items: 2, method: PaymentMethod.card));
         trackEvent(const ProductAdded());
@@ -196,7 +195,7 @@ void main() {
       description:
           'quotes, backslashes, new lines and emoji survive the '
           'export',
-      body: (tester) async {
+      body: (_) async {
         // Arrange
         const screen = 'he said "hi"\\\n\t😀</script>';
         showScreen(screen: const ScreenName(screen));
@@ -233,7 +232,7 @@ void main() {
       final folder = Directory.systemTemp.createTempSync('analytika');
       addTearDown(() => folder.deleteSync(recursive: true));
       final readOnly = Directory('${folder.path}/missing/deeper');
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, (call) async => readOnly.path);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, (_) async => readOnly.path);
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, null));
       await _initialize(null);
 
@@ -257,7 +256,7 @@ void main() {
       // Arrange
       final folder = Directory.systemTemp.createTempSync('analytika');
       addTearDown(() => folder.deleteSync(recursive: true));
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, (call) async => folder.path);
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, (_) async => folder.path);
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_pathProvider, null));
       await _initialize(null);
       trackEvent(const ProductAdded());
@@ -275,7 +274,7 @@ void main() {
   });
 
   group('send', () {
-    testWidgets('send says why nothing was sent', (tester) async {
+    testWidgets('send says why nothing was sent', (_) async {
       // Arrange
       final before = await Analytika.share.send();
       await startAnalytikaForTest(database: sqlite3.openInMemory());
@@ -290,7 +289,7 @@ void main() {
     });
 
     testWidgets('a failing sender throws a send failure caused by its error, '
-        'and the next send works', (tester) async {
+        'and the next send works', (_) async {
       // Arrange
       final sender = _Sender()..failures = 1;
       await _initialize(sender.send);
@@ -305,11 +304,11 @@ void main() {
       expect((failure! as AnalytikaException).cause, isA<SocketException>());
       expect(result, AnalytikaSendResult.sent);
       expect(sender.sent, hasLength(1));
-      expect(Analytika.events.ofSession(Analytika.sessions.currentId!).value, hasLength(1));
+      expect(Analytika.events.session(Analytika.sessions.currentId!).value, hasLength(1));
       await Analytika.dispose();
     });
 
-    testWidgets('two sends send the same sessions twice', (tester) async {
+    testWidgets('two sends send the same sessions twice', (_) async {
       // Arrange
       final sender = _Sender();
       await _initialize(sender.send);
@@ -345,7 +344,7 @@ void main() {
       expect(sender.sent, hasLength(1));
     });
 
-    testWidgets('a negative count of sessions is refused by send too', (tester) async {
+    testWidgets('a negative count of sessions is refused by send too', (_) async {
       // Arrange
       await _initialize(_Sender().send);
 

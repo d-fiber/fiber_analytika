@@ -65,7 +65,7 @@ final class HeatmapGrid with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('columns', columns)
-    ..value('rows', rows)
-    ..value('counts', counts);
+    ..value(name: 'columns', value: columns)
+    ..value(name: 'rows', value: rows)
+    ..value(name: 'counts', value: counts);
 }

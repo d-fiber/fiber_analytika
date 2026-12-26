@@ -48,20 +48,18 @@ void testExample({
   required String description,
   required Future<void> Function(WidgetTester tester) body,
   bool isSessionStarted = true,
-}) {
-  testWidgets(description, (tester) async {
-    await startRecordingForTest(isSessionStarted: isSessionStarted);
-    AnalytikaApp.start();
-    try {
-      await tester.pumpWidget(AnalytikaRoot(child: ExampleApp()));
-      await tester.pumpAndSettle();
-      await body(tester);
-    } finally {
-      AnalytikaApp.stop();
-      await stopRecordingForTest();
-    }
-  });
-}
+}) => testWidgets(description, (tester) async {
+  await startRecordingForTest(isSessionStarted: isSessionStarted);
+  AnalytikaApp.start();
+  try {
+    await tester.pumpWidget(AnalytikaRoot(child: ExampleApp()));
+    await tester.pumpAndSettle();
+    await body(tester);
+  } finally {
+    AnalytikaApp.stop();
+    await stopRecordingForTest();
+  }
+});
 
 void main() {
   testExample(

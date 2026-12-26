@@ -46,8 +46,6 @@ import 'package:meta/meta.dart';
 /// capture.
 @internal
 final class ScreenState {
-  const ScreenState._();
-
   static final _Port _port = _Port();
   static final PendingCaptures<_PendingInteraction> _pending = PendingCaptures(AnalytikaLink.pendingLimit);
   static ShownScreen? _screen;
@@ -56,6 +54,8 @@ final class ScreenState {
   static bool _isRecordingFrames = true;
   static VisitRecorder? _visits;
   static bool _isLive = false;
+
+  const ScreenState._();
 
   /// Attaches the screens to `AnalytikaLink`, at once when the services
   /// already opened.
@@ -95,9 +95,7 @@ final class ScreenState {
     _pendingScroll = null;
     final visits = live;
     final time = AnalytikaLink.time;
-    if (visits == null || time == null || AnalytikaLink.session == null) {
-      return;
-    }
+    if (visits == null || time == null || AnalytikaLink.session == null) return;
     final now = time.now();
     visits.close(exit: exit, at: now);
     _openVisitOfScreen(arrival: arrival, now: now);
@@ -197,7 +195,7 @@ final class _Port implements AnalytikaScreenPort {
   void foreground(bool isForeground) => ScreenState._visits?.foreground(isForeground);
 
   @override
-  void flush({required bool isNotifying}) => guardWrite(
+  void flush(bool isNotifying) => guardWrite(
     action: 'write the visit',
     write: () => ScreenState._visits?.write(isNotifying: isNotifying),
   );

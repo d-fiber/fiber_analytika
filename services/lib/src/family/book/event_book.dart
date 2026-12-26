@@ -47,7 +47,7 @@ import 'package:meta/meta.dart';
 ///
 /// ```dart
 /// final latest = Analytika.events.latest(20).value;
-/// Analytika.events.named(const AnalytikaEventName('payment_succeeded')).count.stream.listen(print);
+/// Analytika.events.name(const AnalytikaEventName('payment_succeeded')).count.stream.listen(print);
 /// ```
 ///
 /// The reads give the event tracked last first unless their query says
@@ -71,10 +71,10 @@ final class EventBook {
   EventSelection latest(int count) => where(EventQuery(limit: count));
 
   /// The events of [name].
-  EventSelection named(AnalytikaEventName name) => where(EventQuery(names: {name}));
+  EventSelection name(AnalytikaEventName name) => where(EventQuery(names: {name}));
 
   /// The events of the session [session], in the order it tracked them.
-  EventSelection ofSession(SessionId session) => where(EventQuery(session: session, order: EventOrder.oldestFirst));
+  EventSelection session(SessionId session) => where(EventQuery(session: session, order: EventOrder.oldestFirst));
 
   /// The events tracked from [start], included, to [end], excluded.
   ///
@@ -115,9 +115,7 @@ final class EventBook {
     final read = readAnalytika(
       read: (queries) => queries.events.where(query: request.query, after: request.after, limit: size + 1),
     );
-    if (read.length <= size) {
-      return EventPage(events: List<RecordedEvent>.unmodifiable(read));
-    }
+    if (read.length <= size) return EventPage(events: List<RecordedEvent>.unmodifiable(read));
     final events = List<RecordedEvent>.unmodifiable(read.take(size));
     return EventPage(
       events: events,

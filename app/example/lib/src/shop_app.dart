@@ -42,10 +42,7 @@ final class ShopApp extends StatelessWidget {
     child: MaterialApp(
       title: 'Shop',
       navigatorObservers: [_observer],
-      routes: {
-        CatalogScreen.routeName: (context) => const CatalogScreen(),
-        CartScreen.routeName: (context) => const CartScreen(),
-      },
+      routes: {CatalogScreen.routeName: (_) => const CatalogScreen(), CartScreen.routeName: (_) => const CartScreen()},
     ),
   );
 }

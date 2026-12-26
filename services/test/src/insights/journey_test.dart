@@ -35,9 +35,8 @@ import '../../support/insight_harness.dart';
 import '../../support/read_harness.dart' show Heard, settle;
 
 /// The steps of [journeys], each joined by `>`.
-List<String> _paths(List<Journey> journeys) => [
-  for (final journey in journeys) journey.steps.map((step) => step.value).join('>'),
-];
+List<String> _paths(List<Journey> journeys) =>
+    journeys.map((journey) => journey.steps.map((step) => step.value).join('>')).toList();
 
 /// Three sessions: two through the list to an item, one to the search.
 void _threeSessions() {

@@ -242,14 +242,14 @@ final class OtherInteraction extends AnalytikaInteraction {
 List<ScreenVisit> recordedVisits([SessionId? session]) {
   AnalytikaLink.flush();
   final daos = recordingDaos;
-  final rows = daos.visits.ofSession(session ?? currentSession());
-  final ids = [for (final row in rows) row.id];
+  final rows = daos.visits.session(session ?? currentSession()).get();
+  final ids = rows.map((row) => row.id).toList();
   final scrolls = <VisitId, List<ScrollDepth>>{};
-  for (final row in daos.visits.scrollsOf(ids)) {
+  for (final row in daos.visits.keys(ids).scrolls()) {
     (scrolls[row.visitId] ??= []).add(ScrollDepth(scrollable: row.scrollable, percent: row.maxPercent));
   }
   final sections = <VisitId, List<SectionVisit>>{};
-  for (final row in daos.visits.sectionsOf(ids)) {
+  for (final row in daos.visits.keys(ids).sections()) {
     (sections[row.visitId] ??= []).add(
       SectionVisit(
         section: row.name,
@@ -260,10 +260,11 @@ List<ScreenVisit> recordedVisits([SessionId? session]) {
       ),
     );
   }
-  return [
-    for (final row in rows)
-      ScreenVisit._(row: row, scrolls: scrolls[row.id] ?? const [], sections: sections[row.id] ?? const []),
-  ];
+  return rows
+      .map(
+        (row) => ScreenVisit._(row: row, scrolls: scrolls[row.id] ?? const [], sections: sections[row.id] ?? const []),
+      )
+      .toList();
 }
 
 /// The visit on top as it is now, `null` while none is recorded.
@@ -281,9 +282,8 @@ ScreenVisit currentVisit() {
 
 /// The interactions of [session], the session being recorded by default,
 /// in their order.
-List<AnalytikaInteraction> recordedInteractions([SessionId? session]) => [
-  for (final line in recordingDaos.interactions.linesOf(session ?? currentSession())) _interactionOf(line),
-];
+List<AnalytikaInteraction> recordedInteractions([SessionId? session]) =>
+    recordingDaos.interactions.session(session ?? currentSession()).lines().map(_interactionOf).toList();
 
 AnalytikaInteraction _interactionOf(InteractionLine line) {
   final at = line.at;

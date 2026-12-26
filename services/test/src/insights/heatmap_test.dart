@@ -158,7 +158,7 @@ void main() {
       show(screen: '/');
 
       // Act
-      Analytika.sessions.clear();
+      Analytika.sessions.all.delete();
       tap();
 
       // Assert

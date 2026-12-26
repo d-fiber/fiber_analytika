@@ -73,12 +73,12 @@ final class SettingsWriter {
   }
 
   void _save({required AnalytikaSetting key, required String value}) {
-    _daos.settings.save(key: key, value: value);
+    _daos.settings.key(key).save(value);
     _feed.changed(AnalytikaTable.settings);
   }
 
   void _saveOnce({required AnalytikaSetting key, required String value}) {
-    if (_daos.settings.saveOnce(key: key, value: value)) {
+    if (_daos.settings.key(key).insert(value)) {
       _feed.changed(AnalytikaTable.settings);
     }
   }

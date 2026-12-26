@@ -66,10 +66,10 @@ final class IndicatorQueries {
     );
   }
 
-  int _activeDays() => {for (final startedAt in _daos.sessions.startTimes()) calendarDayOf(startedAt)}.length;
+  int _activeDays() => _daos.sessions.startTimes().map(calendarDayOf).toSet().length;
 
   Map<AnalytikaEventName, int> _eventCounts() => {
-    for (final group in _ranked(groups: _daos.events.countsByName(), nameOf: (name) => name.value))
+    for (final group in _ranked(groups: _daos.events.nameCounts(), nameOf: (name) => name.value))
       group.key: group.value,
   };
 
@@ -78,7 +78,7 @@ final class IndicatorQueries {
       if (group.key case final target?) AnalytikaId(target): group.value,
   };
 
-  int _countOf(InteractionKind kind) => _daos.interactions.countOf(kind);
+  int _countOf(InteractionKind kind) => _daos.interactions.kind(kind).count();
 
   /// [groups] the largest count first, then by the name [nameOf] gives.
   static List<Group<K, int>> _ranked<K>({

@@ -60,6 +60,8 @@ export 'package:fiber_analytika/fiber_analytika.dart'
         AnalytikaCpuArchitecture,
         AnalytikaEventName,
         AnalytikaId,
+        AnalytikaIssue,
+        AnalytikaIssues,
         AnalytikaNetworkKind,
         AnalytikaRunEnding,
         AnalytikaRunId,
@@ -91,7 +93,8 @@ export 'package:fiber_analytika/fiber_analytika.dart'
         SessionId,
         SlowScreen,
         TapKind,
-        TargetSource;
+        TargetSource,
+        WriteFailure;
 export 'package:fiber_parity/fiber_parity.dart' show ParityProps;
 export 'package:fiber_services_analytika/src/analytika.dart' show Analytika;
 export 'package:fiber_services_analytika/src/analytika_writer.dart';
@@ -108,6 +111,8 @@ export 'package:fiber_services_analytika/src/context/reading/analytika_region_re
 export 'package:fiber_services_analytika/src/context/reading/analytika_storage_reading.dart';
 export 'package:fiber_services_analytika/src/error/analytika_error_code.dart';
 export 'package:fiber_services_analytika/src/error/analytika_exception.dart';
+export 'package:fiber_services_analytika/src/error/capped_retention.dart';
+export 'package:fiber_services_analytika/src/error/dropped_event.dart';
 export 'package:fiber_services_analytika/src/family/book/breadcrumb_book.dart';
 export 'package:fiber_services_analytika/src/family/book/current_run_observable.dart';
 export 'package:fiber_services_analytika/src/family/book/current_visit_observable.dart';
@@ -158,6 +163,7 @@ export 'package:fiber_services_analytika/src/read/event/event_page_request.dart'
 export 'package:fiber_services_analytika/src/read/event/event_query.dart';
 export 'package:fiber_services_analytika/src/read/event/event_selection.dart';
 export 'package:fiber_services_analytika/src/read/session_query.dart';
+export 'package:fiber_services_analytika/src/read/session_selection.dart';
 export 'package:fiber_services_analytika/src/share/analytika_send_result.dart';
 export 'package:fiber_services_analytika/src/share/analytika_sender.dart';
 export 'package:fiber_services_analytika/src/track/analytika_funnel.dart';

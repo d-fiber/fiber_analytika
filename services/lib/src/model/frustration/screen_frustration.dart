@@ -58,7 +58,7 @@ final class ScreenFrustration with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('visits', visits)
-    ..value('total', total);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'visits', value: visits)
+    ..value(name: 'total', value: total);
 }

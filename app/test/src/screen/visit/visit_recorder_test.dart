@@ -108,7 +108,7 @@ void main() {
 
       // Assert
       expect(visits().visitId, isNot(first));
-      final screens = [for (final visit in recordedVisits()) visit.screen.value];
+      final screens = recordedVisits().map((visit) => visit.screen.value).toList();
       expect(screens, ['/home', '/details']);
     },
   );

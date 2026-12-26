@@ -52,12 +52,12 @@ Widget _buttons() => scenarioApp(
 
 Future<Duration> _timeTaps({required WidgetTester tester, required int count}) async {
   final position = tester.getCenter(find.text('Button 3'));
-  final watch = Stopwatch()..start();
+  final stopwatch = Stopwatch()..start();
   for (var i = 0; i < count; i++) {
     await tester.tapAt(position);
     await tester.pump(const Duration(seconds: 2));
   }
-  return watch.elapsed;
+  return stopwatch.elapsed;
 }
 
 void main() {

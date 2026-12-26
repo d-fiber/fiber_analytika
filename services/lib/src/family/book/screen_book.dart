@@ -47,7 +47,7 @@ import 'package:flutter/foundation.dart';
 /// ```dart
 /// final visit = Analytika.screens.current.value;
 /// Analytika.screens.current.taps.stream.listen(showTaps);
-/// final home = Analytika.screens.of(const ScreenName('/')).value;
+/// final home = Analytika.screens.key(const ScreenName('/')).value;
 /// final sections = Analytika.screens.sections(const ScreenName('/')).value;
 /// final path = Analytika.screens.visits(sessionId).value;
 /// final score = Analytika.screens.frustration(const ScreenName('/')).value;
@@ -80,7 +80,7 @@ final class ScreenBook {
 
   /// What the visits of [screen] add up to: their count, their visible
   /// time, their taps, their scroll, their errors and how they ended.
-  AnalytikaObservable<ScreenStats> of(ScreenName screen) => AnalytikaObservable.query(
+  AnalytikaObservable<ScreenStats> key(ScreenName screen) => AnalytikaObservable.query(
     read: (queries) => queries.visits.statsOf(screen),
     same: ReadEqualities.values(),
     tables: _tables,

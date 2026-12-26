@@ -120,7 +120,7 @@ void main() {
 
     // Assert
     expect(Analytika.isInitialized.value, isTrue);
-    expect(AnalytikaLink.isOpen, isTrue);
+    expect(AnalytikaLink.isInitialized.value, isTrue);
     expect(AnalytikaLink.isStarted, isTrue);
   });
 
@@ -135,7 +135,7 @@ void main() {
     trackEvent(const ProductAdded());
 
     // Assert
-    expect(Analytika.events.named(ProductAdded.eventName).count.value, 1);
+    expect(Analytika.events.name(ProductAdded.eventName).count.value, 1);
   });
 
   test('two disposes in a row with an initialize between them leave the analytics stopped', () async {
@@ -150,6 +150,6 @@ void main() {
 
     // Assert
     expect(Analytika.isInitialized.value, isFalse);
-    expect(AnalytikaLink.isOpen, isFalse);
+    expect(AnalytikaLink.isInitialized.value, isFalse);
   });
 }

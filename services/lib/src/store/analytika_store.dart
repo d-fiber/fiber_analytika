@@ -48,7 +48,7 @@ import 'package:meta/meta.dart';
 /// and tell nothing of their own.
 @internal
 final class AnalytikaStore {
-  /// The DAOs of the analytics, which [close] releases with their lease.
+  /// The DAOs of the analytics, which [dispose] releases with their lease.
   final AnalytikaDaos daos;
 
   /// What tells the streams of the reads which parts were written.
@@ -63,11 +63,6 @@ final class AnalytikaStore {
   /// The writes of the sessions.
   late final SessionWriter sessions = SessionWriter(daos: daos, feed: feed);
 
-  /// The writes the screens of the app make, with the setup of the device
-  /// that [context] gives, told to the same [feed] as the writes here.
-  ScreenRecords screenRecords(AnalytikaContext Function() context) =>
-      DaoScreenRecords(daos: daos, feed: feed, context: context);
-
   /// The writes of the interactions.
   late final InteractionWriter interactions = InteractionWriter(daos: daos, feed: feed);
 
@@ -80,6 +75,16 @@ final class AnalytikaStore {
   /// The writes of the runs.
   late final RunWriter runs = RunWriter(daos: daos, feed: feed);
 
+  /// How far after the time of a purge a row may be dated and still be
+  /// kept: a row dated later was written while the clock of the device
+  /// was ahead, and could otherwise outlive the retention.
+  static const Duration futureTolerance = MonotonicClock.maxStepBack;
+
+  /// The writes the screens of the app make, with the setup of the device
+  /// that [context] gives, told to the same [feed] as the writes here.
+  ScreenRecords screenRecords(AnalytikaContext Function() context) =>
+      DaoScreenRecords(daos: daos, feed: feed, context: context);
+
   /// The store over [daos].
   AnalytikaStore(this.daos);
 
@@ -87,41 +92,21 @@ final class AnalytikaStore {
   /// commit.
   void inTransaction(void Function() write) => daos.transaction(write);
 
-  /// How far after the time of a purge a row may be dated and still be
-  /// kept: a row dated later was written while the clock of the device
-  /// was ahead, and could otherwise outlive the retention.
-  static const Duration futureTolerance = MonotonicClock.maxStepBack;
-
   /// The purge of the retention at [now]: deletes the sessions started
   /// more than [retention] before it or more than [futureTolerance] after
   /// it, with their visits, interactions and events, the runs dated the
   /// same way other than [keepRun], and the contexts no row uses any more.
-  void purge({required DateTime now, required Duration retention, AnalytikaRunId? keepRun}) =>
-      _delete(keep: null, keepRun: keepRun, before: now.subtract(retention), after: now.add(futureTolerance));
-
-  /// Deletes the sessions started before [before], every session when it
-  /// is `null`, other than [keep], with their visits, interactions and
-  /// events, the runs started before it other than [keepRun] with their
-  /// changes, and the contexts no row uses any more, and returns how many
-  /// sessions it deleted.
-  int deleteSessions({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before}) =>
-      _delete(keep: keep, keepRun: keepRun, before: before);
-
-  int _delete({required SessionId? keep, AnalytikaRunId? keepRun, DateTime? before, DateTime? after}) {
-    final purged = daos.purge.deleteSessions(keep: keep, keepRun: keepRun, before: before, after: after);
-    if (!purged.isEmpty) {
-      feed.changedAll();
-    }
-    return purged.sessions;
-  }
+  void purge({required DateTime now, required Duration retention, AnalytikaRunId? keepRun}) => sessions
+      .except(keep: null, keepRun: keepRun, before: now.subtract(retention), after: now.add(futureTolerance))
+      .delete();
 
   /// Closes the streams, then releases the statements of the DAOs and the
   /// lease of their tables.
-  void close() {
+  Future<void> dispose() async {
     try {
       feed.close();
     } finally {
-      daos.close();
+      await daos.dispose();
     }
   }
 }

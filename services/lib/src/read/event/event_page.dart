@@ -48,7 +48,7 @@ final class EventPage {
   bool operator ==(Object other) =>
       other is EventPage &&
       other.next == next &&
-      listEquals([for (final event in other.events) event.id], [for (final event in events) event.id]);
+      listEquals(other.events.map((event) => event.id).toList(), events.map((event) => event.id).toList());
 
   @override
   int get hashCode => Object.hash(next, Object.hashAll(events.map((e) => e.id)));

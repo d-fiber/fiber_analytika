@@ -64,7 +64,7 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
 
   /// What records the run of this launch.
   late final RunRecorder runs;
-  final ActiveClock _launchWatch;
+  final ActiveClock _launchClock;
   final MonotonicClock _time = MonotonicClock();
   LiveSession? _session;
   DateTime? _backgroundAt;
@@ -76,13 +76,17 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
   DateTime? _nextPurgeAt;
   Future<void> _describing = Future<void>.value();
 
+  /// How long between two deletions of the old sessions while the
+  /// analytics run: the first one is made when they start.
+  static const Duration purgePeriod = Duration(days: 1);
+
   /// A recorder writing to [store], whose tables it closes, as
   /// [options] says, with the setup of the device from [device].
   AnalytikaRecorder({
     required this.store,
     required this.options,
     required AnalytikaDeviceSource device,
-    required this._launchWatch,
+    required this._launchClock,
   }) : tracker = ContextTracker() {
     runs = RunRecorder(
       store: store.runs,
@@ -107,7 +111,11 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
     final binding = WidgetsBinding.instance..addObserver(this);
     _isForeground = binding.lifecycleState.isForeground;
     tracker.start();
-    AnalytikaLink.open(records: store.screenRecords(() => tracker.context), time: _time, isForeground: _isForeground);
+    AnalytikaLink.initialize(
+      records: store.screenRecords(() => tracker.context),
+      time: _time,
+      isForeground: _isForeground,
+    );
     runs
       ..start()
       ..foregroundChanged(_isForeground);
@@ -119,10 +127,6 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
     _openRun();
     _startSession(ScreenArrival.push);
   }
-
-  /// How long between two deletions of the old sessions while the
-  /// analytics run: the first one is made when they start.
-  static const Duration purgePeriod = Duration(days: 1);
 
   /// Ends the session and the run, until [startSessionForTest]: for a
   /// test that needs several sessions in one launch of its process.
@@ -224,8 +228,8 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
       await _describing;
       end();
     } finally {
-      AnalytikaLink.close();
-      store.close();
+      AnalytikaLink.dispose();
+      await store.dispose();
     }
   }
 
@@ -320,7 +324,7 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
     );
     final session = _session;
     if (session != null) {
-      AnalytikaLink.startSession(session, arrival: arrival, now: now);
+      AnalytikaLink.startSession(session: session, arrival: arrival, now: now);
     }
   }
 
@@ -363,7 +367,7 @@ final class AnalytikaRecorder with WidgetsBindingObserver {
 
   void _onFirstFrame() {
     if (_isDisposed) return;
-    final coldStart = _launchWatch.elapsed;
+    final coldStart = _launchClock.elapsed;
     _coldStart = coldStart;
     final session = _session;
     if (session != null && session.isLaunch) {

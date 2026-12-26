@@ -27,12 +27,12 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:developer' as developer;
-
 import 'package:clock/clock.dart';
 import 'package:fiber_analytika/fiber_analytika.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 import 'package:fiber_services_analytika/src/capture/pending/pending_capture.dart';
 import 'package:fiber_services_analytika/src/error/analytika_exception.dart';
+import 'package:fiber_services_analytika/src/error/dropped_event.dart';
 import 'package:fiber_services_analytika/src/session/analytika_recorder.dart';
 import 'package:fiber_services_analytika/src/share/analytika_sender.dart';
 import 'package:fiber_services_analytika/src/store/queries/analytika_queries.dart';
@@ -40,26 +40,27 @@ import 'package:fiber_services_analytika/src/track/event_fields.dart';
 import 'package:flutter/foundation.dart';
 
 /// What the analytics hold while the app runs: the recorder and the
-/// queries once `Analytika.initialize()` opened them, and what was
+/// queries once `Analytika.initialize()` set them up, and what was
 /// written before.
 ///
 /// `Analytika` opens and closes it; its families read and write through
 /// it, so that none of them imports `Analytika` back.
 @internal
 final class AnalytikaState {
-  const AnalytikaState._();
-
   /// How many interactions and events written before
   /// `Analytika.initialize()` are kept, the oldest dropped past it.
   static const int pendingLimit = AnalytikaLink.pendingLimit;
-
   static final PendingCaptures<PendingCapture> _pending = PendingCaptures(pendingLimit);
   static AnalytikaRecorder? _recorder;
   static AnalytikaQueries? _queries;
   static AnalytikaSender? _sender;
+  static final ObservableBoolean _isInitialized = ObservableBoolean();
 
-  /// Whether the analytics are open.
-  static bool get isOpen => _recorder != null;
+  const AnalytikaState._();
+
+  /// Whether [initialize] set the analytics up, until [dispose] or
+  /// [forgetOpening].
+  static Observable<bool> get isInitialized => _isInitialized.observable();
 
   /// The recorder while the analytics run, `null` before
   /// `Analytika.initialize()`.
@@ -81,9 +82,9 @@ final class AnalytikaState {
     return queries;
   }
 
-  /// Opens the analytics on [recorder] and [queries], sending through
+  /// Sets the analytics up on [recorder] and [queries], sending through
   /// [sender].
-  static void open({
+  static void initialize({
     required AnalytikaRecorder recorder,
     required AnalytikaQueries queries,
     required AnalytikaSender? sender,
@@ -91,9 +92,10 @@ final class AnalytikaState {
     _recorder = recorder;
     _queries = queries;
     _sender = sender;
+    _isInitialized.set(true);
   }
 
-  /// Writes to the recorder what was written before it opened.
+  /// Writes to the recorder what was written before it was set up.
   static void replayPending() {
     final recorder = requireRecorder();
     for (final capture in _pending.drain()) {
@@ -101,18 +103,19 @@ final class AnalytikaState {
     }
   }
 
-  /// Forgets the recorder, the queries and the sender of an opening that
-  /// failed.
+  /// Forgets the recorder, the queries and the sender of an [initialize]
+  /// that failed.
   static void forgetOpening() {
     _recorder = null;
     _queries = null;
     _sender = null;
+    _isInitialized.set(false);
   }
 
-  /// Closes the analytics: forgets the recorder, the queries, the sender
-  /// and what was written and not kept yet, and gives back the recorder to
-  /// dispose, `null` when none was open.
-  static AnalytikaRecorder? close() {
+  /// Forgets the recorder, the queries, the sender and what was written and
+  /// not kept yet, and gives back the recorder to dispose, `null` when none
+  /// was set up.
+  static AnalytikaRecorder? dispose() {
     final recorder = _recorder;
     forgetOpening();
     _pending.clear();
@@ -126,7 +129,7 @@ final class AnalytikaState {
   static void track({required AnalytikaEventName name, required Map<String, Object?> fields, required Type type}) {
     final checked = EventFields.checked(name: name, fields: fields, type: type);
     if (checked == null) {
-      developer.log('The event ${name.value} was dropped: its fields hold themselves.', name: 'analytika');
+      AnalytikaIssues.report(DroppedEvent(name));
       return;
     }
     final recorder = _recorder;
@@ -138,7 +141,7 @@ final class AnalytikaState {
   }
 
   /// Writes [draft] to the current session, or keeps it until
-  /// `Analytika.initialize()` when the database is not open yet.
+  /// `Analytika.initialize()` when the database is not set up yet.
   static void record(InteractionDraft draft) {
     final recorder = _recorder;
     if (recorder != null) {
