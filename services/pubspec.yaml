@@ -13,10 +13,7 @@ environment:
 dependencies:
   clock: ^1.1.3
   fiber_analytika: ^3.0.0
-  fiber_database:
-    git:
-      url: https://github.com/d-fiber/fiber_database.git
-      ref: 383cb298d84ae423a836f441d672263600d6ae30
+  fiber_database: ^3.1.0
   fiber_observable: ^4.0.0
   fiber_parity: ^3.0.0
   flutter:
