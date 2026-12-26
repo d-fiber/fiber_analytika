@@ -33,8 +33,9 @@ import 'package:material_ui/material_ui.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final daos = await AnalytikaDaos.open();
-  final journal = AnalytikaJournal(daos: daos)..forgetBefore(DateTime.now().toUtc().subtract(const Duration(days: 90)));
+  final daos = AnalytikaDaos();
+  await daos.initialize();
+  final journal = AnalytikaJournal(daos)..forgetBefore(DateTime.now().toUtc().subtract(const Duration(days: 90)));
   runApp(
     MaterialApp(
       home: JournalPage(

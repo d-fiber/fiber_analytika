@@ -27,26 +27,20 @@
 // is a violation of applicable intellectual property laws and will result
 // in legal action.
 
-import 'dart:developer' as developer;
-
+import 'package:fiber_analytika/src/error/analytika_issue.dart';
+import 'package:fiber_analytika/src/error/analytika_issues.dart';
 import 'package:flutter/foundation.dart';
 
-/// Runs [write], printing in the console that the analytics could not
-/// [action] when it throws, so that a failed write never breaks the app.
+/// Runs [write], reporting a [WriteFailure] to [AnalytikaIssues] when it
+/// throws, so that a failed write never breaks the app.
 ///
 /// ```dart
-/// guardWrite('write the visit', () => store.visits.write(visit));
+/// guardWrite(action: 'write the visit', write: () => store.visits.write(visit));
 /// ```
 void guardWrite({required String action, required VoidCallback write}) {
   try {
     write();
   } on Object catch (error, stackTrace) {
-    developer.log(
-      'The analytics could not $action.',
-      name: 'analytika',
-      level: 1000,
-      error: error,
-      stackTrace: stackTrace,
-    );
+    AnalytikaIssues.report(WriteFailure(action: action, error: error, stackTrace: stackTrace));
   }
 }

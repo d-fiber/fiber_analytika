@@ -59,7 +59,7 @@ void main() {
       const columns = ['{"items":', '', 'not json', '{"items":2}}'];
 
       // Act
-      final read = [for (final column in columns) decodeObject(column)];
+      final read = columns.map(decodeObject).toList();
 
       // Assert
       expect(read, everyElement(isEmpty));

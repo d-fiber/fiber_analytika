@@ -46,6 +46,6 @@ final class ScreenCount with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('count', count);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'count', value: count);
 }

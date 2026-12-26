@@ -35,7 +35,7 @@ import 'package:sqlite3/common.dart';
 ///
 /// A write at the pace of the fingers that the typed tables make slower,
 /// or that no typed update says, is made with [prepare]: prepared at its
-/// first use on the tables of [tables], and released by [close]. Every
+/// first use on the tables of [tables], and released by [dispose]. Every
 /// other access goes through the typed tables, so a DAO adds no work to
 /// a write beyond the call itself.
 abstract base class AnalytikaDao {
@@ -47,7 +47,7 @@ abstract base class AnalytikaDao {
   /// A DAO of [tables].
   AnalytikaDao(this.tables);
 
-  /// The statement of [sql], released by [close].
+  /// The statement of [sql], released by [dispose].
   @protected
   CommonPreparedStatement prepare(String sql) {
     final statement = tables.database.prepare(sql);
@@ -55,8 +55,8 @@ abstract base class AnalytikaDao {
     return statement;
   }
 
-  /// Releases the statements of this DAO, leaving the tables open.
-  void close() {
+  /// Releases the statements of this DAO, leaving the tables set up.
+  void dispose() {
     for (final statement in _statements) {
       statement.close();
     }

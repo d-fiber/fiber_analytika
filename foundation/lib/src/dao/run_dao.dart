@@ -29,6 +29,7 @@
 
 import 'package:fiber_analytika/gen/database/tables.g.dart';
 import 'package:fiber_analytika/src/dao/analytika_dao.dart';
+import 'package:fiber_analytika/src/dao/run_at_key.dart';
 import 'package:fiber_analytika/src/model/run/analytika_run_ending.dart';
 import 'package:fiber_analytika/src/model/run/analytika_run_id.dart';
 import 'package:fiber_analytika/src/model/run/run_app.dart';
@@ -37,7 +38,6 @@ import 'package:fiber_analytika/src/model/run/run_start.dart';
 import 'package:fiber_analytika/src/model/run/run_statistics.dart';
 import 'package:fiber_analytika/src/model/run/run_totals.dart';
 import 'package:fiber_analytika/src/model/screen_exit.dart';
-import 'package:fiber_analytika/src/tables/run_change_row.dart';
 import 'package:fiber_analytika/src/tables/run_row.dart';
 
 /// The reads and writes of the runs: their rows, their totals and their
@@ -58,7 +58,7 @@ import 'package:fiber_analytika/src/tables/run_row.dart';
 ///     utcOffset: const Duration(hours: 1),
 ///   ),
 /// );
-/// daos.runs.find(id)?.ending; // AnalytikaRunEnding.running
+/// daos.runs.key(id).get()?.ending; // AnalytikaRunEnding.running
 /// ```
 final class RunDao extends AnalytikaDao {
   /// The DAO of the runs of [tables].
@@ -79,9 +79,9 @@ final class RunDao extends AnalytikaDao {
           _closeVisitsOf(run);
         }
         tables.runs
-            .updateByKey(
-              key: run.id,
-              values: (o) => o
+            .key(run.id)
+            .update(
+              (o) => o
                 ..endedAt(run.lastSeenAt)
                 ..ending(
                   run.isForeground ? AnalytikaRunEnding.stoppedInForeground : AnalytikaRunEnding.stoppedInBackground,
@@ -118,9 +118,9 @@ final class RunDao extends AnalytikaDao {
   /// Writes the app and the device of the run [id], once the platform
   /// described them.
   void describe({required AnalytikaRunId id, required RunApp app, required RunDevice device}) => tables.runs
-      .updateByKey(
-        key: id,
-        values: (o) => o
+      .key(id)
+      .update(
+        (o) => o
           ..app(app)
           ..device(device),
       )
@@ -128,7 +128,7 @@ final class RunDao extends AnalytikaDao {
 
   /// Writes the start of the run [id], once a first report filled it.
   void writeStart({required AnalytikaRunId id, required RunStart start}) =>
-      tables.runs.updateByKey(key: id, values: (o) => o.start(start)).orThrow();
+      tables.runs.key(id).update((o) => o.start(start)).orThrow();
 
   /// Writes [changes] and the [totals] they moved for the run [id], seen
   /// at [at], in one transaction.
@@ -142,11 +142,11 @@ final class RunDao extends AnalytikaDao {
     required RunTotals totals,
     List<RunChangeRowDraft> changes = const [],
   }) => tables.transaction(() {
-    tables.runChanges.insertAll(changes).orThrow();
+    tables.runChanges.all.insert(changes).orThrow();
     tables.runs
-        .updateByKey(
-          key: id,
-          values: (o) => o
+        .key(id)
+        .update(
+          (o) => o
             ..lastSeenAt(at)
             ..isForeground(isForeground)
             ..activeTime(totals.activeTime)
@@ -161,9 +161,9 @@ final class RunDao extends AnalytikaDao {
 
   /// Ends the run [id] at [at] as [ending].
   void end({required AnalytikaRunId id, required DateTime at, required AnalytikaRunEnding ending}) => tables.runs
-      .updateByKey(
-        key: id,
-        values: (o) => o
+      .key(id)
+      .update(
+        (o) => o
           ..endedAt(at)
           ..lastSeenAt(at)
           ..ending(ending),
@@ -173,33 +173,13 @@ final class RunDao extends AnalytikaDao {
   /// The runs kept, the latest first.
   List<RunRow> latestFirst() => tables.runs.order(column: (r) => r.id, isDescending: true).get();
 
-  /// The run [id], `null` when no run has it.
-  RunRow? find(AnalytikaRunId id) => tables.runs.find(id);
-
-  /// The changes of the run [id], in their order.
-  List<RunChangeRow> changesOf(AnalytikaRunId id) =>
-      tables.runChanges.where((c) => c.runId.eq(id)).order(column: (c) => c.id).get();
-
-  /// The changes of the stored [kind] of the run [run] from [from], and up
-  /// to [to] when it is given, in their order.
-  List<RunChangeRow> changesBetween({
-    required AnalytikaRunId run,
-    required String kind,
-    required DateTime from,
-    required DateTime? to,
-  }) => tables.runChanges
-      .where((c) {
-        c
-          ..runId.eq(run)
-          ..kind.eq(kind)
-          ..at.gte(from);
-        if (to != null) {
-          c.at.lte(to);
-        }
-        return c;
-      })
-      .order(column: (c) => c.id)
-      .get();
+  /// The run [id], whose `get()` is `null` when no run has it.
+  ///
+  /// ```dart
+  /// daos.runs.key(id).get()?.ending;
+  /// daos.runs.key(id).changes(kind: 'lifecycle', from: start);
+  /// ```
+  RunAtKey key(AnalytikaRunId id) => RunAtKey(tables: tables, id: id);
 
   /// The statistics of every run kept.
   RunStatistics statistics() => tables.usageSql.runStatistics()!;

@@ -44,9 +44,9 @@ void main() {
     const architectures = AnalytikaCpuArchitecture.values;
 
     // Act
-    final kindNames = [for (final kind in kinds) kind.name];
-    final stateNames = [for (final state in states) state.name];
-    final architectureNames = [for (final architecture in architectures) architecture.name];
+    final kindNames = kinds.map((kind) => kind.name).toList();
+    final stateNames = states.map((state) => state.name).toList();
+    final architectureNames = architectures.map((architecture) => architecture.name).toList();
 
     // Assert
     expect(kindNames, _storedNetworkKinds);

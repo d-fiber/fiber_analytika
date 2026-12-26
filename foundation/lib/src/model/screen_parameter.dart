@@ -64,7 +64,7 @@ final class ScreenParameter with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('name', name)
-    ..value('value', value)
-    ..value('source', source);
+    ..value(name: 'name', value: name)
+    ..value(name: 'value', value: value)
+    ..value(name: 'source', value: source);
 }

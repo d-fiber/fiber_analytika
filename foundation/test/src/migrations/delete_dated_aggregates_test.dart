@@ -32,6 +32,7 @@ import 'package:fiber_analytika/gen/database/schema.g.dart';
 import 'package:fiber_analytika/src/migrations/delete_consent.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_database/schema_history.dart';
+import 'package:fiber_database/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/common.dart';
 
@@ -46,24 +47,30 @@ final class _ThirdVersion extends DatabaseModule {
   ModuleName get name => AnalytikaTables.module.name;
 
   @override
-  List<DatabaseMigration> get migrations => [
-    for (final published in databaseHistory.versions.take(3))
-      switch (published.step) {
-        SqlSchemaStep(:final statements) => DatabaseMigration.sql(statements),
-        CodeSchemaStep() => const DatabaseMigration.code(deleteConsent),
-      },
-  ];
+  List<DatabaseMigration> get migrations => databaseHistory.versions
+      .take(3)
+      .map(
+        (published) => switch (published.step) {
+          SqlSchemaStep(:final statements) => DatabaseMigration.sql(statements),
+          CodeSchemaStep() => const DatabaseMigration.code(deleteConsent),
+        },
+      )
+      .toList();
 }
 
-List<String> _tableNames(CommonDatabase database) => [
-  for (final row in database.select("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"))
-    row['name'] as String,
-];
+List<String> _tableNames(CommonDatabase database) => database
+    .select("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+    .map((row) => row['name'] as String)
+    .toList();
 
 void main() {
   test('a database of the version 3 drops its dated aggregates and keeps its settings, days and uses', () async {
     // Arrange
-    final lease = await ModuleDatabase.leaseInMemory(const _ThirdVersion());
+    final lease = await Database.open(
+      module: const _ThirdVersion(),
+      database: inMemoryDatabase(),
+      keys: MemoryKeyStore(),
+    );
     addTearDown(lease.release);
     lease.database
       ..execute('INSERT INTO "analytika_settings" ("key", "value") VALUES (?, ?)', ['sessionCount', '4'])
@@ -71,17 +78,19 @@ void main() {
       ..execute('INSERT INTO "analytika_event_firsts" ("name", "at") VALUES (?, ?)', ['paid', 0]);
 
     // Act
-    final tables = await AnalytikaTables.inMemory();
-    addTearDown(tables.close);
-    final daos = AnalytikaDaos(tables);
-    final session = addSession(daos);
+    final tables = AnalytikaTables();
+    await tables.initialize(isInMemory: true);
+    addTearDown(tables.dispose);
+    final daos = AnalytikaDaos(tables: tables);
+    await daos.initialize();
+    final session = addSession(daos: daos);
     daos.insights.countFeature(kind: FeatureKind.key, name: const FeatureName('share'), at: day, sessionId: session);
 
     // Assert
     final names = _tableNames(lease.database);
     expect(names, isNot(contains('analytika_event_firsts')));
     expect(names, isNot(contains('analytika_features')));
-    expect(daos.settings.values(), {AnalytikaSetting.sessionCount: '4'});
+    expect(daos.settings.all.get(), {AnalytikaSetting.sessionCount: '4'});
     expect(daos.settings.days().single.day, 20261130);
     expect(daos.insights.featureTotals().single.uses, 1);
   });

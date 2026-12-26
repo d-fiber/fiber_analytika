@@ -54,7 +54,6 @@ final class MonotonicClock {
   /// The longest step back of the clock of the device that the times
   /// absorb: one day.
   static const Duration maxStepBack = Duration(days: 1);
-
   DateTime? _latest;
   Duration _shift = Duration.zero;
 

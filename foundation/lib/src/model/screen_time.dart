@@ -49,7 +49,7 @@ final class ScreenTime with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('activeTime', activeTime)
-    ..value('visits', visits);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'activeTime', value: activeTime)
+    ..value(name: 'visits', value: visits);
 }

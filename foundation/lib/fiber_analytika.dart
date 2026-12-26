@@ -32,16 +32,17 @@
 /// values they store, one DAO per family of tables for every read, write
 /// and deletion, and the contracts the app and the services meet through.
 ///
-/// `fiber_services_analytika` opens `AnalytikaDaos` when it starts and
+/// `fiber_services_analytika` sets up `AnalytikaDaos` when it starts and
 /// never writes SQL itself. The app imports
 /// `package:fiber_analytika/recording.dart` instead, which only
 /// writes what its screens produce: this library is for the services and
 /// for the tests of both sides, which read what was recorded.
 ///
 /// ```dart
-/// final daos = await AnalytikaDaos.open();
+/// final daos = AnalytikaDaos();
+/// await daos.initialize();
 /// final sessions = daos.sessions.latestFirst(limit: 5);
-/// daos.close();
+/// await daos.dispose();
 /// ```
 library;
 
@@ -52,16 +53,25 @@ export 'package:fiber_analytika/src/dao/analytika_daos.dart';
 export 'package:fiber_analytika/src/dao/context_dao.dart';
 export 'package:fiber_analytika/src/dao/event_dao.dart';
 export 'package:fiber_analytika/src/dao/event_filter.dart';
+export 'package:fiber_analytika/src/dao/event_line_selection.dart';
 export 'package:fiber_analytika/src/dao/insight_dao.dart';
 export 'package:fiber_analytika/src/dao/interaction_dao.dart';
+export 'package:fiber_analytika/src/dao/interaction_selection.dart';
 export 'package:fiber_analytika/src/dao/limited_query.dart';
 export 'package:fiber_analytika/src/dao/purge_count.dart';
 export 'package:fiber_analytika/src/dao/purge_dao.dart';
+export 'package:fiber_analytika/src/dao/purge_selection.dart';
+export 'package:fiber_analytika/src/dao/run_at_key.dart';
 export 'package:fiber_analytika/src/dao/run_dao.dart';
 export 'package:fiber_analytika/src/dao/session_dao.dart';
+export 'package:fiber_analytika/src/dao/setting_at_key.dart';
 export 'package:fiber_analytika/src/dao/setting_dao.dart';
+export 'package:fiber_analytika/src/dao/setting_selection.dart';
 export 'package:fiber_analytika/src/dao/visit_counters.dart';
 export 'package:fiber_analytika/src/dao/visit_dao.dart';
+export 'package:fiber_analytika/src/dao/visit_selection.dart';
+export 'package:fiber_analytika/src/error/analytika_issue.dart';
+export 'package:fiber_analytika/src/error/analytika_issues.dart';
 export 'package:fiber_analytika/src/feed/analytika_feed.dart';
 export 'package:fiber_analytika/src/feed/analytika_table.dart';
 export 'package:fiber_analytika/src/feed/feed_listener.dart';

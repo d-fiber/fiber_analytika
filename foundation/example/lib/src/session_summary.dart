@@ -33,15 +33,10 @@ import 'package:flutter/foundation.dart';
 @immutable
 final class SessionSummary {
   final SessionId id;
-
   final int number;
-
   final DateTime startedAt;
-
   final List<ScreenName> path;
-
   final List<String> taps;
-
   final List<AnalytikaEventName> events;
 
   const SessionSummary({

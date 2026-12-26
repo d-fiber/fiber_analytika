@@ -76,7 +76,7 @@ abstract interface class AnalytikaScreenPort {
 
   /// Writes what the visit on top counted so far, telling the reads unless
   /// [isNotifying] is `false`.
-  void flush({required bool isNotifying});
+  void flush(bool isNotifying);
 
   /// Writes [draft], made at [at], to the session and the visit on top,
   /// with what it moves in the visit.

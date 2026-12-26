@@ -57,9 +57,7 @@ void main() {
     const detail = ScreenName('/detail');
 
     // Act
-    final steps = [
-      for (final screen in [list, detail, list, detail, const ScreenName('/cart')]) session.visitClosesPingPong(screen),
-    ];
+    final steps = [list, detail, list, detail, const ScreenName('/cart')].map(session.visitClosesPingPong).toList();
 
     // Assert
     expect(steps, [false, false, false, true, false]);

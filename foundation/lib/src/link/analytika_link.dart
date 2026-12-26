@@ -35,11 +35,12 @@ import 'package:fiber_analytika/src/model/screen_exit.dart';
 import 'package:fiber_analytika/src/stored/interaction_draft.dart';
 import 'package:fiber_analytika/src/stored/visit_id.dart';
 import 'package:fiber_analytika/src/time/monotonic_clock.dart';
+import 'package:fiber_observable/fiber_observable.dart';
 
 /// Where the sessions of the services and the screens of the app meet,
 /// without either depending on the other.
 ///
-/// The services own the sessions: they open the database, hand the app
+/// The services own the sessions: they set up the database, hand the app
 /// the [records] it may write with, and start, end or drop each
 /// [session]. The app owns the screens: it [attach]es its
 /// [AnalytikaScreenPort], which opens the visit of the screen on top in
@@ -51,10 +52,11 @@ import 'package:fiber_analytika/src/time/monotonic_clock.dart';
 /// `fiber_app_analytika` do.
 ///
 /// ```dart
-/// // The services, once the database is open.
-/// AnalytikaLink.open(records: records, time: time, isForeground: true);
+/// // The services, once the database is set up.
+/// AnalytikaLink.initialize(records: records, time: time, isForeground: true);
+/// AnalytikaLink.isInitialized.value; // true
 /// AnalytikaLink.startSession(
-///   session,
+///   session: session,
 ///   arrival: ScreenArrival.push,
 ///   now: time.now(),
 /// );
@@ -63,8 +65,6 @@ import 'package:fiber_analytika/src/time/monotonic_clock.dart';
 /// AnalytikaLink.attach(screens);
 /// ```
 final class AnalytikaLink {
-  const AnalytikaLink._();
-
   /// How many captures each side keeps before it can write them, the
   /// oldest dropped past it.
   static const int pendingLimit = 500;
@@ -74,12 +74,16 @@ final class AnalytikaLink {
   static LiveSession? _session;
   static bool _isForeground = true;
   static bool _isStarted = false;
+  static final ObservableBoolean _isInitialized = ObservableBoolean();
 
-  /// What the screens write with, `null` until the services open.
+  const AnalytikaLink._();
+
+  /// What the screens write with, `null` until the services initialize
+  /// it.
   static ScreenRecords? get records => _records;
 
   /// The clock both sides time their rows with, `null` until the services
-  /// open.
+  /// initialize it.
   static MonotonicClock? get time => _time;
 
   /// The session being recorded, `null` while none is.
@@ -88,8 +92,13 @@ final class AnalytikaLink {
   /// Whether the app is in the foreground, as the services last saw it.
   static bool get isForeground => _isForeground;
 
-  /// Whether the services opened the database.
-  static bool get isOpen => _records != null;
+  /// `false` until the services [initialize] it, `false` again after
+  /// [dispose].
+  ///
+  /// ```dart
+  /// AnalytikaLink.isInitialized.stream.listen((isInitialized) {});
+  /// ```
+  static Observable<bool> get isInitialized => _isInitialized.observable();
 
   /// Whether the services finished starting.
   static bool get isStarted => _isStarted;
@@ -99,7 +108,7 @@ final class AnalytikaLink {
   static VisitId? get visitId => _screens?.visitId;
 
   /// Attaches the [screens] of the app, which hear at once what the
-  /// services already opened and started.
+  /// services already initialized and started.
   static void attach(AnalytikaScreenPort screens) {
     if (identical(_screens, screens)) return;
     _screens = screens;
@@ -121,12 +130,15 @@ final class AnalytikaLink {
     }
   }
 
-  /// The services opened the database: the screens write with [records]
+  /// The services set up the database: the screens write with [records]
   /// and time their rows with [time].
-  static void open({required ScreenRecords records, required MonotonicClock time, required bool isForeground}) {
+  ///
+  /// A second call replaces [records], [time] and [isForeground].
+  static void initialize({required ScreenRecords records, required MonotonicClock time, required bool isForeground}) {
     _records = records;
     _time = time;
     _isForeground = isForeground;
+    _isInitialized.set(true);
     _screens?.opened();
   }
 
@@ -137,7 +149,7 @@ final class AnalytikaLink {
   }
 
   /// [session] starts, arrived by [arrival] at [now].
-  static void startSession(LiveSession session, {required ScreenArrival arrival, required DateTime now}) {
+  static void startSession({required LiveSession session, required ScreenArrival arrival, required DateTime now}) {
     _session = session;
     _screens?.sessionStarted(arrival: arrival, now: now);
   }
@@ -157,7 +169,7 @@ final class AnalytikaLink {
 
   /// Writes what the visit on top counted so far, telling the reads only
   /// when [isNotifying] is `true`.
-  static void flush({bool isNotifying = false}) => _screens?.flush(isNotifying: isNotifying);
+  static void flush({bool isNotifying = false}) => _screens?.flush(isNotifying);
 
   /// Writes [draft], made at [at], through the screens, and returns
   /// whether they took it; without screens the services write it alone.
@@ -174,9 +186,11 @@ final class AnalytikaLink {
     _screens?.stopping();
   }
 
-  /// The services closed the database.
-  static void close() {
+  /// The services released the database; [initialize] may set it up
+  /// again.
+  static void dispose() {
     _screens?.closed();
+    _isInitialized.set(false);
     _records = null;
     _time = null;
     _session = null;

@@ -32,7 +32,8 @@ flutter pub add fiber_analytika
 import 'package:fiber_analytika/fiber_analytika.dart';
 
 Future<void> main() async {
-  final daos = await AnalytikaDaos.open();
+  final daos = AnalytikaDaos();
+  await daos.initialize();
   final session = daos.sessions.insert(
     number: 1,
     startedAt: DateTime.now().toUtc(),
@@ -40,8 +41,8 @@ Future<void> main() async {
     buildMode: AnalytikaBuildMode.release,
     context: daos.contexts.rowOf(const AnalytikaContext(locale: 'fr-FR')),
   );
-  print(daos.sessions.find(session)?.number); // 1
-  daos.close();
+  print(daos.sessions.key(session).get()?.number); // 1
+  await daos.dispose();
 }
 ```
 

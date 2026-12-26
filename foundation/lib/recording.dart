@@ -56,6 +56,8 @@ library;
 
 export 'package:fiber_analytika/src/context/first_view.dart';
 export 'package:fiber_analytika/src/dao/visit_counters.dart';
+export 'package:fiber_analytika/src/error/analytika_issue.dart';
+export 'package:fiber_analytika/src/error/analytika_issues.dart';
 export 'package:fiber_analytika/src/error/guard_write.dart';
 export 'package:fiber_analytika/src/link/analytika_link.dart';
 export 'package:fiber_analytika/src/link/analytika_screen_port.dart';

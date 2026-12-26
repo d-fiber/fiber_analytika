@@ -31,6 +31,7 @@ import 'package:fiber_analytika/fiber_analytika.dart';
 import 'package:fiber_analytika/gen/database/schema.g.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:fiber_database/schema_history.dart';
+import 'package:fiber_database/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The module as the version 1 shipped it, which kept the consent in its
@@ -52,19 +53,24 @@ void main() {
   test('a database of the version 1 loses its consent and keeps its other '
       'settings', () async {
     // Arrange
-    final lease = await ModuleDatabase.leaseInMemory(const _FirstVersion());
+    final lease = await Database.open(
+      module: const _FirstVersion(),
+      database: inMemoryDatabase(),
+      keys: MemoryKeyStore(),
+    );
     addTearDown(lease.release);
     lease.database
       ..execute('INSERT INTO "analytika_settings" ("key", "value") VALUES (?, ?)', ['consent', 'denied'])
       ..execute('INSERT INTO "analytika_settings" ("key", "value") VALUES (?, ?)', ['sessionCount', '4']);
 
     // Act
-    final tables = await AnalytikaTables.inMemory();
-    addTearDown(tables.close);
-    final keys = [for (final row in tables.settings.all.get()) row.key];
+    final tables = AnalytikaTables();
+    await tables.initialize(isInMemory: true);
+    addTearDown(tables.dispose);
+    final keys = tables.settings.all.get().map((row) => row.key).toList();
 
     // Assert
     expect(keys, ['sessionCount']);
-    expect(AnalytikaDaos(tables).settings.values(), {AnalytikaSetting.sessionCount: '4'});
+    expect(SettingSelection(tables).get(), {AnalytikaSetting.sessionCount: '4'});
   });
 }

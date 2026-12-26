@@ -50,6 +50,6 @@ final class AnalytikaTarget with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('label', label)
-    ..value('source', source);
+    ..value(name: 'label', value: label)
+    ..value(name: 'source', value: source);
 }
