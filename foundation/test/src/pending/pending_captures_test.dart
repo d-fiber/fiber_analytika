@@ -34,7 +34,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 InteractionDraft _search(int length) => InteractionDraft(kind: InteractionKind.search, amount: length);
 
-List<int?> _amounts(List<InteractionDraft> captures) => [for (final capture in captures) capture.amount];
+List<int?> _amounts(List<InteractionDraft> captures) => captures.map((capture) => capture.amount).toList();
 
 void main() {
   test('drain gives the captures in their order and empties the buffer', () {

@@ -33,7 +33,6 @@ import 'package:material_ui/material_ui.dart';
 
 final class JournalPage extends StatefulWidget {
   final AnalytikaJournal journal;
-
   final CheckoutRecorder recorder;
 
   const JournalPage({required this.journal, required this.recorder, super.key});

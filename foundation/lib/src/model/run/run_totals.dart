@@ -104,11 +104,11 @@ final class RunTotals with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('duration', duration)
-    ..value('activeTime', activeTime)
-    ..value('batteryConsumed', batteryConsumed)
-    ..value('chargingTime', chargingTime)
-    ..value('networkChanges', networkChanges)
-    ..value('offlineTime', offlineTime)
-    ..value('lifecycleSwitches', lifecycleSwitches);
+    ..value(name: 'duration', value: duration)
+    ..value(name: 'activeTime', value: activeTime)
+    ..value(name: 'batteryConsumed', value: batteryConsumed)
+    ..value(name: 'chargingTime', value: chargingTime)
+    ..value(name: 'networkChanges', value: networkChanges)
+    ..value(name: 'offlineTime', value: offlineTime)
+    ..value(name: 'lifecycleSwitches', value: lifecycleSwitches);
 }

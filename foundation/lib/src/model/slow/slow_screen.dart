@@ -88,11 +88,11 @@ final class SlowScreen with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('screen', screen)
-    ..value('visits', visits)
-    ..value('frames', frames)
-    ..value('slowFrames', slowFrames)
-    ..value('averageFirstFrame', averageFirstFrame)
-    ..value('averageStableRender', averageStableRender)
-    ..value('worstStableRender', worstStableRender);
+    ..value(name: 'screen', value: screen)
+    ..value(name: 'visits', value: visits)
+    ..value(name: 'frames', value: frames)
+    ..value(name: 'slowFrames', value: slowFrames)
+    ..value(name: 'averageFirstFrame', value: averageFirstFrame)
+    ..value(name: 'averageStableRender', value: averageStableRender)
+    ..value(name: 'worstStableRender', value: worstStableRender);
 }

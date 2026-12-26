@@ -39,12 +39,13 @@ void main() {
   late VisitId visit;
 
   setUp(() async {
-    daos = await AnalytikaDaos.inMemory();
-    session = addSession(daos);
-    visit = addVisit(daos, session: session, screen: const ScreenName('/a'));
+    daos = AnalytikaDaos();
+    await daos.initialize(isInMemory: true);
+    session = addSession(daos: daos);
+    visit = addVisit(daos: daos, session: session, screen: const ScreenName('/a'));
   });
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   void interact(InteractionDraft draft) =>
       daos.interactions.insert(sessionId: session, visitId: visit, at: day, draft: draft);
@@ -56,7 +57,7 @@ void main() {
     );
 
     // Act
-    final line = daos.interactions.linesOf(session).single;
+    final line = daos.interactions.session(session).lines().single;
 
     // Assert
     expect(line.kind, InteractionKind.search);
@@ -77,7 +78,7 @@ void main() {
     // Assert
     expect(counts.single.key, 'save');
     expect(counts.single.value, 2);
-    expect(daos.interactions.countOf(InteractionKind.deadTap), 1);
+    expect(daos.interactions.kind(InteractionKind.deadTap).count(), 1);
     expect(daos.interactions.tapsOn(const ['save']), hasLength(2));
   });
 
@@ -88,13 +89,12 @@ void main() {
     interact(const InteractionDraft(kind: InteractionKind.rageTap));
 
     // Act
-    final rows = daos.interactions.ofKinds(
-      sessionId: session,
-      kinds: const [InteractionKind.tap, InteractionKind.rageTap],
-    );
+    final rows = daos.interactions
+        .kinds(session: session, kinds: const [InteractionKind.tap, InteractionKind.rageTap])
+        .get();
 
     // Assert
-    expect([for (final row in rows) row.kind], const [InteractionKind.tap, InteractionKind.rageTap]);
+    expect(rows.map((row) => row.kind).toList(), const [InteractionKind.tap, InteractionKind.rageTap]);
     expect(daos.interactions.latestTaps(1).single.kind, InteractionKind.tap);
   });
 }

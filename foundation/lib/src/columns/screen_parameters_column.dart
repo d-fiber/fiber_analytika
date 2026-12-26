@@ -41,7 +41,7 @@ final class ScreenParametersColumn extends ColumnConverter<ScreenParameterList, 
   const ScreenParametersColumn();
 
   @override
-  String toSql(ScreenParameterList value) => jsonEncode([for (final parameter in value.items) parameter.toJson()]);
+  String toSql(ScreenParameterList value) => jsonEncode(value.items.map((parameter) => parameter.toJson()).toList());
 
   @override
   ScreenParameterList fromSql(String value) => ScreenParameterList(switch (jsonDecode(value)) {

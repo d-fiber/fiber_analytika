@@ -149,15 +149,15 @@ final class AnalytikaContext with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('deviceClass', deviceClass)
-    ..value('orientation', orientation)
-    ..value('isDarkMode', isDarkMode)
-    ..value('textScale', textScale)
-    ..value('locale', locale)
-    ..value('isScreenReaderOn', isScreenReaderOn)
-    ..value('isBoldText', isBoldText)
-    ..value('isHighContrast', isHighContrast)
-    ..value('isReduceMotion', isReduceMotion)
-    ..value('network', network)
-    ..value('isLowBattery', isLowBattery);
+    ..value(name: 'deviceClass', value: deviceClass)
+    ..value(name: 'orientation', value: orientation)
+    ..value(name: 'isDarkMode', value: isDarkMode)
+    ..value(name: 'textScale', value: textScale)
+    ..value(name: 'locale', value: locale)
+    ..value(name: 'isScreenReaderOn', value: isScreenReaderOn)
+    ..value(name: 'isBoldText', value: isBoldText)
+    ..value(name: 'isHighContrast', value: isHighContrast)
+    ..value(name: 'isReduceMotion', value: isReduceMotion)
+    ..value(name: 'network', value: network)
+    ..value(name: 'isLowBattery', value: isLowBattery);
 }

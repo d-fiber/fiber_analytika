@@ -30,11 +30,11 @@
 import 'package:fiber_analytika/gen/database/tables.g.dart';
 import 'package:fiber_analytika/src/dao/analytika_dao.dart';
 import 'package:fiber_analytika/src/dao/event_filter.dart';
+import 'package:fiber_analytika/src/dao/event_line_selection.dart';
 import 'package:fiber_analytika/src/model/analytika_event_name.dart';
 import 'package:fiber_analytika/src/model/session_id.dart';
 import 'package:fiber_analytika/src/stored/json_object.dart';
 import 'package:fiber_analytika/src/stored/visit_id.dart';
-import 'package:fiber_analytika/src/views/event_line.dart';
 import 'package:fiber_database/fiber_database.dart';
 
 /// The reads and writes of the custom events, deleted with their session.
@@ -47,7 +47,7 @@ import 'package:fiber_database/fiber_database.dart';
 ///   name: const AnalytikaEventName('paid'),
 ///   fields: const {'items': 2},
 /// );
-/// daos.events.count(filter: const EventFilter()); // 1
+/// daos.events.where(const EventFilter()).count(); // 1
 /// ```
 final class EventDao extends AnalytikaDao {
   /// The DAO of the events of [tables].
@@ -65,30 +65,21 @@ final class EventDao extends AnalytikaDao {
       .insert(EventRowDraft(sessionId: sessionId, visitId: visitId, at: at, name: name, fields: JsonObject(fields)))
       .orThrow();
 
+  /// The events [filter] takes, ordered by id as [EventFilter.isNewestFirst]
+  /// says.
+  ///
+  /// ```dart
+  /// daos.events.where(const EventFilter(isNewestFirst: true)).get(limit: 20);
+  /// ```
+  EventLineSelection where(EventFilter filter) => EventLineSelection(tables: tables, filter: filter);
+
   /// The first time [name] was tracked in the sessions kept, `null` when
   /// none of them tracked it.
   DateTime? firstAt(AnalytikaEventName name) =>
       tables.events.where((e) => e.name.eq(name)).order(column: (e) => e.at).limit(1).get().firstOrNull?.at;
 
-  /// The events [filter] takes, ordered by id as [EventFilter.isNewestFirst]
-  /// says, [limit] at most, every one when it is `null`.
-  List<EventLine> lines({required EventFilter filter, int? limit}) {
-    final ordered = filter.of(tables.eventLines).order(column: (e) => e.id, isDescending: filter.isNewestFirst);
-    return (limit == null ? ordered : ordered.limit(limit)).get();
-  }
-
-  /// How many events [filter] takes, [limit] at most, every one when it
-  /// is `null`.
-  int count({required EventFilter filter, int? limit}) {
-    final filtered = filter.of(tables.eventLines);
-    return (limit == null ? filtered : filtered.limit(limit)).count();
-  }
-
-  /// Whether [filter] takes any event.
-  bool exists(EventFilter filter) => filter.of(tables.eventLines).exists();
-
   /// How many events of each name are kept, in no order.
-  List<Group<AnalytikaEventName, int>> countsByName() => tables.events.groupBy((e) => e.name).count().get();
+  List<Group<AnalytikaEventName, int>> nameCounts() => tables.events.groupBy((e) => e.name).count().get();
 
   /// The session, the time and the name of each event of [names], in no
   /// order.

@@ -35,20 +35,21 @@ void main() {
   late AnalytikaDaos daos;
 
   setUp(() async {
-    tables = await AnalytikaTables.inMemory();
-    daos = AnalytikaDaos(tables);
+    tables = AnalytikaTables();
+    await tables.initialize(isInMemory: true);
+    daos = AnalytikaDaos(tables: tables);
+    await daos.initialize();
   });
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   test('the settings are read back by their key in one query', () {
     // Arrange
-    daos.settings
-      ..save(key: AnalytikaSetting.sessionCount, value: '3')
-      ..save(key: AnalytikaSetting.firstVersion, value: '1.2.0');
+    daos.settings.key(AnalytikaSetting.sessionCount).save('3');
+    daos.settings.key(AnalytikaSetting.firstVersion).save('1.2.0');
 
     // Act
-    final values = daos.settings.values();
+    final values = daos.settings.all.get();
 
     // Assert
     expect(values, {AnalytikaSetting.sessionCount: '3', AnalytikaSetting.firstVersion: '1.2.0'});
@@ -59,7 +60,7 @@ void main() {
     tables.settings.insert(const SettingRow(key: 'later', value: 'x'));
 
     // Act
-    final values = daos.settings.values();
+    final values = daos.settings.all.get();
 
     // Assert
     expect(values, isEmpty);
@@ -67,15 +68,15 @@ void main() {
 
   test('a value saved once keeps the first one', () {
     // Arrange
-    final isFirst = daos.settings.saveOnce(key: AnalytikaSetting.firstVersion, value: '1.0.0');
+    final isFirst = daos.settings.key(AnalytikaSetting.firstVersion).insert('1.0.0');
 
     // Act
-    final isSecond = daos.settings.saveOnce(key: AnalytikaSetting.firstVersion, value: '2.0.0');
+    final isSecond = daos.settings.key(AnalytikaSetting.firstVersion).insert('2.0.0');
 
     // Assert
     expect(isFirst, isTrue);
     expect(isSecond, isFalse);
-    expect(daos.settings.values()[AnalytikaSetting.firstVersion], '1.0.0');
+    expect(daos.settings.all.get()[AnalytikaSetting.firstVersion], '1.0.0');
   });
 
   test('the sessions and launches of one day add up in one row', () {
@@ -102,6 +103,6 @@ void main() {
     final days = daos.settings.days();
 
     // Assert
-    expect([for (final row in days) row.day], [20261129, 20261201]);
+    expect(days.map((row) => row.day).toList(), [20261129, 20261201]);
   });
 }

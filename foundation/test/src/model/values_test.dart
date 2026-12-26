@@ -194,7 +194,7 @@ void main() {
     ];
 
     // Act
-    final encoded = [for (final value in values) encodable(value)];
+    final encoded = values.map(encodable).toList();
 
     // Assert
     expect(encoded, [

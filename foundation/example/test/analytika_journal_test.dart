@@ -39,12 +39,13 @@ void main() {
   late AnalytikaJournal journal;
 
   setUp(() async {
-    daos = await AnalytikaDaos.inMemory();
+    daos = AnalytikaDaos();
+    await daos.initialize(isInMemory: true);
     recorder = CheckoutRecorder(daos: daos);
-    journal = AnalytikaJournal(daos: daos);
+    journal = AnalytikaJournal(daos);
   });
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
   test('a checkout reads back as its path, its taps and its event', () {
     final session = recorder.record(number: 1, startedAt: _monday, items: 2);
@@ -60,7 +61,7 @@ void main() {
   test('the session ends at the payment, active the whole time', () {
     final session = recorder.record(number: 1, startedAt: _monday, items: 1);
 
-    final row = daos.sessions.find(session);
+    final row = daos.sessions.key(session).get();
 
     expect(row?.endedAt, _monday.add(const Duration(seconds: 18)));
     expect(row?.activeTime, const Duration(seconds: 18));

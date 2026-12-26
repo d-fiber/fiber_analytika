@@ -75,10 +75,10 @@ final class RunStatistics with Parity {
 
   @override
   void props(ParityProps props) => props
-    ..value('runs', runs)
-    ..value('totalDuration', totalDuration)
-    ..value('totalActiveTime', totalActiveTime)
-    ..value('totalOfflineTime', totalOfflineTime)
-    ..value('batteryConsumed', batteryConsumed)
-    ..value('batteryTime', batteryTime);
+    ..value(name: 'runs', value: runs)
+    ..value(name: 'totalDuration', value: totalDuration)
+    ..value(name: 'totalActiveTime', value: totalActiveTime)
+    ..value(name: 'totalOfflineTime', value: totalOfflineTime)
+    ..value(name: 'batteryConsumed', value: batteryConsumed)
+    ..value(name: 'batteryTime', value: batteryTime);
 }

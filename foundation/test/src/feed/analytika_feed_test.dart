@@ -67,7 +67,7 @@ void main() {
     feed.add(listener);
 
     // Act
-    feed.changedAll();
+    feed.deleted();
     await Future<void>.delayed(Duration.zero);
 
     // Assert

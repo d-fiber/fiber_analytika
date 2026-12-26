@@ -31,6 +31,7 @@ import 'package:fiber_analytika/gen/database/tables.g.dart';
 import 'package:fiber_analytika/src/columns/milliseconds_column.dart';
 import 'package:fiber_analytika/src/dao/analytika_dao.dart';
 import 'package:fiber_analytika/src/dao/visit_counters.dart';
+import 'package:fiber_analytika/src/dao/visit_selection.dart';
 import 'package:fiber_analytika/src/model/interaction_kind.dart';
 import 'package:fiber_analytika/src/model/screen_arrival.dart';
 import 'package:fiber_analytika/src/model/screen_exit.dart';
@@ -72,7 +73,7 @@ import 'package:sqlite3/common.dart';
 ///   context: daos.contexts.rowOf(const AnalytikaContext()),
 ///   isPingPong: false,
 /// );
-/// daos.visits.find(id)?.screen; // ScreenName('/cart')
+/// daos.visits.key(id).get()?.screen; // ScreenName('/cart')
 /// ```
 final class VisitDao extends AnalytikaDao {
   static const MillisecondsColumn _milliseconds = MillisecondsColumn();
@@ -125,7 +126,7 @@ final class VisitDao extends AnalytikaDao {
   ///
   /// The statement is prepared once, at the first write, and reused: this
   /// runs at each tap, scroll and frame report of the screen on top.
-  void writeCounters(VisitCounters visit, {ScreenExit? exit, DateTime? closedAt}) => _writeCounters.execute([
+  void writeCounters({required VisitCounters visit, ScreenExit? exit, DateTime? closedAt}) => _writeCounters.execute([
     closedAt?.microsecondsSinceEpoch,
     exit?.name,
     _milliseconds.toSql(visit.activeTime),
@@ -153,7 +154,7 @@ final class VisitDao extends AnalytikaDao {
   /// Keeps [maxPercent] as the deepest scroll of [scrollable] in the visit
   /// [visitId], replacing the depth kept before.
   void saveScroll({required VisitId visitId, required ScrollableName scrollable, required int maxPercent}) =>
-      tables.visitScrolls.upsert(ScrollRow(visitId: visitId, scrollable: scrollable, maxPercent: maxPercent)).orThrow();
+      tables.visitScrolls.save(ScrollRow(visitId: visitId, scrollable: scrollable, maxPercent: maxPercent)).orThrow();
 
   /// Keeps the section [name] of the visit [visitId] as it is now,
   /// replacing what was kept of it before.
@@ -169,7 +170,7 @@ final class VisitDao extends AnalytikaDao {
     required Duration visibleTime,
     required int? order,
   }) => tables.visitSections
-      .upsert(
+      .save(
         SectionRow(
           visitId: visitId,
           name: name,
@@ -181,31 +182,40 @@ final class VisitDao extends AnalytikaDao {
       )
       .orThrow();
 
-  /// The visits of the session [sessionId], in their order: its path.
-  List<VisitRow> ofSession(SessionId sessionId) =>
-      tables.screenVisits.where((v) => v.sessionId.eq(sessionId)).order(column: (v) => v.position).get();
+  /// The visits of the session [session], in their order: its path.
+  ///
+  /// ```dart
+  /// daos.visits.session(session).get();
+  /// ```
+  ListSelection<VisitRow> session(SessionId session) =>
+      ListSelection.of(tables.screenVisits.where((v) => v.sessionId.eq(session)).order(column: (v) => v.position));
 
-  /// The visit [id], `null` when no visit has it.
-  VisitRow? find(VisitId id) => tables.screenVisits.find(id);
+  /// The visit [id], whose `get()` is `null` when no visit has it.
+  ///
+  /// ```dart
+  /// daos.visits.key(id).get()?.screen;
+  /// ```
+  KeySelection<VisitRow> key(VisitId id) => KeySelection.of(tables.screenVisits.key(id));
+
+  /// The visits [ids], in the order of their ids, with their scrolls and
+  /// their sections.
+  ///
+  /// ```dart
+  /// daos.visits.keys(ids).sections();
+  /// ```
+  VisitSelection keys(List<VisitId> ids) => VisitSelection(tables: tables, ids: ids);
+
+  /// The visits of [screen] kept, in their order.
+  ///
+  /// ```dart
+  /// daos.visits.screen(const ScreenName('/cart')).count();
+  /// ```
+  ListSelection<VisitRow> screen(ScreenName screen) =>
+      ListSelection.of(tables.screenVisits.where((v) => v.screen.eq(screen)).order(column: (v) => v.id));
 
   /// The [count] latest visits, the latest first.
   List<VisitRow> latest(int count) =>
       tables.screenVisits.order(column: (v) => v.id, isDescending: true).limit(count).get();
-
-  /// The depths of the scrollables of the visits [ids], by scrollable.
-  List<ScrollRow> scrollsOf(List<VisitId> ids) =>
-      tables.visitScrolls.where((s) => s.visitId.isIn(ids)).order(column: (s) => s.scrollable).get();
-
-  /// The sections of the visits [ids], in the order they first showed,
-  /// then by name.
-  List<SectionRow> sectionsOf(List<VisitId> ids) => tables.visitSections
-      .where((s) => s.visitId.isIn(ids))
-      .order(column: (s) => s.firstVisibleAt)
-      .order(column: (s) => s.name)
-      .get();
-
-  /// How many visits of [screen] are kept.
-  int countOf(ScreenName screen) => tables.screenVisits.where((v) => v.screen.eq(screen)).count();
 
   /// How many visits of [screen] ended each way, the visits still open
   /// left out.

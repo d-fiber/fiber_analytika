@@ -28,11 +28,10 @@
 // in legal action.
 
 import 'package:fiber_analytika/src/dao/analytika_dao.dart';
-import 'package:fiber_analytika/src/model/json_read.dart';
+import 'package:fiber_analytika/src/dao/setting_at_key.dart';
+import 'package:fiber_analytika/src/dao/setting_selection.dart';
 import 'package:fiber_analytika/src/stored/analytika_setting.dart';
 import 'package:fiber_analytika/src/tables/day_row.dart';
-import 'package:fiber_analytika/src/tables/setting_row.dart';
-import 'package:fiber_database/fiber_database.dart';
 
 /// The reads and writes of the settings, which outlive the sessions, and
 /// of the count of sessions and launches of each calendar day, deleted
@@ -42,34 +41,28 @@ import 'package:fiber_database/fiber_database.dart';
 /// what the text means is up to the caller.
 ///
 /// ```dart
-/// daos.settings.save(key: AnalytikaSetting.sessionCount, value: '3');
-/// daos.settings.values()[AnalytikaSetting.sessionCount]; // '3'
+/// daos.settings.key(AnalytikaSetting.sessionCount).save('3');
+/// daos.settings.all.get()[AnalytikaSetting.sessionCount]; // '3'
 /// ```
 final class SettingDao extends AnalytikaDao {
   /// The DAO of the settings of [tables].
   SettingDao(super.tables);
 
-  /// Every value of the table of the settings, read in one query, by its
-  /// key.
+  /// Every setting kept, read in one query, by its key.
   ///
-  /// The keys this version does not know, written by a later one, are left
-  /// out rather than misread.
-  Map<AnalytikaSetting, String> values() => {
-    for (final row in tables.settings.all.get())
-      if (enumNamed(values: AnalytikaSetting.values, name: row.key) case final AnalytikaSetting key) key: row.value,
-  };
+  /// ```dart
+  /// daos.settings.all.get()[AnalytikaSetting.sessionCount]; // '3'
+  /// ```
+  SettingSelection get all => SettingSelection(tables);
 
-  /// Keeps [value] under [key], replacing the value kept before.
-  void save({required AnalytikaSetting key, required String value}) =>
-      tables.settings.upsert(SettingRow(key: key.name, value: value)).orThrow();
-
-  /// Keeps [value] under [key] unless a value is kept there already, and
-  /// returns whether it was written.
+  /// The setting [key], whose `get()` is `null` while nothing is kept
+  /// under it.
   ///
-  /// The first launch and the first version are kept this way: the value
-  /// written first stays.
-  bool saveOnce({required AnalytikaSetting key, required String value}) =>
-      tables.settings.insert(SettingRow(key: key.name, value: value)) is Written<SettingRow>;
+  /// ```dart
+  /// daos.settings.key(AnalytikaSetting.sessionCount).save('3');
+  /// daos.settings.key(AnalytikaSetting.firstLaunch).insert('2026-11-30');
+  /// ```
+  SettingAtKey key(AnalytikaSetting key) => SettingAtKey(tables: tables, key: key);
 
   /// Counts [sessions] sessions and [launches] launches on [day], a
   /// calendar day such as 20261130, in one transaction.

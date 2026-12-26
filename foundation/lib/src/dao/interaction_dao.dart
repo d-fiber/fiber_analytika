@@ -29,13 +29,13 @@
 
 import 'package:fiber_analytika/src/columns/interaction_detail_column.dart';
 import 'package:fiber_analytika/src/dao/analytika_dao.dart';
+import 'package:fiber_analytika/src/dao/interaction_selection.dart';
 import 'package:fiber_analytika/src/model/interaction_kind.dart';
 import 'package:fiber_analytika/src/model/session_id.dart';
 import 'package:fiber_analytika/src/model/target_source.dart';
 import 'package:fiber_analytika/src/stored/interaction_draft.dart';
 import 'package:fiber_analytika/src/stored/visit_id.dart';
 import 'package:fiber_analytika/src/tables/interaction_row.dart';
-import 'package:fiber_analytika/src/views/interaction_line.dart';
 import 'package:fiber_analytika/src/views/tap_line.dart';
 import 'package:fiber_database/fiber_database.dart';
 import 'package:sqlite3/common.dart';
@@ -87,22 +87,36 @@ final class InteractionDao extends AnalytikaDao {
     ]);
   }
 
-  /// The interactions of the session [sessionId], in their order, each with
-  /// the screen of its visit.
-  List<InteractionLine> linesOf(SessionId sessionId) =>
-      tables.interactionLines.where((i) => i.sessionId.eq(sessionId)).order(column: (i) => i.id).get();
+  /// The interactions of the session [session], in their order.
+  ///
+  /// ```dart
+  /// daos.interactions.session(session).lines(); // each with its screen
+  /// ```
+  InteractionSelection session(SessionId session) => InteractionSelection(tables: tables, session: session);
 
-  /// The interactions of [kinds] in the session [sessionId], in their
-  /// order.
-  List<InteractionRow> ofKinds({required SessionId sessionId, required List<InteractionKind> kinds}) => tables
-      .interactions
-      .where(
-        (i) => i
-          ..sessionId.eq(sessionId)
-          ..kind.isIn(kinds),
-      )
-      .order(column: (i) => i.id)
-      .get();
+  /// The interactions of [kinds] in the session [session], in their order.
+  ///
+  /// ```dart
+  /// daos.interactions.kinds(session: session, kinds: InteractionKind.taps).get();
+  /// ```
+  ListSelection<InteractionRow> kinds({required SessionId session, required List<InteractionKind> kinds}) =>
+      ListSelection.of(
+        tables.interactions
+            .where(
+              (i) => i
+                ..sessionId.eq(session)
+                ..kind.isIn(kinds),
+            )
+            .order(column: (i) => i.id),
+      );
+
+  /// The interactions of [kind] kept, in their order.
+  ///
+  /// ```dart
+  /// daos.interactions.kind(InteractionKind.rageTap).count();
+  /// ```
+  ListSelection<InteractionRow> kind(InteractionKind kind) =>
+      ListSelection.of(tables.interactions.where((i) => i.kind.eq(kind)).order(column: (i) => i.id));
 
   /// The [count] latest taps, the latest first, each with the screen of its
   /// visit.
@@ -120,9 +134,6 @@ final class InteractionDao extends AnalytikaDao {
       .groupBy((i) => i.target)
       .count()
       .get();
-
-  /// How many interactions of [kind] are kept.
-  int countOf(InteractionKind kind) => tables.interactions.where((i) => i.kind.eq(kind)).count();
 
   /// The session, the time and the target of each tap on a widget named by
   /// one of the ids [targets], in no order.

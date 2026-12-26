@@ -57,7 +57,7 @@ Map<String, Object?> objectOf(Object? value) => value is Map<String, Object?> ? 
 
 /// [json] without its `null` values, so that an export keeps only what
 /// was known.
-Map<String, Object?> withoutNulls(Map<String, Object?> json) => json..removeWhere((key, value) => value == null);
+Map<String, Object?> withoutNulls(Map<String, Object?> json) => json..removeWhere((_, value) => value == null);
 
 /// The time [microseconds] since the epoch, in UTC.
 DateTime timeOf(Object? microseconds) => DateTime.fromMicrosecondsSinceEpoch(microseconds! as int, isUtc: true);

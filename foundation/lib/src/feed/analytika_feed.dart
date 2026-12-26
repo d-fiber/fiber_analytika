@@ -62,10 +62,14 @@ final class AnalytikaFeed {
     _pending = _pending.plus(table);
   }
 
-  /// Tells that every part was written, as after a deletion.
-  void changedAll() {
-    AnalytikaTable.values.forEach(changed);
-  }
+  /// Tells that rows were deleted across the parts, so that every part is
+  /// read again.
+  ///
+  /// ```dart
+  /// daos.purge.sessions(keep: null).delete();
+  /// feed.deleted();
+  /// ```
+  void deleted() => AnalytikaTable.values.forEach(changed);
 
   /// Closes every listener, and tells nothing more.
   void close() {

@@ -37,7 +37,7 @@ void main() {
     const size = Size(390, 844);
 
     // Act
-    final classes = [for (final platform in TargetPlatform.values) DeviceClass.of(size: size, platform: platform)];
+    final classes = TargetPlatform.values.map((platform) => DeviceClass.of(size: size, platform: platform)).toList();
 
     // Assert
     expect(classes, everyElement(DeviceClass.phone));

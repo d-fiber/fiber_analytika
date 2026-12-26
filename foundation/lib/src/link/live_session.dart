@@ -44,7 +44,7 @@ import 'package:fiber_analytika/src/time/active_clock.dart';
 ///   isLaunch: true,
 ///   isForeground: true,
 /// );
-/// AnalytikaLink.startSession(session, arrival: ScreenArrival.push, now: now);
+/// AnalytikaLink.startSession(session: session, arrival: ScreenArrival.push, now: now);
 /// ```
 final class LiveSession {
   /// How many steps of a replay are written at most, the earliest kept.

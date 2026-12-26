@@ -31,17 +31,11 @@ import 'package:fiber_analytika/fiber_analytika.dart';
 
 final class CheckoutRecorder {
   static const ScreenName catalog = ScreenName('/catalog');
-
   static const ScreenName cart = ScreenName('/cart');
-
   static const AnalytikaEventName cartPaid = AnalytikaEventName('cart_paid');
-
   static const AnalytikaTarget addToCart = AnalytikaTarget(label: 'add_to_cart', source: TargetSource.id);
-
   static const AnalytikaTarget pay = AnalytikaTarget(label: 'pay', source: TargetSource.id);
-
   final AnalytikaContext context;
-
   final AnalytikaDaos _daos;
 
   const CheckoutRecorder({required this._daos, this.context = const AnalytikaContext(locale: 'fr-FR')});
@@ -101,6 +95,6 @@ final class CheckoutRecorder {
       at: at,
       draft: InteractionDraft(kind: InteractionKind.tap, target: target, x: 0.5, y: 0.9),
     );
-    _daos.insights.countInHeatmap(screen: screen, kind: InteractionKind.tap, x: 0.5, y: 0.9);
+    _daos.insights.countTap(screen: screen, kind: InteractionKind.tap, x: 0.5, y: 0.9);
   }
 }

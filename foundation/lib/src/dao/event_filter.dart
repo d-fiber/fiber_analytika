@@ -42,7 +42,7 @@ import 'package:meta/meta.dart';
 ///   names: const [AnalytikaEventName('paid')],
 ///   from: DateTime.utc(2026, 11),
 /// );
-/// daos.events.lines(filter: paid, limit: 20);
+/// daos.events.where(paid).get(limit: 20);
 /// ```
 @immutable
 final class EventFilter {
@@ -76,9 +76,7 @@ final class EventFilter {
     final from = this.from;
     final to = this.to;
     final afterId = this.afterId;
-    if (names == null && session == null && from == null && to == null && afterId == null) {
-      return lines.all;
-    }
+    if (names == null && session == null && from == null && to == null && afterId == null) return lines.all;
     return lines.where((e) {
       if (names != null) {
         e.name.isIn(names);

@@ -44,6 +44,7 @@ import 'package:fiber_analytika/src/stored/heatmap_cell.dart';
 import 'package:fiber_analytika/src/stored/replay_kind.dart';
 import 'package:fiber_analytika/src/tables/heatmap_cell_row.dart';
 import 'package:fiber_analytika/src/tables/replay_row.dart';
+import 'package:fiber_database/fiber_database.dart';
 import 'package:sqlite3/common.dart';
 
 /// The reads and writes of what the insights read without counting the
@@ -56,7 +57,7 @@ import 'package:sqlite3/common.dart';
 /// counts a session once, which no typed update can say.
 ///
 /// ```dart
-/// daos.insights.countInHeatmap(
+/// daos.insights.countTap(
 ///   screen: const ScreenName('/cart'),
 ///   kind: InteractionKind.tap,
 ///   x: 0.5,
@@ -88,12 +89,7 @@ final class InsightDao extends AnalytikaDao {
   ///
   /// [x] and [y] go from 0 to 1 across and down the view, and fall in the
   /// cell [heatmapCellOf] gives.
-  void countInHeatmap({
-    required ScreenName screen,
-    required InteractionKind kind,
-    required double x,
-    required double y,
-  }) {
+  void countTap({required ScreenName screen, required InteractionKind kind, required double x, required double y}) {
     final isTap = InteractionKind.taps.contains(kind);
     final isDead = kind == InteractionKind.deadTap;
     final isRage = kind == InteractionKind.rageTap;
@@ -134,9 +130,9 @@ final class InsightDao extends AnalytikaDao {
   /// Counts every cell of every heatmap anew from the taps kept, as after
   /// sessions were deleted.
   void rebuildHeatmaps() {
-    tables.heatmap.all.entireTable().delete().orThrow();
-    tables.heatmap
-        .insertAll(
+    tables.heatmap.all.delete().orThrow();
+    tables.heatmap.all
+        .insert(
           tables.cleanupSql.heatmapCells(
             tap: InteractionKind.tap,
             doubleTap: InteractionKind.doubleTap,
@@ -152,19 +148,22 @@ final class InsightDao extends AnalytikaDao {
   List<HeatmapCellRow> heatmapCells(ScreenName screen) => tables.insightSql.heatmapCells(screen);
 
   /// The screens that have a heatmap, by name.
-  List<ScreenName> heatmapScreens() => [
-    for (final group in tables.heatmap.groupBy((c) => c.screen).count().orderByKey().get()) group.key,
-  ];
+  List<ScreenName> heatmapScreens() =>
+      tables.heatmap.groupBy((c) => c.screen).count().orderByKey().get().map((group) => group.key).toList();
 
   /// The named features used in the sessions kept, added up from their
   /// uses, which go with their session: the one used by the most sessions
   /// first, then the most uses, then by kind and name.
   List<FeatureTotals> featureTotals() => tables.insightSql.featureTotals();
 
-  /// The steps kept for the replay of the session [sessionId], in their
+  /// The steps kept for the replay of the session [session], in their
   /// order.
-  List<ReplayRow> replayOf(SessionId sessionId) =>
-      tables.replay.where((r) => r.sessionId.eq(sessionId)).order(column: (r) => r.id).get();
+  ///
+  /// ```dart
+  /// daos.insights.replay(session).get();
+  /// ```
+  ListSelection<ReplayRow> replay(SessionId session) =>
+      ListSelection.of(tables.replay.where((r) => r.sessionId.eq(session)).order(column: (r) => r.id));
 
   /// How many sessions ended on each screen, and how, every session but
   /// [current], which has not ended.

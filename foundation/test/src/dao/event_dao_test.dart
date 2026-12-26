@@ -39,13 +39,14 @@ void main() {
   late SessionId session;
 
   setUp(() async {
-    daos = await AnalytikaDaos.inMemory();
-    session = addSession(daos);
+    daos = AnalytikaDaos();
+    await daos.initialize(isInMemory: true);
+    session = addSession(daos: daos);
   });
 
-  tearDown(() => daos.close());
+  tearDown(() => daos.dispose());
 
-  void track(AnalytikaEventName name, {required int minutes}) => daos.events.insert(
+  void track({required AnalytikaEventName name, required int minutes}) => daos.events.insert(
     sessionId: session,
     visitId: null,
     at: day.add(Duration(minutes: minutes)),
@@ -55,26 +56,26 @@ void main() {
 
   test('the events are read in the order of the filter', () {
     // Arrange
-    track(paid, minutes: 1);
-    track(opened, minutes: 2);
-    track(paid, minutes: 3);
+    track(name: paid, minutes: 1);
+    track(name: opened, minutes: 2);
+    track(name: paid, minutes: 3);
 
     // Act
-    final lines = daos.events.lines(filter: const EventFilter(names: [paid], isNewestFirst: true));
+    final lines = daos.events.where(const EventFilter(names: [paid], isNewestFirst: true)).get();
 
     // Assert
-    expect([for (final line in lines) line.fields.values['minutes']], [3, 1]);
+    expect(lines.map((line) => line.fields.values['minutes']).toList(), [3, 1]);
   });
 
   test('a page after an event takes the events past it', () {
     // Arrange
-    track(paid, minutes: 1);
-    track(paid, minutes: 2);
-    track(paid, minutes: 3);
-    final first = daos.events.lines(filter: const EventFilter(), limit: 1);
+    track(name: paid, minutes: 1);
+    track(name: paid, minutes: 2);
+    track(name: paid, minutes: 3);
+    final first = daos.events.where(const EventFilter()).get(limit: 1);
 
     // Act
-    final next = daos.events.lines(filter: EventFilter(afterId: first.single.id), limit: 1);
+    final next = daos.events.where(EventFilter(afterId: first.single.id)).get(limit: 1);
 
     // Assert
     expect(next.single.fields.values['minutes'], 2);
@@ -82,30 +83,30 @@ void main() {
 
   test('the count stops at the limit and the bounds take a time range', () {
     // Arrange
-    track(paid, minutes: 1);
-    track(paid, minutes: 2);
-    track(paid, minutes: 3);
+    track(name: paid, minutes: 1);
+    track(name: paid, minutes: 2);
+    track(name: paid, minutes: 3);
 
     // Act
-    final limited = daos.events.count(filter: const EventFilter(), limit: 2);
-    final ranged = daos.events.count(
-      filter: EventFilter(from: day.add(const Duration(minutes: 2)), to: day.add(const Duration(minutes: 3))),
-    );
+    final limited = daos.events.where(const EventFilter()).count(limit: 2);
+    final ranged = daos.events
+        .where(EventFilter(from: day.add(const Duration(minutes: 2)), to: day.add(const Duration(minutes: 3))))
+        .count();
 
     // Assert
     expect(limited, 2);
     expect(ranged, 1);
-    expect(daos.events.exists(EventFilter(session: session)), isTrue);
+    expect(daos.events.where(EventFilter(session: session)).exists(), isTrue);
   });
 
   test('the events are counted by name, and their occurrences found', () {
     // Arrange
-    track(paid, minutes: 1);
-    track(paid, minutes: 2);
-    track(opened, minutes: 3);
+    track(name: paid, minutes: 1);
+    track(name: paid, minutes: 2);
+    track(name: opened, minutes: 3);
 
     // Act
-    final counts = {for (final group in daos.events.countsByName()) group.key: group.value};
+    final counts = {for (final group in daos.events.nameCounts()) group.key: group.value};
 
     // Assert
     expect(counts, {paid: 2, opened: 1});
